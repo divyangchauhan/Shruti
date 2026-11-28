@@ -279,8 +279,11 @@ public sealed class HistoryControl : LibraryPage
         panel.Children.Add(new ScrollViewer { MaxHeight = 140, Content = Text(entry.RawText) });
         var dialog = new ContentDialog
         {
-            XamlRoot = XamlRoot, RequestedTheme = ActualTheme, Content = panel,
-            Title = linked ? "Saved recording" : "Link a saved recording", CloseButtonText = "Close"
+            XamlRoot = XamlRoot,
+            RequestedTheme = ActualTheme,
+            Content = panel,
+            Title = linked ? "Saved recording" : "Link a saved recording",
+            CloseButtonText = "Close"
         };
         if (manual) dialog.SecondaryButtonText = "Unlink";
         ApplyDialogAccent(dialog);
@@ -300,8 +303,13 @@ public sealed class HistoryControl : LibraryPage
         else
         {
             var recordings = await Task.Run(_repository.ListLegacyRecordings);
-            var choices = new ComboBox { Header = "Earlier WAV files", ItemsSource = recordings,
-                HorizontalAlignment = HorizontalAlignment.Stretch, PlaceholderText = "Choose a recording" };
+            var choices = new ComboBox
+            {
+                Header = "Earlier WAV files",
+                ItemsSource = recordings,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                PlaceholderText = "Choose a recording"
+            };
             choices.SelectionChanged += (_, _) =>
             {
                 StopPreview();

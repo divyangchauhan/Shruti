@@ -22,10 +22,14 @@ public sealed class DictionaryControl : LibraryPage
     private readonly ToggleSwitch _observe = new() { Header = "Suggest corrections after dictation" };
     private readonly NumberBox _seconds = new()
     {
-        Header = "Check for corrections for (seconds)", Minimum = 1, Maximum = ShrutiSettings.MaxCorrectionWindowSeconds,
-        Value = ShrutiSettings.DefaultCorrectionWindowSeconds, SmallChange = 1,
+        Header = "Check for corrections for (seconds)",
+        Minimum = 1,
+        Maximum = ShrutiSettings.MaxCorrectionWindowSeconds,
+        Value = ShrutiSettings.DefaultCorrectionWindowSeconds,
+        SmallChange = 1,
         SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Inline,
-        HorizontalAlignment = HorizontalAlignment.Left, Width = 240
+        HorizontalAlignment = HorizontalAlignment.Left,
+        Width = 240
     };
     private readonly InfoBar _suggestion = new() { Title = "Suggested correction", IsClosable = true };
     private CorrectionRule? _pending;

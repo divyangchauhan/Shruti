@@ -310,7 +310,8 @@ public sealed class WindowsTextInsertionService : ITextInsertionService
             TextInsertionMethod.ClipboardPaste,
             DescribePasteSuccess(profile, snapshot),
             Submitted: true,
-            Diagnostics: pasteDiagnostics) { TargetRuntimeId = focusedElement?.RuntimeId };
+            Diagnostics: pasteDiagnostics)
+        { TargetRuntimeId = focusedElement?.RuntimeId };
     }
 
     private static string DescribePasteSuccess(
@@ -379,7 +380,8 @@ public sealed class WindowsTextInsertionService : ITextInsertionService
                 useSlowInput && !string.IsNullOrWhiteSpace(fallbackMessage)
                     ? "Inserted with slow Unicode typing after clipboard paste could not be submitted."
                     : null,
-                Diagnostics: diagnostics) { TargetRuntimeId = focusedElement?.RuntimeId };
+                Diagnostics: diagnostics)
+            { TargetRuntimeId = focusedElement?.RuntimeId };
         }
 
         if (directInput.Outcome == WindowsInputSendOutcome.Partial)

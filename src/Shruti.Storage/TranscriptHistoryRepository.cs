@@ -18,7 +18,7 @@ public sealed class TranscriptHistoryRepository(AppDataPaths paths)
     {
         Directory.CreateDirectory(paths.RootPath);
         var connection = new SqliteConnection(new SqliteConnectionStringBuilder
-            { DataSource = paths.DatabaseFilePath, Pooling = false, ForeignKeys = true }.ToString());
+        { DataSource = paths.DatabaseFilePath, Pooling = false, ForeignKeys = true }.ToString());
         try
         {
             await connection.OpenAsync().ConfigureAwait(false);

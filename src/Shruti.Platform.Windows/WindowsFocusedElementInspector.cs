@@ -27,7 +27,8 @@ public sealed class WindowsFocusedElementInspector : IWindowsFocusedElementInspe
             return new FocusedElementSnapshot(
                 Normalize(ReadAutomationId(focusedElement)),
                 InspectEditability(focusedElement),
-                InspectSelectedText(focusedElement)) { RuntimeId = ReadRuntimeId(focusedElement) };
+                InspectSelectedText(focusedElement))
+            { RuntimeId = ReadRuntimeId(focusedElement) };
         }
         catch (COMException)
         {
