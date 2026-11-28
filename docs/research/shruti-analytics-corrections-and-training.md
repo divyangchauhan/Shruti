@@ -6,7 +6,7 @@ This note records the November 28, 2026 investigation of [Shruti at 72f909a](htt
 
 - The Dictionary now offers a local, opt-in suggestion when someone corrects one word after dictation. The user chooses whether to save it. The observation window starts at five seconds and can be set to 1 through 120 seconds. Compatibility with individual Windows editors still needs hands-on testing.
 - Each new saved WAV shares its dictation ID with its History entry. Older entries keep their text. If a WAV still exists, the user can play it and confirm the match in History.
-- The Shruti PostHog project uses the EU region and the free plan. It discards client IP data and has GeoIP enrichment paused. The desktop analytics sender is future work.
+- The Shruti PostHog project uses the EU region and the free plan. It discards client IP data and has GeoIP enrichment paused. The desktop sender reports a dictation outcome only after opt-in and uses a fresh random ID per event.
 - Cloudflare R2 Standard and a hosted Worker are the selected design for opt-in training uploads. The upload flow still needs implementation.
 
 ## Analytics

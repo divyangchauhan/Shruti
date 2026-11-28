@@ -1,5 +1,8 @@
 name: Windows CI
 
+env:
+  ShrutiPostHogProjectToken: ${{ vars.SHRUTI_POSTHOG_PROJECT_TOKEN }}
+
 on:
   push:
     branches:
@@ -43,6 +46,7 @@ jobs:
           - DiagnosticsTests
           - DictationSessionStateTests
           - DictationShellControllerTests
+          - PostHogAnalyticsTests
           - DictationTriggerRouterTests
           - JsonSettingsRepositoryTests
           - PcmAudioNormalizerTests

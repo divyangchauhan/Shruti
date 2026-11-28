@@ -12,6 +12,14 @@ GPU drivers are optional; CPU transcription remains available without them.
 
 ## Build
 
+For builds with optional usage reporting, supply the EU project's public
+capture token in the MSBuild property or environment variable
+`ShrutiPostHogProjectToken`. On a local Windows build machine you can also
+save just the token in `%LOCALAPPDATA%\ShrutiBuild\posthog-project-token.txt`.
+Windows CI reads the GitHub Actions variable `SHRUTI_POSTHOG_PROJECT_TOKEN`.
+The app embeds the public token so portable and packaged installs can send
+events after opt-in. Builds without a configured token omit the switch.
+
 Run from the repository root:
 
 ```powershell

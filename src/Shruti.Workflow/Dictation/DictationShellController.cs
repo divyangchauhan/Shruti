@@ -32,7 +32,8 @@ public sealed class DictationShellController
         Func<CancellationToken, Task<TranscriptionSessionOptions>>? transcriptionOptionsFactory = null,
         Func<CancellationToken, Task<TranscriptQualitySettings>>? qualitySettingsFactory = null,
         Func<DictationRunResult, Task>? saveHistory = null,
-        Func<Guid, ReadOnlyMemory<byte>, AudioFormat, string>? saveRecording = null)
+        Func<Guid, ReadOnlyMemory<byte>, AudioFormat, string>? saveRecording = null,
+        PostHogAnalytics? analytics = null)
     {
         _coordinator = coordinator ?? throw new ArgumentNullException(nameof(coordinator));
         _audioCaptureControl = audioCaptureControl ?? throw new ArgumentNullException(nameof(audioCaptureControl));
@@ -41,6 +42,7 @@ public sealed class DictationShellController
         _qualitySettingsFactory = qualitySettingsFactory ?? (_ => Task.FromResult(new TranscriptQualitySettings()));
         _saveHistory = saveHistory;
         _saveRecording = saveRecording;
+        Analytics = analytics;
         State = DictationShellState.Initial;
     }
 
@@ -70,6 +72,8 @@ public sealed class DictationShellController
 
     public bool KeepRecordings { get; set; }
 
+    public PostHogAnalytics? Analytics { get; }
+
     public DictationInsertionMode PreferredInsertionMode { get; private set; } = DictationInsertionMode.AutoInsert;
 
     public AudioCaptureOptions AudioOptions => _audioOptions;
@@ -87,6 +91,7 @@ public sealed class DictationShellController
             return;
         }
 
+        var analyticsConsent = Analytics?.BeginDictation() ?? default;
         var captureStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         LastResult = null;
 
@@ -106,7 +111,7 @@ public sealed class DictationShellController
             CanRetry: false,
             CanCopy: false));
 
-        Task runTask = RunOnceAsync(insertionMode, activeRun, captureStarted);
+        Task runTask = RunOnceAsync(insertionMode, activeRun, captureStarted, analyticsConsent);
         activeRun.SetCompletion(runTask);
 
         Task readyOrComplete = await Task.WhenAny(captureStarted.Task, runTask).ConfigureAwait(false);
@@ -380,18 +385,20 @@ public sealed class DictationShellController
     private Task RunOnceAsync(
         DictationInsertionMode insertionMode,
         ActiveDictationRun activeRun,
-        TaskCompletionSource captureStarted)
+        TaskCompletionSource captureStarted,
+        CancellationToken analyticsConsent)
     {
         // Task.Run keeps the whole run - including target capture and its
         // UI Automation calls - off the caller's thread. Task.Yield would
         // resume on the UI dispatcher when started from a UI event handler.
-        return Task.Run(() => RunOnceCoreAsync(insertionMode, activeRun, captureStarted));
+        return Task.Run(() => RunOnceCoreAsync(insertionMode, activeRun, captureStarted, analyticsConsent));
     }
 
     private async Task RunOnceCoreAsync(
         DictationInsertionMode insertionMode,
         ActiveDictationRun activeRun,
-        TaskCompletionSource captureStarted)
+        TaskCompletionSource captureStarted,
+        CancellationToken analyticsConsent)
     {
         try
         {
@@ -448,6 +455,7 @@ public sealed class DictationShellController
             }
             LastResult = result;
             SetState(CreateCompletedState(result, insertionMode));
+            _ = Analytics?.ReportAsync(analyticsConsent, result.Outcome, insertionMode);
         }
         catch (Exception ex)
         {
@@ -460,6 +468,7 @@ public sealed class DictationShellController
                 Error: ex);
             LastResult = result;
             SetState(CreateCompletedState(result, insertionMode));
+            _ = Analytics?.ReportAsync(analyticsConsent, result.Outcome, insertionMode);
         }
         finally
         {

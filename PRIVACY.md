@@ -75,8 +75,21 @@ insertion results, and transcript length. The diagnostic summary omits
 transcript text and window titles. It is not automatically sent to the
 developer.
 
-Shruti has no built-in advertising or analytics service and does not
-automatically upload usage or diagnostic information to the developer.
+## Optional usage analytics
+
+"Share dictation outcomes" in Settings under Dictation is off by default,
+including after an upgrade. If you turn it on, Shruti sends one event per
+dictation to PostHog in the EU to help the developer measure failures by
+app version. The event contains the app version, the outcome and a new random
+ID for that report. Outcomes include insertion, preview by choice or fallback,
+copy only, no speech, cancellation, and failure.
+
+Shruti sends no recordings, transcripts, corrections, window or process names,
+error messages, or persistent device IDs. PostHog receives the connection's
+IP address. The project discards it and has location enrichment disabled.
+Shruti requests no person profile. Turning the switch off stops future reports
+and cancels pending requests. Events already received by PostHog remain there.
+Shruti drops failed reports without storing them for later.
 
 ## Model downloads and other services
 
