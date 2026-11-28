@@ -33,6 +33,7 @@ public sealed partial class MainWindow : Window
     private readonly DictationShellController _controller;
     private readonly IAudioCaptureService _audioCaptureService;
     private readonly ISettingsRepository _settingsRepository;
+    private readonly UsageAnalyticsPreference _analyticsPreference = new(AppDataPaths.CreateDefault());
     private readonly TranscriptionOptionsProvider _transcriptionOptionsProvider;
     private readonly ModelCatalog _modelCatalog;
     private readonly IModelManager _modelManager;
@@ -993,6 +994,30 @@ public sealed partial class MainWindow : Window
         await PersistSettingsAsync();
     }
 
+    private void UsageAnalyticsSwitch_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (!_settingsLoaded || _isApplyingSettings || !UsageAnalyticsSwitch.IsEnabled ||
+            _controller.Analytics is not { IsConfigured: true } analytics) return;
+
+        bool enabled = UsageAnalyticsSwitch.IsOn;
+        UsageAnalyticsSwitch.IsEnabled = false;
+        if (!enabled) analytics.SetEnabled(false);
+        try
+        {
+            _analyticsPreference.SetEnabled(enabled);
+            analytics.SetEnabled(enabled);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            UsageAnalyticsSwitch.IsOn = false;
+            TriggerStatusText.Text = "Reporting is off for this session. Shruti couldn't save your choice for the next launch.";
+        }
+        finally
+        {
+            UsageAnalyticsSwitch.IsEnabled = true;
+        }
+    }
+
     private async void TrayLeftClickComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (!_settingsLoaded || _isApplyingSettings) return;
@@ -1781,6 +1806,12 @@ public sealed partial class MainWindow : Window
 
     private void ApplySettingsToControls(ShrutiSettings settings)
     {
+        if (_controller.Analytics is { IsConfigured: true } analytics)
+        {
+            UsageAnalyticsRow.Visibility = Visibility.Visible;
+            UsageAnalyticsSwitch.IsOn = _analyticsPreference.IsEnabled;
+            analytics.SetEnabled(UsageAnalyticsSwitch.IsOn);
+        }
         DictionaryEditor.ApplyObservationSettings(settings);
         TrayLeftClickComboBox.SelectedIndex = settings.DictateOnTrayLeftClick ? 1 : 0;
         _trayIconService.DictateOnLeftClick = settings.DictateOnTrayLeftClick;

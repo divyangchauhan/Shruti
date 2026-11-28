@@ -1,4 +1,5 @@
 using Shruti.Workflow.Dictation;
+using System.Reflection;
 using Shruti.Audio.Windows;
 using Shruti.Core.Dictation;
 using Shruti.Core.Platform;
@@ -61,6 +62,12 @@ public sealed class AppComposition
                 new TranscriptionProviderRegistry([whisperCppProvider, openVinoProvider])),
             qualityPipeline,
             new WhisperCppSpeechActivityDetector(Path.Combine(AppContext.BaseDirectory, "SpeechDetection", "ggml-silero-v6.2.0.bin")));
+        var assembly = typeof(AppComposition).Assembly;
+        var token = assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+            .FirstOrDefault(attribute => attribute.Key == "PostHogProjectToken")?.Value;
+        var analyticsClient = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
+        { Timeout = TimeSpan.FromSeconds(5) };
+        var analytics = new PostHogAnalytics(analyticsClient, token, assembly.GetName().Version!);
         var controller = new DictationShellController(
             coordinator,
             audioCaptureService,
@@ -69,7 +76,8 @@ public sealed class AppComposition
             async cancellationToken => (await settingsRepository.LoadAsync(cancellationToken).ConfigureAwait(false)).TranscriptQuality with
             { LocalRuntimePath = Path.Combine(AppContext.BaseDirectory, "CleanupRuntime", "llama-server.exe") },
             new TranscriptHistoryRepository(appDataPaths).SaveAsync,
-            new DictationRecordingWriter(appDataPaths.RecordingsDirectory).Save);
+            new DictationRecordingWriter(appDataPaths.RecordingsDirectory).Save,
+            analytics);
         var triggerRouter = new DictationTriggerRouter(controller);
         var window = new MainWindow(
             controller,
@@ -83,7 +91,12 @@ public sealed class AppComposition
             platformModule.CreateGlobalTriggerService(),
             platformModule.CreateTrayIconService(targetFocusService),
             platformModule.CreateWindowVisibility());
-        window.Closed += (_, _) => qualityPipeline.Dispose();
+        window.Closed += (_, _) =>
+        {
+            analytics.SetEnabled(false);
+            analyticsClient.Dispose();
+            qualityPipeline.Dispose();
+        };
         return window;
     }
 }

@@ -8,9 +8,12 @@
         <ApplicationIcon>Assets\Shruti.ico</ApplicationIcon>
         <UseWinUI>true</UseWinUI>
         <WindowsPackageType>None</WindowsPackageType>
+        <_LocalPostHogTokenFile>$(LocalAppData)\ShrutiBuild\posthog-project-token.txt</_LocalPostHogTokenFile>
+        <ShrutiPostHogProjectToken Condition="'$(ShrutiPostHogProjectToken)' == '' and Exists('$(_LocalPostHogTokenFile)')">$([System.IO.File]::ReadAllText('$(_LocalPostHogTokenFile)').Trim())</ShrutiPostHogProjectToken>
     </PropertyGroup>
 
     <ItemGroup>
+        <AssemblyMetadata Include="PostHogProjectToken" Value="$(ShrutiPostHogProjectToken)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('$(ShrutiPostHogProjectToken)', '^phc_[A-Za-z0-9_-]+$'))" />
         <PackageReference Include="Microsoft.WindowsAppSDK" />
     </ItemGroup>
 

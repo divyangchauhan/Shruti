@@ -10,6 +10,24 @@ namespace Shruti.Tests;
 public sealed class JsonSettingsRepositoryTests : IDisposable
 {
     [Fact]
+    public async Task AnalyticsDefaultsOffForNewAndExistingInstallsAndPersistsConsentChanges()
+    {
+        var paths = new AppDataPaths(_rootPath);
+        var repo = new JsonSettingsRepository(paths);
+        var preference = new UsageAnalyticsPreference(paths);
+        Assert.False(preference.IsEnabled);
+        paths.EnsureCreated();
+        await File.WriteAllTextAsync(paths.SettingsFilePath, """{"hasCompletedOnboarding":true}""");
+        var settings = await repo.LoadAsync(default);
+        Assert.False(preference.IsEnabled);
+        preference.SetEnabled(true);
+        Assert.True(new UsageAnalyticsPreference(paths).IsEnabled);
+        preference.SetEnabled(false);
+        await repo.SaveAsync(settings, default);
+        Assert.False(new UsageAnalyticsPreference(paths).IsEnabled);
+    }
+
+    [Fact]
     public async Task CorrectionObservationUpgradesOffAndPersistsTheConfiguredWindow()
     {
         var paths = new AppDataPaths(_rootPath);
