@@ -39,6 +39,71 @@ public sealed class TranscriptLibraryTests : IDisposable
     }
 
     [Fact]
+    public async Task ExistingHistoryNeedsAnExplicitRecordingLinkAndKeepsItsWavOnDelete()
+    {
+        _paths.EnsureCreated();
+        var id = Guid.NewGuid();
+        using (var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_paths.DatabaseFilePath};Pooling=False"))
+        {
+            await db.OpenAsync();
+            using var old = db.CreateCommand();
+            old.CommandText = """
+                CREATE TABLE transcript_history (id TEXT PRIMARY KEY, created_at_utc TEXT NOT NULL, text TEXT NOT NULL,
+                    raw_text TEXT NOT NULL, process_name TEXT NULL, audio_seconds REAL NULL, words INTEGER NOT NULL, edits INTEGER NOT NULL);
+                INSERT INTO transcript_history VALUES ($id,'2026-01-01T00:00:00Z','Hello','hello',NULL,1,1,0);
+                """;
+            old.Parameters.AddWithValue("$id", id.ToString("D"));
+            await old.ExecuteNonQueryAsync();
+        }
+        var repo = new TranscriptHistoryRepository(_paths);
+        string legacy = $"Dictation-20260101-000000-{Guid.NewGuid():N}.wav";
+        string path = Path.Combine(_paths.RecordingsDirectory, legacy);
+        await File.WriteAllBytesAsync(path, [1]);
+        Assert.Null(Assert.Single(await repo.ListAsync()).RecordingFileName);
+        Assert.Equal(legacy, Assert.Single(repo.ListLegacyRecordings()));
+        await repo.SetLegacyRecordingAsync(id, legacy);
+        Assert.Equal(legacy, Assert.Single(await repo.ListAsync()).RecordingFileName);
+        Assert.Equal(path, repo.ResolveRecording(id, legacy));
+        Assert.Null(repo.ResolveRecording(id, "../" + legacy));
+        var other = new DictationRunResult(DictationRunOutcome.CopyOnly, [], null, TranscriptResult.FromText("other"));
+        await repo.SaveAsync(other);
+        await Assert.ThrowsAsync<Microsoft.Data.Sqlite.SqliteException>(() => repo.SetLegacyRecordingAsync(other.Id, legacy));
+        await repo.SetLegacyRecordingAsync(id, null);
+        await repo.SetLegacyRecordingAsync(other.Id, legacy);
+        await repo.DeleteAsync(other.Id);
+        Assert.True(File.Exists(path));
+        await repo.SetLegacyRecordingAsync(id, legacy);
+        File.Delete(path);
+        Assert.Null(repo.ResolveRecording(id, legacy));
+    }
+
+    [Fact]
+    public async Task AutomaticRecordingLinkSurvivesPreviewEditsAndCannotBeReassigned()
+    {
+        var repo = new TranscriptHistoryRepository(_paths);
+        var result = new DictationRunResult(DictationRunOutcome.PreviewRequired, [], null, TranscriptResult.FromText("test"));
+        string name = $"Dictation-{result.Id:N}.wav";
+        await repo.SaveAsync(result with { RecordingFileName = name });
+        await repo.SaveAsync(result with { Outcome = DictationRunOutcome.Inserted, Transcript = TranscriptResult.FromText("edited") });
+        var row = Assert.Single(await repo.ListAsync());
+        Assert.Equal(name, row.RecordingFileName);
+        Assert.Equal("edited", row.Text);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => repo.SetLegacyRecordingAsync(result.Id, null));
+    }
+
+    [Theory]
+    [InlineData("Send it to Shruti.", true)]
+    [InlineData("Send it to Shruti!", false)]
+    [InlineData("Send it to Shurti.", false)]
+    [InlineData("Send it to Shru2.", false)]
+    [InlineData("Send it to the team.", false)]
+    public void ExternalEditOnlySuggestsOneChangedWord(string edited, bool expected)
+    {
+        var result = PreviewCorrectionSuggestion.Create("Send it to Shurti.", edited, requireSingleWordEdit: true);
+        Assert.Equal(expected ? new PreviewCorrectionSuggestion("Shurti", "Shruti") : null, result);
+    }
+
+    [Fact]
     public async Task Dictionary_EditKeepsIdentity()
     {
         var repository = new SqliteVocabularyRepository(_paths);

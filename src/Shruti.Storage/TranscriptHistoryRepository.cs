@@ -6,7 +6,7 @@ using Shruti.Core.Dictation;
 namespace Shruti.Storage;
 
 public sealed record TranscriptHistoryEntry(Guid Id, DateTimeOffset CreatedAtUtc, string Text, string RawText,
-    string? ProcessName, double? AudioSeconds, int Words, int Edits);
+    string? ProcessName, double? AudioSeconds, int Words, int Edits, string? RecordingFileName = null);
 public sealed record HistoryActivity(DateOnly Date, int Dictations, int Words);
 public sealed record HistoryAppUsage(string Name, int Dictations);
 public sealed record TranscriptInsights(int Dictations, int Words, double AudioSeconds, int Edits,
@@ -17,7 +17,8 @@ public sealed class TranscriptHistoryRepository(AppDataPaths paths)
     private async Task<SqliteConnection> OpenAsync()
     {
         Directory.CreateDirectory(paths.RootPath);
-        var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = paths.DatabaseFilePath, Pooling = false }.ToString());
+        var connection = new SqliteConnection(new SqliteConnectionStringBuilder
+            { DataSource = paths.DatabaseFilePath, Pooling = false, ForeignKeys = true }.ToString());
         try
         {
             await connection.OpenAsync().ConfigureAwait(false);
@@ -28,6 +29,9 @@ public sealed class TranscriptHistoryRepository(AppDataPaths paths)
                     id TEXT PRIMARY KEY, created_at_utc TEXT NOT NULL, text TEXT NOT NULL, raw_text TEXT NOT NULL,
                     process_name TEXT NULL, audio_seconds REAL NULL, words INTEGER NOT NULL, edits INTEGER NOT NULL);
                 CREATE INDEX IF NOT EXISTS ix_history_date ON transcript_history(created_at_utc DESC);
+                CREATE TABLE IF NOT EXISTS transcript_recordings (
+                    transcript_id TEXT PRIMARY KEY REFERENCES transcript_history(id) ON DELETE CASCADE,
+                    file_name TEXT NOT NULL COLLATE NOCASE UNIQUE);
                 """;
             await command.ExecuteNonQueryAsync().ConfigureAwait(false);
             return connection;
@@ -40,7 +44,9 @@ public sealed class TranscriptHistoryRepository(AppDataPaths paths)
         if (string.IsNullOrWhiteSpace(result.Transcript?.Text) || result.Outcome is
             DictationRunOutcome.NoSpeech or DictationRunOutcome.Failed or DictationRunOutcome.Cancelled) return;
         await using var connection = await OpenAsync().ConfigureAwait(false);
+        using var transaction = connection.BeginTransaction();
         using var command = connection.CreateCommand();
+        command.Transaction = transaction;
         command.CommandText = """
             INSERT INTO transcript_history VALUES ($id,$date,$text,$raw,$process,$seconds,$words,$edits)
             ON CONFLICT(id) DO UPDATE SET text=excluded.text, words=excluded.words;
@@ -54,6 +60,14 @@ public sealed class TranscriptHistoryRepository(AppDataPaths paths)
         command.Parameters.AddWithValue("$words", Regex.Matches(result.Transcript.Text, @"[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*").Count);
         command.Parameters.AddWithValue("$edits", result.RefinedTranscript?.Edits.Count ?? 0);
         await command.ExecuteNonQueryAsync().ConfigureAwait(false);
+        if (result.RecordingFileName is { } name)
+        {
+            if (name != $"Dictation-{result.Id:N}.wav") throw new InvalidDataException("Unexpected recording name.");
+            command.CommandText = "INSERT INTO transcript_recordings VALUES ($id,$name) ON CONFLICT(transcript_id) DO NOTHING";
+            command.Parameters.AddWithValue("$name", name);
+            await command.ExecuteNonQueryAsync().ConfigureAwait(false);
+        }
+        transaction.Commit();
     }
 
     public async Task<IReadOnlyList<TranscriptHistoryEntry>> ListAsync(string search = "", int limit = 100, int offset = 0)
@@ -61,8 +75,9 @@ public sealed class TranscriptHistoryRepository(AppDataPaths paths)
         await using var connection = await OpenAsync().ConfigureAwait(false);
         using var command = connection.CreateCommand();
         command.CommandText = """
-            SELECT id, created_at_utc, text, raw_text, process_name, audio_seconds, words, edits
-            FROM transcript_history WHERE instr(lower(text),lower($search)) > 0 OR $search=''
+            SELECT id, created_at_utc, text, raw_text, process_name, audio_seconds, words, edits, file_name
+            FROM transcript_history LEFT JOIN transcript_recordings ON transcript_id=id
+            WHERE instr(lower(text),lower($search)) > 0 OR $search=''
             ORDER BY created_at_utc DESC, id DESC LIMIT $limit OFFSET $offset;
             """;
         command.Parameters.AddWithValue("$search", search);
@@ -73,8 +88,44 @@ public sealed class TranscriptHistoryRepository(AppDataPaths paths)
         while (await reader.ReadAsync().ConfigureAwait(false))
             rows.Add(new(Guid.Parse(reader.GetString(0)), DateTimeOffset.Parse(reader.GetString(1), CultureInfo.InvariantCulture),
                 reader.GetString(2), reader.GetString(3), reader.IsDBNull(4) ? null : reader.GetString(4),
-                reader.IsDBNull(5) ? null : reader.GetDouble(5), reader.GetInt32(6), reader.GetInt32(7)));
+                reader.IsDBNull(5) ? null : reader.GetDouble(5), reader.GetInt32(6), reader.GetInt32(7),
+                reader.IsDBNull(8) ? null : reader.GetString(8)));
         return rows;
+    }
+
+    private static bool IsLegacyRecording(string name) => Regex.IsMatch(name,
+        @"\ADictation-[0-9]{8}-[0-9]{6}-[0-9a-fA-F]{32}\.wav\z", RegexOptions.CultureInvariant);
+
+    public string? ResolveRecording(Guid id, string? name)
+    {
+        if (name is null || (name != $"Dictation-{id:N}.wav" && !IsLegacyRecording(name))) return null;
+        string path = Path.Combine(paths.RecordingsDirectory, name);
+        return File.Exists(path) ? path : null;
+    }
+
+    public IReadOnlyList<string> ListLegacyRecordings() => Directory.Exists(paths.RecordingsDirectory)
+        ? Directory.EnumerateFiles(paths.RecordingsDirectory, "Dictation-*.wav")
+            .Select(path => Path.GetFileName(path)).Where(IsLegacyRecording).OrderDescending(StringComparer.Ordinal).ToArray()
+        : [];
+
+    public async Task SetLegacyRecordingAsync(Guid id, string? name)
+    {
+        if (name is not null && (!IsLegacyRecording(name) || ResolveRecording(id, name) is null))
+            throw new FileNotFoundException("The selected recording is unavailable.");
+        await using var connection = await OpenAsync().ConfigureAwait(false);
+        using var command = connection.CreateCommand();
+        // The WHERE clauses preserve an automatic link if another instance has created one.
+        command.CommandText = name is null
+            ? "DELETE FROM transcript_recordings WHERE transcript_id=$id AND file_name<>$automatic"
+            : """
+              INSERT INTO transcript_recordings VALUES ($id,$name)
+              ON CONFLICT(transcript_id) DO UPDATE SET file_name=excluded.file_name WHERE file_name<>$automatic
+              """;
+        command.Parameters.AddWithValue("$id", id.ToString("D"));
+        command.Parameters.AddWithValue("$automatic", $"Dictation-{id:N}.wav");
+        if (name is not null) command.Parameters.AddWithValue("$name", name);
+        if (await command.ExecuteNonQueryAsync().ConfigureAwait(false) != 1)
+            throw new InvalidOperationException("The saved recording link has changed.");
     }
 
     public async Task<TranscriptInsights> GetInsightsAsync()

@@ -10,6 +10,22 @@ namespace Shruti.Tests;
 public sealed class JsonSettingsRepositoryTests : IDisposable
 {
     [Fact]
+    public async Task CorrectionObservationUpgradesOffAndPersistsTheConfiguredWindow()
+    {
+        var paths = new AppDataPaths(_rootPath);
+        paths.EnsureCreated();
+        await File.WriteAllTextAsync(paths.SettingsFilePath, "{}");
+        var repo = new JsonSettingsRepository(paths);
+        var settings = await repo.LoadAsync(default);
+        Assert.False(settings.SuggestDictionaryCorrections);
+        Assert.Equal(5, settings.CorrectionWindowSeconds);
+        await repo.SaveAsync(settings with { SuggestDictionaryCorrections = true, CorrectionWindowSeconds = 17 }, default);
+        var updated = await repo.LoadAsync(default);
+        Assert.True(updated.SuggestDictionaryCorrections);
+        Assert.Equal(17, updated.CorrectionWindowSeconds);
+    }
+
+    [Fact]
     public async Task FloatingBarMonitors_PersistSelectionAcrossModeChangesAndOtherSettingsUpdates()
     {
         var paths = new AppDataPaths(_rootPath);

@@ -8,6 +8,7 @@ public sealed record TextInsertionResult(
     IReadOnlyDictionary<string, string?>? Diagnostics = null)
 {
     public bool Succeeded => Inserted;
+    public int[]? TargetRuntimeId { get; init; }
 
     public bool Completed => Inserted || Submitted;
 

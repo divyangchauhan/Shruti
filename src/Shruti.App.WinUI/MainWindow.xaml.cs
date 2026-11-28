@@ -9,11 +9,13 @@ using Shruti.Core;
 using Shruti.Core.Audio;
 using Shruti.Core.Diagnostics;
 using Shruti.Core.Dictation;
+using Shruti.Core.Platform;
 using Shruti.Core.Triggers;
 using Shruti.Models;
 using Shruti.Platform.Windows;
 using Shruti.Storage;
 using Shruti.Transcription.Abstractions;
+using Shruti.TranscriptQuality;
 using Windows.Storage.Pickers;
 using WinRT.Interop;
 using Windows.Graphics;
@@ -68,6 +70,8 @@ public sealed partial class MainWindow : Window
         new Dictionary<string, IReadOnlySet<ComputeBackend>>(StringComparer.Ordinal);
     private ComputeBackend _modelBackendFilter = ComputeBackend.Auto;
     private ShrutiSettings _settings = ShrutiSettings.Default;
+    private Guid? _observedRun;
+    private CancellationTokenSource? _observation;
 
     public MainWindow(
         DictationShellController controller,
@@ -127,6 +131,22 @@ public sealed partial class MainWindow : Window
                 await RaiseTriggerAsync(DictationTriggerKind.AppButton, "transcriptions");
         };
         _controller.StateChanged += Controller_StateChanged;
+        DictionaryEditor.SuggestionVisibilityChanged += (_, _) =>
+        {
+            DictionaryNavLabel.Text = DictionaryEditor.HasSuggestion ? "Dictionary (1)" : "Dictionary";
+            AutomationProperties.SetName(DictionaryNavButton,
+                DictionaryEditor.HasSuggestion ? "Dictionary, one correction to review" : "Dictionary");
+        };
+        DictionaryEditor.ObservationSettingsChanged += async (_, _) =>
+        {
+            if (!_settingsLoaded || _isApplyingSettings) return;
+            if (!DictionaryEditor.ObserveCorrections)
+            {
+                _observation?.Cancel();
+                DictionaryEditor.ShowObservedCorrection(null, "");
+            }
+            await PersistSettingsAsync();
+        };
         _controller.AudioLevelChanged += Controller_AudioLevelChanged;
         _windowMessageHost.MessageReceived += WindowMessageHost_MessageReceived;
         _trayIconService.CommandInvoked += TrayIconService_CommandInvoked;
@@ -696,6 +716,7 @@ public sealed partial class MainWindow : Window
     {
         _ = DispatcherQueue.TryEnqueue(() =>
         {
+            UpdateCorrectionObservation();
             UpdateView();
             if (!_controller.State.IsRunning)
             {
@@ -703,6 +724,54 @@ public sealed partial class MainWindow : Window
                 if (_currentPage == "Insights") _ = InsightsPage.RefreshAsync();
             }
         });
+    }
+
+    private void UpdateCorrectionObservation()
+    {
+        if (_isDisposed) return;
+        if (_controller.State.IsRunning)
+        {
+            _observation?.Cancel();
+            return;
+        }
+        var result = _controller.LastResult;
+        if (result?.Inserted != true || _observedRun == result.Id) return;
+        _observedRun = result.Id;
+        _observation?.Cancel();
+        if (!_settingsLoaded || !DictionaryEditor.ObserveCorrections || result.Language is not { Length: > 0 } language ||
+            result.Target is not { } target || result.InsertionResult?.TargetRuntimeId is not { Length: > 0 } runtimeId ||
+            result.Transcript?.Text is not { Length: > 0 } inserted) return;
+        var source = new CancellationTokenSource();
+        _observation = source;
+        _ = ObserveCorrectionAsync(target, runtimeId, inserted, language, DictionaryEditor.ObservationSeconds, source);
+    }
+
+    private async Task ObserveCorrectionAsync(FocusTarget target, int[] runtimeId, string inserted,
+        string language, int seconds, CancellationTokenSource source)
+    {
+        try
+        {
+            PreviewCorrectionSuggestion? last = null;
+            await Task.Run(() => WindowsInsertedTextObserver.Observe(target, runtimeId, inserted, TimeSpan.FromSeconds(seconds),
+                edited =>
+                {
+                    var suggestion = edited is null || edited == inserted ? null :
+                        PreviewCorrectionSuggestion.Create(inserted, edited, requireSingleWordEdit: true);
+                    if (suggestion == last) return;
+                    last = suggestion;
+                    DispatcherQueue.TryEnqueue(() =>
+                    {
+                        if (!_isDisposed && !source.IsCancellationRequested && DictionaryEditor.ObserveCorrections &&
+                            _controller.LastResult?.Id == _observedRun && ReferenceEquals(_observation, source))
+                            DictionaryEditor.ShowObservedCorrection(suggestion, language);
+                    });
+                }, source.Token));
+        }
+        finally
+        {
+            if (ReferenceEquals(_observation, source)) _observation = null;
+            source.Dispose();
+        }
     }
 
     private void Controller_AudioLevelChanged(object? sender, AudioLevelFrame level)
@@ -1712,6 +1781,7 @@ public sealed partial class MainWindow : Window
 
     private void ApplySettingsToControls(ShrutiSettings settings)
     {
+        DictionaryEditor.ApplyObservationSettings(settings);
         TrayLeftClickComboBox.SelectedIndex = settings.DictateOnTrayLeftClick ? 1 : 0;
         _trayIconService.DictateOnLeftClick = settings.DictateOnTrayLeftClick;
         FloatingBarCheckBox.IsOn = settings.ShowFloatingBar;
@@ -1755,6 +1825,8 @@ public sealed partial class MainWindow : Window
             _settings = new ShrutiSettings
             {
                 TranscriptQuality = QualityControl.Settings,
+                SuggestDictionaryCorrections = DictionaryEditor.ObserveCorrections,
+                CorrectionWindowSeconds = DictionaryEditor.ObservationSeconds,
                 AudioInputDeviceId = _controller.AudioOptions.DeviceId,
                 SelectedModelId = selectedModelId,
                 InsertionMode = GetSelectedInsertionMode(),
@@ -2351,6 +2423,7 @@ public sealed partial class MainWindow : Window
         }
 
         _isDisposed = true;
+        _observation?.Cancel();
         _floatingBars.Dispose();
         _controller.AudioLevelChanged -= Controller_AudioLevelChanged;
         _triggerDispatchCancellation.Cancel();

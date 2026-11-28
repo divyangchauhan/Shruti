@@ -160,7 +160,7 @@ public sealed class DictationCoordinator
             {
                 try
                 {
-                    request.SaveRecording(capturedAudio, inputFormat);
+                    result = result with { RecordingFileName = request.SaveRecording(result.Id, capturedAudio, inputFormat) };
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
@@ -171,6 +171,7 @@ public sealed class DictationCoordinator
             return result with
             {
                 RefinedTranscript = refined,
+                Language = request.TranscriptionOptions.Language,
                 AudioDuration = TimeSpan.FromSeconds((double)speechAudio.Length / (inputFormat.SampleRateHz * inputFormat.ChannelCount * sizeof(short)))
             };
         }

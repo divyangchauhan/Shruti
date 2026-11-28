@@ -45,6 +45,28 @@ public sealed class WindowsTextContextReader(IWindowsTextContextSource? source =
         _ => TranscriptAppCategory.Other
     };
 
+    internal static TextPattern? GetSafeTextPattern(FocusTarget target, AutomationElement element)
+    {
+        if (element.Current.ProcessId != target.ProcessId || !element.Current.HasKeyboardFocus ||
+            element.Current.IsPassword || !element.Current.IsEnabled) return null;
+        if (target.AutomationElementId is { Length: > 0 } id && element.Current.AutomationId != id) return null;
+        AutomationElement? ancestor = element;
+        bool belongs = false;
+        for (int depth = 0; ancestor is not null && depth < 32; depth++)
+        {
+            if (ancestor.Current.NativeWindowHandle == unchecked((int)target.WindowHandle.ToInt64())) { belongs = true; break; }
+            ancestor = TreeWalker.ControlViewWalker.GetParent(ancestor);
+        }
+        if (!belongs) return null;
+        string identity = (element.Current.AutomationId + " " + element.Current.Name).ToLowerInvariant();
+        if (new[] { "address", "omnibox", "urlbar", "url bar", "search or enter", "numeric", "pin", "credit card", "otp", "cvv", "passcode", "security code", "verification code" }
+            .Any(identity.Contains)) return null;
+        if (element.TryGetCurrentPattern(RangeValuePattern.Pattern, out _)) return null;
+        if (!element.TryGetCurrentPattern(TextPattern.Pattern, out object patternObject) || patternObject is not TextPattern pattern) return null;
+        if (pattern.SupportedTextSelection == SupportedTextSelection.None) return null;
+        return pattern;
+    }
+
     private sealed class AutomationTextContextSource : IWindowsTextContextSource
     {
         public TranscriptContext? Read(FocusTarget target)
@@ -52,23 +74,8 @@ public sealed class WindowsTextContextReader(IWindowsTextContextSource? source =
             try
             {
                 AutomationElement element = AutomationElement.FocusedElement;
-                if (element.Current.ProcessId != target.ProcessId || !element.Current.HasKeyboardFocus ||
-                    element.Current.IsPassword || !element.Current.IsEnabled) return null;
-                if (target.AutomationElementId is { Length: > 0 } id && element.Current.AutomationId != id) return null;
-                AutomationElement? ancestor = element;
-                bool belongs = false;
-                for (int depth = 0; ancestor is not null && depth < 32; depth++)
-                {
-                    if (ancestor.Current.NativeWindowHandle == unchecked((int)target.WindowHandle.ToInt64())) { belongs = true; break; }
-                    ancestor = TreeWalker.ControlViewWalker.GetParent(ancestor);
-                }
-                if (!belongs) return null;
-                string identity = (element.Current.AutomationId + " " + element.Current.Name).ToLowerInvariant();
-                if (new[] { "address", "omnibox", "urlbar", "url bar", "search or enter", "numeric", "pin", "credit card", "otp", "cvv", "passcode", "security code", "verification code" }
-                    .Any(identity.Contains)) return null;
-                if (element.TryGetCurrentPattern(RangeValuePattern.Pattern, out _)) return null;
-                if (!element.TryGetCurrentPattern(TextPattern.Pattern, out object patternObject) || patternObject is not TextPattern pattern) return null;
-                if (pattern.SupportedTextSelection == SupportedTextSelection.None) return null;
+                var pattern = GetSafeTextPattern(target, element);
+                if (pattern is null) return null;
                 TextPatternRange[] selections = pattern.GetSelection();
                 if (selections.Length != 1) return null;
                 TextPatternRange selection = selections[0];

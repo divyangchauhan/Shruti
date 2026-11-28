@@ -80,6 +80,8 @@ public sealed class DictationShellControllerTests
             await controller.StartAsync(DictationInsertionMode.CopyOnly);
             await controller.StopAsync();
             string file = Assert.Single(folder.GetFiles("*.wav")).FullName;
+            Assert.Equal($"Dictation-{controller.LastResult!.Id:N}.wav", Path.GetFileName(file));
+            Assert.Equal(Path.GetFileName(file), controller.LastResult.RecordingFileName);
             using (var audio = new NAudio.Wave.WaveFileReader(file))
             {
                 Assert.Equal(16000, audio.WaveFormat.SampleRate);
@@ -104,7 +106,7 @@ public sealed class DictationShellControllerTests
     {
         var services = MockDictationAppServices.Create();
         var controller = new DictationShellController(services.Coordinator, services.AudioCapture,
-            services.Clipboard, saveRecording: (_, _) => throw new IOException("Disk full"))
+            services.Clipboard, saveRecording: (_, _, _) => throw new IOException("Disk full"))
         { KeepRecordings = true };
         await controller.StartAsync(DictationInsertionMode.CopyOnly);
         await controller.StopAsync();

@@ -33,7 +33,7 @@ public sealed record DictationRequest
     public TranscriptionSessionOptions TranscriptionOptions { get; }
     public TranscriptQualitySettings QualitySettings { get; }
 
-    public Action<ReadOnlyMemory<byte>, AudioFormat>? SaveRecording { get; init; }
+    public Func<Guid, ReadOnlyMemory<byte>, AudioFormat, string>? SaveRecording { get; init; }
 
     public DictationInsertionMode InsertionMode { get; }
 

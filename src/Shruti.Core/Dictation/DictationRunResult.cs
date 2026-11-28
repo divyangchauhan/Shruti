@@ -17,7 +17,9 @@ public sealed record DictationRunResult(
 {
     public Guid Id { get; init; } = Guid.NewGuid();
     public DateTimeOffset CreatedAtUtc { get; init; } = DateTimeOffset.UtcNow;
+    public string? RecordingFileName { get; init; }
     public bool RecordingSaveFailed { get; init; }
+    public string? Language { get; init; }
     public TimeSpan? AudioDuration { get; init; }
     public RefinedTranscript? RefinedTranscript { get; init; }
     public bool Inserted => Outcome == DictationRunOutcome.Inserted && InsertionResult?.Succeeded == true;

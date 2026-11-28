@@ -101,7 +101,7 @@ public sealed class DictationCoordinatorTests
         byte[]? savedAudio = null;
         var request = DictationRequest.AutoInsert(options) with
         {
-            SaveRecording = (audio, _) => savedAudio = audio.ToArray()
+            SaveRecording = (id, audio, _) => { savedAudio = audio.ToArray(); return $"Dictation-{id:N}.wav"; }
         };
 
         DictationRunResult result = await services.Coordinator.RunOnceAsync(request, CancellationToken.None);
