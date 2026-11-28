@@ -15,7 +15,7 @@ public sealed class DictationShellController
     private readonly Func<CancellationToken, Task<TranscriptionSessionOptions>> _transcriptionOptionsFactory;
     private readonly Func<CancellationToken, Task<TranscriptQualitySettings>> _qualitySettingsFactory;
     private readonly Func<DictationRunResult, Task>? _saveHistory;
-    private readonly Action<ReadOnlyMemory<byte>, AudioFormat>? _saveRecording;
+    private readonly Func<Guid, ReadOnlyMemory<byte>, AudioFormat, string>? _saveRecording;
     private readonly object _stateSync = new();
     private readonly object _runSync = new();
 
@@ -32,7 +32,7 @@ public sealed class DictationShellController
         Func<CancellationToken, Task<TranscriptionSessionOptions>>? transcriptionOptionsFactory = null,
         Func<CancellationToken, Task<TranscriptQualitySettings>>? qualitySettingsFactory = null,
         Func<DictationRunResult, Task>? saveHistory = null,
-        Action<ReadOnlyMemory<byte>, AudioFormat>? saveRecording = null)
+        Func<Guid, ReadOnlyMemory<byte>, AudioFormat, string>? saveRecording = null)
     {
         _coordinator = coordinator ?? throw new ArgumentNullException(nameof(coordinator));
         _audioCaptureControl = audioCaptureControl ?? throw new ArgumentNullException(nameof(audioCaptureControl));
@@ -361,9 +361,11 @@ public sealed class DictationShellController
         result = result with
         {
             Id = previousResult.Id,
+            Language = previousResult.Language,
             CreatedAtUtc = previousResult.CreatedAtUtc,
             AudioDuration = previousResult.AudioDuration,
             RecordingSaveFailed = previousResult.RecordingSaveFailed,
+            RecordingFileName = previousResult.RecordingFileName,
             RefinedTranscript = previousResult.RefinedTranscript is { } refined ? refined with { Text = text } : null
         };
         if (result.Inserted && _saveHistory is not null)

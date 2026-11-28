@@ -107,6 +107,8 @@ public sealed class JsonSettingsRepository : ISettingsRepository
         return new ShrutiSettings
         {
             TranscriptQuality = NormalizeQuality(settings.TranscriptQuality),
+            SuggestDictionaryCorrections = settings.SuggestDictionaryCorrections,
+            CorrectionWindowSeconds = Math.Clamp(settings.CorrectionWindowSeconds, 1, ShrutiSettings.MaxCorrectionWindowSeconds),
             AudioInputDeviceId = settings.AudioInputDeviceId,
             SelectedModelId = string.IsNullOrWhiteSpace(settings.SelectedModelId)
                 ? ShrutiSettings.Default.SelectedModelId

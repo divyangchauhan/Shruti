@@ -19,10 +19,65 @@ public sealed class DictionaryControl : LibraryPage
     private readonly StackPanel _tools = new() { Spacing = 14 };
     private bool _descending;
     private int _generation;
+    private readonly ToggleSwitch _observe = new() { Header = "Suggest corrections after dictation" };
+    private readonly NumberBox _seconds = new()
+    {
+        Header = "Check for corrections for (seconds)",
+        Minimum = 1,
+        Maximum = ShrutiSettings.MaxCorrectionWindowSeconds,
+        Value = ShrutiSettings.DefaultCorrectionWindowSeconds,
+        SmallChange = 1,
+        SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Inline,
+        HorizontalAlignment = HorizontalAlignment.Left,
+        Width = 240
+    };
+    private readonly InfoBar _suggestion = new() { Title = "Suggested correction", IsClosable = true };
+    private CorrectionRule? _pending;
+    public bool ObserveCorrections => _observe.IsOn;
+    public int ObservationSeconds => (int)_seconds.Value;
+    public event EventHandler? ObservationSettingsChanged;
+    public event EventHandler? SuggestionVisibilityChanged;
+    public bool HasSuggestion => _suggestion.IsOpen;
+
+    public void ApplyObservationSettings(ShrutiSettings settings)
+    {
+        _observe.IsOn = settings.SuggestDictionaryCorrections;
+        _seconds.Value = settings.CorrectionWindowSeconds;
+        _seconds.Visibility = _observe.IsOn ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     public DictionaryControl() : base("Dictionary", "Choose the spelling Shruti uses for names, terms, and corrections.")
     {
         AddCreateAction("Add entry", () => ShowEditorAsync(null, null));
+        var preferences = new StackPanel { Spacing = 6 };
+        preferences.Children.Add(_observe);
+        preferences.Children.Add(Secondary("Review spelling changes you make in the app where you dictated."));
+        preferences.Children.Add(_seconds);
+        _seconds.Visibility = Visibility.Collapsed;
+        _observe.Toggled += (_, _) =>
+        {
+            _seconds.Visibility = _observe.IsOn ? Visibility.Visible : Visibility.Collapsed;
+            ObservationSettingsChanged?.Invoke(this, EventArgs.Empty);
+        };
+        _seconds.ValueChanged += (_, args) =>
+        {
+            double normalized = double.IsFinite(args.NewValue) ? Math.Round(args.NewValue) : ShrutiSettings.DefaultCorrectionWindowSeconds;
+            if (normalized != args.NewValue) { _seconds.Value = normalized; return; }
+            ObservationSettingsChanged?.Invoke(this, EventArgs.Empty);
+        };
+        Body.Children.Add(Card(preferences));
+        _suggestion.ActionButton = Action("Review spelling", async () =>
+        {
+            if (_pending is not { } rule) return;
+            _suggestion.IsOpen = false;
+            await ShowEditorAsync(null, rule);
+        });
+        _suggestion.RegisterPropertyChangedCallback(InfoBar.IsOpenProperty, (_, _) =>
+        {
+            if (!_suggestion.IsOpen) _pending = null;
+            SuggestionVisibilityChanged?.Invoke(this, EventArgs.Empty);
+        });
+        Body.Children.Add(_suggestion);
         _language.Width = 172;
         _tools.Children.Add(SearchTools(_search, _filter, _language));
         _count = Heading("Entries", 17);
@@ -36,6 +91,14 @@ public sealed class DictionaryControl : LibraryPage
         _filter.SelectionChanged += async (_, _) => await RefreshAsync();
         _language.QuerySubmitted += async (_, _) => await RefreshAsync();
         _language.LostFocus += async (_, _) => await RefreshAsync();
+    }
+
+    public void ShowObservedCorrection(PreviewCorrectionSuggestion? suggestion, string language)
+    {
+        _pending = suggestion is null ? null : new CorrectionRule(Guid.NewGuid(), language,
+            suggestion.HeardText, suggestion.ReplacementText, DateTimeOffset.UtcNow);
+        _suggestion.Message = suggestion is null ? "" : $"Change \"{suggestion.HeardText}\" to \"{suggestion.ReplacementText}\"?";
+        _suggestion.IsOpen = suggestion is not null;
     }
 
     private async Task ToggleOrderAsync()

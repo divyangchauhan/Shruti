@@ -27,7 +27,8 @@ public sealed class WindowsFocusedElementInspector : IWindowsFocusedElementInspe
             return new FocusedElementSnapshot(
                 Normalize(ReadAutomationId(focusedElement)),
                 InspectEditability(focusedElement),
-                InspectSelectedText(focusedElement));
+                InspectSelectedText(focusedElement))
+            { RuntimeId = ReadRuntimeId(focusedElement) };
         }
         catch (COMException)
         {
@@ -41,6 +42,13 @@ public sealed class WindowsFocusedElementInspector : IWindowsFocusedElementInspe
         {
             return null;
         }
+    }
+
+    private static int[]? ReadRuntimeId(AutomationElement element)
+    {
+        try { return element.GetRuntimeId(); }
+        catch (Exception ex) when (ex is COMException or InvalidOperationException or ElementNotAvailableException or NotSupportedException)
+        { return null; }
     }
 
     private static bool BelongsToOwnerWindow(

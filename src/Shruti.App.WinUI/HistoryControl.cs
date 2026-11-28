@@ -207,6 +207,9 @@ public sealed class HistoryControl : LibraryPage
                 menu.Placement = Microsoft.UI.Xaml.Controls.Primitives.FlyoutPlacementMode.BottomEdgeAlignedRight;
                 var open = new MenuFlyoutItem { Text = "Read transcript", Icon = new SymbolIcon(Symbol.Document) };
                 open.Click += async (_, _) => await RunAsync(() => OpenAsync(entry, more)); menu.Items.Add(open);
+                var recording = new MenuFlyoutItem { Text = entry.RecordingFileName is null ? "Link saved recording" : "Saved recording" };
+                recording.Click += async (_, _) => await RunAsync(() => ReviewRecordingAsync(entry));
+                menu.Items.Add(recording);
                 var delete = new MenuFlyoutItem { Text = "Delete", Icon = new SymbolIcon(Symbol.Delete) };
                 delete.Click += async (_, _) => await RunAsync(async () =>
                 {
@@ -267,6 +270,106 @@ public sealed class HistoryControl : LibraryPage
         }
         _more.Visibility = rows.Count >= _limit ? Visibility.Visible : Visibility.Collapsed;
     });
+    private async Task ReviewRecordingAsync(TranscriptHistoryEntry entry)
+    {
+        string? name = entry.RecordingFileName;
+        bool linked = name is not null;
+        bool manual = linked && name != $"Dictation-{entry.Id:N}.wav";
+        var panel = new StackPanel { Spacing = 12 };
+        panel.Children.Add(new ScrollViewer { MaxHeight = 140, Content = Text(entry.RawText) });
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            RequestedTheme = ActualTheme,
+            Content = panel,
+            Title = linked ? "Saved recording" : "Link a saved recording",
+            CloseButtonText = "Close"
+        };
+        if (manual) dialog.SecondaryButtonText = "Unlink";
+        ApplyDialogAccent(dialog);
+        NAudio.Wave.WaveOutEvent? player = null;
+        NAudio.Wave.WaveFileReader? audio = null;
+        void StopPreview()
+        {
+            player?.Dispose();
+            audio?.Dispose();
+            player = null;
+            audio = null;
+        }
+        var status = Secondary("");
+        var play = new Button { Content = "Play recording", IsEnabled = _repository.ResolveRecording(entry.Id, name) is not null };
+        if (linked)
+            status.Text = play.IsEnabled ? name! : "This WAV is missing from your Recordings folder.";
+        else
+        {
+            var recordings = await Task.Run(_repository.ListLegacyRecordings);
+            var choices = new ComboBox
+            {
+                Header = "Earlier WAV files",
+                ItemsSource = recordings,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                PlaceholderText = "Choose a recording"
+            };
+            choices.SelectionChanged += (_, _) =>
+            {
+                StopPreview();
+                name = choices.SelectedItem as string;
+                play.IsEnabled = name is not null;
+                dialog.IsPrimaryButtonEnabled = false;
+                status.Text = "Listen and check that the words match the transcript.";
+            };
+            if (recordings.Count > 0)
+            {
+                panel.Children.Add(choices);
+                dialog.PrimaryButtonText = "Link this recording";
+                dialog.IsPrimaryButtonEnabled = false;
+                status.Text = "Choose the WAV you saved for this dictation.";
+            }
+            else status.Text = "No earlier WAV files were found in your Recordings folder.";
+        }
+        panel.Children.Add(status);
+        panel.Children.Add(play);
+        play.Click += (_, _) =>
+        {
+            StopPreview();
+            var path = _repository.ResolveRecording(entry.Id, name);
+            if (path is null) { status.Text = "This WAV is missing."; dialog.IsPrimaryButtonEnabled = false; return; }
+            try
+            {
+                audio = new NAudio.Wave.WaveFileReader(path);
+                if (audio.Length == 0) throw new InvalidDataException();
+                player = new NAudio.Wave.WaveOutEvent();
+                player.Init(audio);
+                player.Play();
+                if (!linked) dialog.IsPrimaryButtonEnabled = true;
+            }
+            catch (Exception)
+            {
+                StopPreview();
+                status.Text = "Couldn't play this WAV. Check the file and your audio output.";
+                dialog.IsPrimaryButtonEnabled = false;
+            }
+        };
+        dialog.PrimaryButtonClick += async (_, args) =>
+        {
+            var deferral = args.GetDeferral();
+            try { await _repository.SetLegacyRecordingAsync(entry.Id, name); }
+            catch (Exception)
+            {
+                args.Cancel = true;
+                status.Text = "Couldn't link this WAV. Check that it exists and isn't linked to another transcript.";
+            }
+            finally { deferral.Complete(); }
+        };
+        try
+        {
+            if (await dialog.ShowAsync() == ContentDialogResult.Secondary && manual)
+                await _repository.SetLegacyRecordingAsync(entry.Id, null);
+        }
+        finally { StopPreview(); }
+        await RefreshAsync();
+    }
+
     private async Task OpenAsync(TranscriptHistoryEntry entry, Control opener)
     {
         const double lineHeight = 28;

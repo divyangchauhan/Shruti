@@ -174,7 +174,7 @@
                         <Button x:Name="DictionaryNavButton" ToolTipService.ToolTip="Dictionary" AutomationProperties.Name="Dictionary" Style="{StaticResource NavButtonStyle}" Tag="Dictionary" Click="NavigationButton_Click">
                             <StackPanel Orientation="Horizontal" Spacing="12">
                                 <FontIcon FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE82D;" />
-                                <TextBlock VerticalAlignment="Center" Text="Dictionary" />
+                                <TextBlock x:Name="DictionaryNavLabel" VerticalAlignment="Center" Text="Dictionary" />
                             </StackPanel>
                         </Button>
                         <Button x:Name="SnippetsNavButton" ToolTipService.ToolTip="Snippets" AutomationProperties.Name="Snippets" Style="{StaticResource NavButtonStyle}" Tag="Snippets" Click="NavigationButton_Click">

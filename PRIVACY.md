@@ -1,6 +1,6 @@
 # Privacy policy
 
-Effective date: November 19, 2026
+Effective date: November 28, 2026
 
 This policy covers Shruti, the Windows dictation app developed by Divyang
 Chauhan.
@@ -16,6 +16,9 @@ By default, Shruti keeps microphone audio in memory. If you turn on
 transcribed recording. Turning the switch off applies to future recordings.
 Use "Open recordings folder" in Settings to find or delete saved audio.
 Deleting a transcript leaves its audio file in that folder.
+New recordings use the dictation ID to link the WAV to its history entry. To link an
+older recording, open the transcript's options, choose "Link saved recording",
+listen to the WAV, and confirm the match. You can unlink it under "Saved recording".
 
 Shruti saves non-empty dictations in a local transcript history,
 including the original and final text, time, recording duration, word and edit
@@ -39,6 +42,13 @@ discards this context after that dictation. It does not send or save the context
 The reader skips password fields, recognized address bars and sensitive fields,
 recognized banking and payment applications, Shruti's windows, and controls
 whose caret cannot be determined. You can disable this option on the Models page.
+
+The Dictionary page has a separate "Suggest corrections after dictation" switch.
+It defaults to off. When enabled, Shruti watches the field where it just inserted
+text for five seconds by default. You can change the window to 1 through 120 seconds.
+Shruti checks the inserted passage and a short amount of surrounding text to identify
+the same passage after an edit. It stops watching when focus changes or the timer expires.
+Suggestions stay in memory. Only a word pair you review and save goes into Dictionary.
 
 Copy and paste operations place transcript text on the Windows clipboard.
 Paste fallback may read and temporarily preserve existing clipboard contents
