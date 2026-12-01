@@ -11,7 +11,7 @@ using Microsoft.UI.Text;
 
 namespace Shruti.App.WinUI;
 
-public sealed class HistoryControl : LibraryPage
+public sealed partial class HistoryControl : LibraryPage
 {
     private readonly TranscriptHistoryRepository _repository = new(AppDataPaths.CreateDefault());
     private readonly StackPanel _entries = new() { Spacing = 8 };
@@ -210,6 +210,12 @@ public sealed class HistoryControl : LibraryPage
                 var recording = new MenuFlyoutItem { Text = entry.RecordingFileName is null ? "Link saved recording" : "Saved recording" };
                 recording.Click += async (_, _) => await RunAsync(() => ReviewRecordingAsync(entry));
                 menu.Items.Add(recording);
+                if (TrainingEndpoint is not null && entry.RecordingFileName is not null)
+                {
+                    var contribute = new MenuFlyoutItem { Text = "Contribute to speech training" };
+                    contribute.Click += async (_, _) => await RunAsync(() => ReviewContributionAsync(entry, TrainingEndpoint));
+                    menu.Items.Add(contribute);
+                }
                 var delete = new MenuFlyoutItem { Text = "Delete", Icon = new SymbolIcon(Symbol.Delete) };
                 delete.Click += async (_, _) => await RunAsync(async () =>
                 {

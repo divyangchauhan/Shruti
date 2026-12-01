@@ -5,6 +5,7 @@ obj/
 .idea/
 TestResults/
 artifacts/
+.wrangler/
 *.user
 *.suo
 *.rsuser

@@ -1,6 +1,7 @@
 name: Windows CI
 
 env:
+  ShrutiTrainingEndpoint: ${{ vars.SHRUTI_TRAINING_ENDPOINT }}
   ShrutiPostHogProjectToken: ${{ vars.SHRUTI_POSTHOG_PROJECT_TOKEN }}
 
 on:
@@ -31,6 +32,9 @@ jobs:
       - name: Verify formatting
         run: dotnet format Shruti.sln --verify-no-changes --verbosity minimal --no-restore
 
+      - name: Test the training contribution Worker
+        run: node --test services/training-worker/worker.test.mjs
+
       - name: Lint and build
         run: dotnet build Shruti.sln --configuration Debug --no-restore -p:Platform=x64 -warnaserror
 
@@ -47,6 +51,7 @@ jobs:
           - DictationSessionStateTests
           - DictationShellControllerTests
           - PostHogAnalyticsTests
+          - TrainingRecordingTests
           - DictationTriggerRouterTests
           - JsonSettingsRepositoryTests
           - PcmAudioNormalizerTests

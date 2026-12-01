@@ -13,6 +13,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <AssemblyMetadata Include="TrainingEndpoint" Value="$(ShrutiTrainingEndpoint)" Condition="'$(ShrutiTrainingEndpoint)' != ''" />
         <AssemblyMetadata Include="PostHogProjectToken" Value="$(ShrutiPostHogProjectToken)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('$(ShrutiPostHogProjectToken)', '^phc_[A-Za-z0-9_-]+$'))" />
         <PackageReference Include="Microsoft.WindowsAppSDK" />
     </ItemGroup>
