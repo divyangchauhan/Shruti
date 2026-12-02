@@ -586,7 +586,7 @@
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
                                             <TextBlock FontWeight="SemiBold" Text="Share dictation outcomes" />
                                             <TextBlock x:Name="UsageAnalyticsDescription" Style="{StaticResource SettingDetail}"
-                                                       Text="Help improve Shruti by sending the app version and outcome of each dictation to PostHog in the EU. Each report uses a new random ID. Audio, text, and app names stay on this PC." />
+                                                       Text="Help improve Shruti by sending the app version and outcome of each dictation to PostHog in the EU. Each report uses a new random ID and excludes audio, text, and app names." />
                                         </StackPanel>
                                         <ToggleSwitch x:Name="UsageAnalyticsSwitch" Grid.Column="2" VerticalAlignment="Center" MinWidth="0"
                                                       OnContent="On" OffContent="Off" AutomationProperties.Name="Share dictation outcomes"

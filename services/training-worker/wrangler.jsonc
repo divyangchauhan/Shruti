@@ -1,0 +1,12 @@
+{
+  "name": "shruti-training",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-06-01",
+  "r2_buckets": [
+    { "binding": "CONTRIBUTIONS", "bucket_name": "shruti-training-private" }
+  ],
+  "ratelimits": [
+    { "name": "INTAKE_LIMIT", "namespace_id": "701", "simple": { "limit": 4, "period": 60 } }
+  ],
+  "observability": { "enabled": false }
+}

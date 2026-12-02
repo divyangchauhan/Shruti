@@ -59,6 +59,23 @@ public sealed class DictationShellControllerTests
     }
 
     [Fact]
+    public async Task TrainingSampleRetainsOnlyThatRunAndRequiresPreview()
+    {
+        var services = MockDictationAppServices.Create();
+        var saved = new List<Guid>();
+        var controller = new DictationShellController(services.Coordinator, services.AudioCapture,
+            services.Clipboard, saveRecording: (id, _, _) => { saved.Add(id); return $"Dictation-{id:N}.wav"; });
+        await controller.StartTrainingSampleAsync();
+        await controller.StopAsync();
+        Assert.Equal(controller.LastResult!.Id, Assert.Single(saved));
+        Assert.True(controller.LastResult.RequiresPreview);
+        Assert.False(controller.KeepRecordings);
+        await controller.StartAsync(DictationInsertionMode.CopyOnly);
+        await controller.StopAsync();
+        Assert.Single(saved);
+    }
+
+    [Fact]
     public async Task AudioRetention_WritesLocalWaveOnlyForOptedInCompletedRecordings()
     {
         var services = MockDictationAppServices.Create();

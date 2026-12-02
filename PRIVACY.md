@@ -1,6 +1,6 @@
 # Privacy policy
 
-Effective date: November 28, 2026
+Effective date: December 1, 2026
 
 This policy covers Shruti, the Windows dictation app developed by Divyang
 Chauhan.
@@ -8,8 +8,8 @@ Chauhan.
 ## Speech and transcription
 
 Shruti processes microphone audio and converts it to text on your computer.
-It does not send your audio or transcripts to the developer or a cloud
-transcription service. You do not need an account to use dictation.
+Dictation works locally without an account. You can separately choose to
+contribute a saved sample for speech model training.
 
 By default, Shruti keeps microphone audio in memory. If you turn on
 "Save dictation audio" in Settings, Shruti saves a local WAV file for each
@@ -28,6 +28,33 @@ that local history; it does not upload it.
 
 Optional transcript cleanup also runs on your computer. Both the original and
 cleaned text remain available in your local history until you delete them.
+
+## Optional speech training contributions
+
+To save a single recording for review, select "Record a training sample" in
+Transcriptions under History options. This stores that WAV and transcript
+locally and leaves your everyday audio saving preference alone.
+
+In builds with contributions enabled, choose "Contribute to speech training"
+from a linked recording's transcript options. Listen to the clip, edit the
+words to match your speech, and check the consent box before choosing "Send
+this sample". Each submission covers one clip. Saving audio locally, linking
+an older WAV, and enabling analytics do not grant permission to share it.
+
+The developer can review your voice and the transcript and use them to train
+and distribute Shruti speech models. Share only your own speech and exclude
+confidential information. A Cloudflare Worker receives your connection IP
+for rate limiting and stores the WAV samples, reviewed transcript, consent
+version and a random receipt in a private Cloudflare R2 bucket. The submission
+omits the local filename, dictation ID, app name and other history entries.
+
+Samples have no automatic expiry. The developer keeps them for review and
+training until removal. Shruti saves the random receipt and a fingerprint
+of the reviewed pair with the local history entry so a retry can reuse it.
+Keep your receipt and email code@divyang.dev to request deletion of the
+sample and its copies in future training sets. Deleting a local transcript
+does not withdraw a submission. Removing a sample cannot change a model
+already trained with it.
 
 ## Keyboard, active applications, and clipboard
 
@@ -84,7 +111,7 @@ app version. The event contains the app version, the outcome and a new random
 ID for that report. Outcomes include insertion, preview by choice or fallback,
 copy only, no speech, cancellation, and failure.
 
-Shruti sends no recordings, transcripts, corrections, window or process names,
+Analytics reports contain no recordings, transcripts, corrections, window or process names,
 error messages, or persistent device IDs. PostHog receives the connection's
 IP address. The project discards it and has location enrichment disabled.
 Shruti requests no person profile. Turning the switch off stops future reports

@@ -124,6 +124,7 @@ public sealed partial class MainWindow : Window
         _windowMessageHost = new WindowsWindowMessageHost(_windowHandle);
         _triggerDispatcher = new DictationTriggerDispatcher(_triggerService, _triggerRouter);
 
+        HistoryPage.StartTrainingSample = _controller.StartTrainingSampleAsync;
         HistoryPage.DictationRequested += async (_, _) =>
         {
             if (!_controller.State.IsRunning && FindInstalledModel(_settings.SelectedModelId) is null)

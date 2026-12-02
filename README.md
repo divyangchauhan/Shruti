@@ -141,4 +141,4 @@ Keep changes focused, preserve the separation between the core workflow and Wind
 Read the [privacy policy](PRIVACY.md) for data handling, model downloads,
 clipboard use, deletion, and contact information.
 
-Shruti is designed around local transcription. The development workflow keeps models, recordings, transcripts, and settings on the local machine unless the user explicitly exports data or enables a future integration.
+Dictation runs locally. In builds with training contributions enabled, open a saved recording's transcript options to listen, correct the transcript, and share that one sample. [Training service setup](services/training-worker/README.md)
