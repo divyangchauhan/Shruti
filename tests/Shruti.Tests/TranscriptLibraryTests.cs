@@ -78,6 +78,22 @@ public sealed class TranscriptLibraryTests : IDisposable
     }
 
     [Fact]
+    public async Task TrainingRetriesReuseTheReceiptOnlyForTheSameReviewedPair()
+    {
+        var repo = new TranscriptHistoryRepository(_paths);
+        var result = new DictationRunResult(DictationRunOutcome.PreviewRequired, [], null, TranscriptResult.FromText("raw"));
+        await repo.SaveAsync(result);
+        var receipt = await repo.GetOrCreateTrainingReceiptAsync(result.Id, [1, 2], "reviewed");
+        var reopened = new TranscriptHistoryRepository(_paths);
+        Assert.Equal(receipt, await reopened.GetOrCreateTrainingReceiptAsync(result.Id, [1, 2], "reviewed"));
+        Assert.NotEqual(receipt, await reopened.GetOrCreateTrainingReceiptAsync(result.Id, [1, 2], "changed"));
+        Assert.NotEqual(receipt, await reopened.GetOrCreateTrainingReceiptAsync(result.Id, [2, 1], "reviewed"));
+        await repo.DeleteAsync(result.Id);
+        await repo.SaveAsync(result);
+        Assert.NotEqual(receipt, await repo.GetOrCreateTrainingReceiptAsync(result.Id, [1, 2], "reviewed"));
+    }
+
+    [Fact]
     public async Task AutomaticRecordingLinkSurvivesPreviewEditsAndCannotBeReassigned()
     {
         var repo = new TranscriptHistoryRepository(_paths);

@@ -2,6 +2,8 @@
 
 A contributor opens **Transcriptions**, chooses **Transcript options** on an entry with a saved WAV, then **Contribute to speech training**. For older entries, use **Link saved recording** first. Turn on **Save dictation audio** in Settings to keep audio for new entries. Each submission requires separate consent.
 
+To record just one sample while everyday audio saving is off, choose **History options → Record a training sample**. Stop dictation, then review the saved pair from the new entry's options.
+
 ## Deploy
 
 From this directory, use Wrangler 4.36 or later with a Cloudflare account that has R2 enabled. The commands below create a Standard bucket and publish the Worker.

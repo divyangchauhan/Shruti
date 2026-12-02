@@ -78,14 +78,18 @@ public sealed class DictationShellController
 
     public AudioCaptureOptions AudioOptions => _audioOptions;
 
-    public async Task StartAsync(DictationInsertionMode insertionMode)
+    public Task StartAsync(DictationInsertionMode insertionMode) => StartAsync(insertionMode, false);
+
+    public Task StartTrainingSampleAsync() => StartAsync(DictationInsertionMode.PreviewFirst, true);
+
+    private async Task StartAsync(DictationInsertionMode insertionMode, bool saveThisRecording)
     {
         if (State.IsRunning)
         {
             return;
         }
 
-        ActiveDictationRun? activeRun = TryCreateActiveRun();
+        ActiveDictationRun? activeRun = TryCreateActiveRun(saveThisRecording);
         if (activeRun is null)
         {
             return;
@@ -424,7 +428,7 @@ public sealed class DictationShellController
                     }
                 })
             {
-                SaveRecording = KeepRecordings ? _saveRecording : null
+                SaveRecording = activeRun.SaveThisRecording || KeepRecordings ? _saveRecording : null
             };
 
             var result = await _coordinator
@@ -682,7 +686,7 @@ public sealed class DictationShellController
         stateChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private ActiveDictationRun? TryCreateActiveRun()
+    private ActiveDictationRun? TryCreateActiveRun(bool saveThisRecording)
     {
         lock (_runSync)
         {
@@ -691,7 +695,7 @@ public sealed class DictationShellController
                 return null;
             }
 
-            var activeRun = new ActiveDictationRun();
+            var activeRun = new ActiveDictationRun { SaveThisRecording = saveThisRecording };
             _activeRun = activeRun;
             return activeRun;
         }
@@ -742,6 +746,7 @@ public sealed class DictationShellController
         }
 
         public CancellationToken Token { get; }
+        public bool SaveThisRecording { get; init; }
 
         public void SetCompletion(Task completion)
         {

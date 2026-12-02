@@ -22,6 +22,8 @@ public sealed partial class HistoryControl : LibraryPage
     private readonly StackPanel _modelPrompt;
     public event EventHandler? ModelsRequested;
     public event EventHandler? DictationRequested;
+    public Func<Task>? StartTrainingSample { get; set; }
+    private readonly MenuFlyoutItem _trainingSample = new() { Text = "Record a training sample", IsEnabled = false };
     private readonly Button _record = new();
     private readonly TextBlock _recordingNotice = Text("", 14);
     private readonly DropDownButton _options;
@@ -42,6 +44,11 @@ public sealed partial class HistoryControl : LibraryPage
         Actions.Children.Add(_record);
         var menu = PopupAppearance.CreateMenuFlyout();
         menu.Placement = Microsoft.UI.Xaml.Controls.Primitives.FlyoutPlacementMode.BottomEdgeAlignedRight;
+        if (TrainingEndpoint is not null)
+        {
+            menu.Items.Add(_trainingSample);
+            _trainingSample.Click += async (_, _) => await RunAsync(ConfirmTrainingRecordingAsync);
+        }
         var clear = new MenuFlyoutItem { Text = "Clear history" };
         clear.Click += async (_, _) => await RunAsync(async () =>
         {
@@ -111,6 +118,7 @@ public sealed partial class HistoryControl : LibraryPage
         string label = recording ? "Stop dictation" : state.IsRunning ? "Working…" : "Start dictation";
         _record.Content = label;
         _record.IsEnabled = recording ? state.CanStop : state.CanStart && !state.CanInsertPreview;
+        _trainingSample.IsEnabled = state.CanStart && !state.IsRunning && !state.CanInsertPreview;
         ToolTipService.SetToolTip(_record, state.IsRunning ? state.StatusText : "Record here and copy the finished text to the clipboard.");
         _recordingNotice.Text = recordingSaveFailed ? "Shruti couldn't save the audio file." :
             state.LastOutcome == DictationRunOutcome.NoSpeech ? state.UserMessage : "";
@@ -119,6 +127,7 @@ public sealed partial class HistoryControl : LibraryPage
 
     public void SetModelInstalled(bool installed)
     {
+        _trainingSample.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
         _record.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
         _shortcut.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
         _modelPrompt.Visibility = installed ? Visibility.Collapsed : Visibility.Visible;
@@ -166,7 +175,7 @@ public sealed partial class HistoryControl : LibraryPage
         bool hasHistory = stats.Dictations > 0;
         _summary.Visibility = hasHistory ? Visibility.Visible : Visibility.Collapsed;
         _search.Visibility = hasHistory || _search.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        _options.Visibility = hasHistory ? Visibility.Visible : Visibility.Collapsed;
+        _options.Visibility = hasHistory || TrainingEndpoint is not null ? Visibility.Visible : Visibility.Collapsed;
         _entries.Children.Clear();
         foreach (var day in rows.GroupBy(r => r.CreatedAtUtc.LocalDateTime.Date))
         {

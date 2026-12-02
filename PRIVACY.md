@@ -31,6 +31,10 @@ cleaned text remain available in your local history until you delete them.
 
 ## Optional speech training contributions
 
+To save a single recording for review, select "Record a training sample" in
+Transcriptions under History options. This stores that WAV and transcript
+locally and leaves your everyday audio saving preference alone.
+
 In builds with contributions enabled, choose "Contribute to speech training"
 from a linked recording's transcript options. Listen to the clip, edit the
 words to match your speech, and check the consent box before choosing "Send
@@ -44,7 +48,9 @@ for rate limiting and stores the WAV samples, reviewed transcript, consent
 version and a random receipt in a private Cloudflare R2 bucket. The submission
 omits the local filename, dictation ID, app name and other history entries.
 
-The developer keeps samples for review and training until they are removed.
+Samples have no automatic expiry. The developer keeps them for review and
+training until removal. Shruti saves the random receipt and a fingerprint
+of the reviewed pair with the local history entry so a retry can reuse it.
 Keep your receipt and email code@divyang.dev to request deletion of the
 sample and its copies in future training sets. Deleting a local transcript
 does not withdraw a submission. Removing a sample cannot change a model

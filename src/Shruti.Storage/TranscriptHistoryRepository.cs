@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Data.Sqlite;
 using Shruti.Core.Dictation;
@@ -32,6 +34,10 @@ public sealed class TranscriptHistoryRepository(AppDataPaths paths)
                 CREATE TABLE IF NOT EXISTS transcript_recordings (
                     transcript_id TEXT PRIMARY KEY REFERENCES transcript_history(id) ON DELETE CASCADE,
                     file_name TEXT NOT NULL COLLATE NOCASE UNIQUE);
+                CREATE TABLE IF NOT EXISTS training_receipts (
+                    transcript_id TEXT NOT NULL REFERENCES transcript_history(id) ON DELETE CASCADE,
+                    sample_hash BLOB NOT NULL, receipt TEXT NOT NULL,
+                    PRIMARY KEY (transcript_id, sample_hash));
                 """;
             await command.ExecuteNonQueryAsync().ConfigureAwait(false);
             return connection;
@@ -91,6 +97,24 @@ public sealed class TranscriptHistoryRepository(AppDataPaths paths)
                 reader.IsDBNull(5) ? null : reader.GetDouble(5), reader.GetInt32(6), reader.GetInt32(7),
                 reader.IsDBNull(8) ? null : reader.GetString(8)));
         return rows;
+    }
+
+    public async Task<Guid> GetOrCreateTrainingReceiptAsync(Guid transcriptId, byte[] wav, string reviewedText)
+    {
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        hash.AppendData(wav);
+        hash.AppendData(Encoding.UTF8.GetBytes(reviewedText));
+        await using var connection = await OpenAsync().ConfigureAwait(false);
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            INSERT INTO training_receipts (transcript_id, sample_hash, receipt) VALUES ($id, $hash, $receipt)
+            ON CONFLICT(transcript_id, sample_hash) DO UPDATE SET receipt=training_receipts.receipt
+            RETURNING receipt;
+            """;
+        command.Parameters.AddWithValue("$id", transcriptId.ToString("D"));
+        command.Parameters.AddWithValue("$hash", hash.GetHashAndReset());
+        command.Parameters.AddWithValue("$receipt", Guid.NewGuid().ToString("D"));
+        return Guid.Parse((string)(await command.ExecuteScalarAsync().ConfigureAwait(false))!);
     }
 
     private static bool IsLegacyRecording(string name) => Regex.IsMatch(name,
