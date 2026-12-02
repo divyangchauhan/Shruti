@@ -787,18 +787,22 @@
                             <TextBlock x:Name="OnboardingMicStatusText" AutomationProperties.LiveSetting="Polite" Style="{StaticResource MutedTextStyle}" />
                         </StackPanel>
                         <StackPanel x:Name="OnboardingModelStep" Spacing="12" Visibility="Collapsed">
-                            <TextBlock Style="{StaticResource SetupHeading}" Text="Your speech model" />
-                            <TextBlock Style="{StaticResource SetupBody}" Text="This model transcribes your voice on this PC. You can switch models later." />
-                            <Border Margin="0,6,0,0" Padding="16,12" Background="{ThemeResource ShrutiCardBrush}"
-                                    BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="10">
-                                <StackPanel Spacing="4">
-                                    <TextBlock x:Name="OnboardingModelNameText" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                    <TextBlock x:Name="OnboardingModelMetaText" Style="{StaticResource MutedTextStyle}" />
-                                    <ProgressBar x:Name="OnboardingModelProgressBar" Margin="0,8,0,0" Maximum="100" Minimum="0" Visibility="Collapsed" />
-                                </StackPanel>
-                            </Border>
-                            <Button x:Name="OnboardingModelActionButton" Margin="0,10,0,0" Style="{StaticResource SetupAction}" Click="OnboardingModelActionButton_Click">Download</Button>
-                            <TextBlock x:Name="OnboardingModelStatusText" AutomationProperties.LiveSetting="Polite" Style="{StaticResource MutedTextStyle}" />
+                            <TextBlock Style="{StaticResource SetupHeading}" Text="Choose a speech model" />
+                            <TextBlock Style="{StaticResource SetupBody}" Text="Choose the model Shruti will use to transcribe your voice on this PC." />
+                            <ListView x:Name="SetupSpeechModels" SelectionMode="Single" AutomationProperties.Name="Speech models"
+                                      SelectionChanged="SetupSpeechModels_SelectionChanged" />
+                            <ProgressBar x:Name="OnboardingModelProgressBar" Maximum="100" Minimum="0" Visibility="Collapsed" />
+                            <Button x:Name="OnboardingModelActionButton" Style="{StaticResource SetupAction}" Click="OnboardingModelActionButton_Click">Download and use</Button>
+                            <TextBlock x:Name="OnboardingModelStatusText" AutomationProperties.LiveSetting="Polite" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel x:Name="OnboardingCleanupStep" Spacing="12" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource SetupHeading}" Text="Dictation cleanup" />
+                            <TextBlock Style="{StaticResource SetupBody}" Text="Keep the original transcript, apply built-in punctuation and spoken formatting, or add a local model for a second editing pass." />
+                            <ListView x:Name="SetupCleanupOptions" SelectionMode="Single" AutomationProperties.Name="Dictation cleanup options"
+                                      SelectionChanged="SetupCleanupOptions_SelectionChanged" />
+                            <ProgressBar x:Name="SetupCleanupProgress" IsIndeterminate="True" Visibility="Collapsed" />
+                            <Button x:Name="SetupCleanupAction" Style="{StaticResource SetupAction}" Click="SetupCleanupAction_Click">Continue</Button>
+                            <TextBlock x:Name="SetupCleanupStatus" AutomationProperties.LiveSetting="Polite" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
                         </StackPanel>
                         <StackPanel x:Name="OnboardingHotkeyStep" Spacing="12" Visibility="Collapsed">
                             <TextBlock Style="{StaticResource SetupHeading}" Text="Your dictation shortcut" />

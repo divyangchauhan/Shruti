@@ -12,6 +12,8 @@ public sealed class LocalCleanupModel
         "ductai199x/utter", "5c5b6e0e9d3d1eeca81e5f19908d640b1dbb2212",
         "8cd6850731222133a727ef163f1ad9bb8e7e1d4e8949ac84b829ac6eedbb8dc4", "LICENSE.md", "Utter-LICENSE.txt");
 
+    public static IReadOnlyList<LocalCleanupModel> All { get; } = [Qwen, Utter];
+
     public string Name { get; }
     public string Details { get; }
     public string FileName { get; }
