@@ -11,6 +11,7 @@ using Shruti.Core.Diagnostics;
 using Shruti.Core.Dictation;
 using Shruti.Core.Platform;
 using Shruti.Core.Triggers;
+using Shruti.Core.TranscriptQuality;
 using Shruti.Models;
 using Shruti.Platform.Windows;
 using Shruti.Storage;
@@ -341,7 +342,7 @@ public sealed partial class MainWindow : Window
 
     private void OnboardingNextButton_Click(object sender, RoutedEventArgs e)
     {
-        SetOnboardingStep(Math.Min(4, _onboardingStep + 1));
+        SetOnboardingStep(_onboardingStep + 1);
     }
 
     private async void OnboardingMicrophoneButton_Click(object sender, RoutedEventArgs e)
@@ -390,41 +391,83 @@ public sealed partial class MainWindow : Window
 
     private async void OnboardingModelActionButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_isOnboardingModelOperation)
-        {
+        if (_isOnboardingModelOperation || SetupSpeechModels.SelectedItem is not ListViewItem { Tag: ModelCatalogEntry model })
             return;
-        }
-
-        ModelCatalogEntry model = _transcriptionOptionsProvider.GetSelectedModelEntry(_settings);
-        if (FindInstalledModel(model.Id) is not null)
-        {
-            SetOnboardingStep(3);
-            return;
-        }
 
         _isOnboardingModelOperation = true;
-        OnboardingModelStatusText.Text = "Downloading your model. Keep Shruti open until it finishes.";
-        OnboardingModelActionButton.IsEnabled = false;
-        OnboardingModelProgressBar.Value = 0;
-        OnboardingModelProgressBar.Visibility = Visibility.Visible;
+        ModelInstallError.IsOpen = false;
+        SetupSpeechModels.IsEnabled = OnboardingModelActionButton.IsEnabled = false;
         try
         {
-            await DownloadModelAsync(model);
-            if (FindInstalledModel(model.Id) is not null)
+            bool selected;
+            if (FindInstalledModel(model.Id) is null)
             {
-                SetOnboardingStep(3);
+                OnboardingModelStatusText.Text = $"Downloading {model.DisplayName}.";
+                OnboardingModelProgressBar.Value = 0;
+                OnboardingModelProgressBar.Visibility = Visibility.Visible;
+                selected = await DownloadModelAsync(model);
             }
             else
             {
-                OnboardingModelStatusText.Text = ModelInstallError.IsOpen ? ModelInstallError.Message : ModelsStatusText.Text;
+                selected = await SetSelectedModelAsync(model.Id);
             }
+            if (selected) SetOnboardingStep(3);
+            else OnboardingModelStatusText.Text = ModelInstallError.IsOpen ? ModelInstallError.Message : ModelsStatusText.Text;
+        }
+        catch (Exception ex)
+        {
+            OnboardingModelStatusText.Text = DiagnosticTextRedactor.Redact(ex.Message);
         }
         finally
         {
             _isOnboardingModelOperation = false;
-            OnboardingModelActionButton.IsEnabled = true;
+            SetupSpeechModels.IsEnabled = true;
             OnboardingModelProgressBar.Visibility = Visibility.Collapsed;
             UpdateOnboardingModelState();
+        }
+    }
+
+    private void SetupSpeechModels_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        OnboardingModelStatusText.Text = string.Empty;
+        UpdateOnboardingModelState();
+    }
+
+    private void SetupCleanupOptions_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        SetupCleanupStatus.Text = string.Empty;
+        UpdateSetupCleanupAction();
+    }
+
+    private void UpdateSetupCleanupAction()
+    {
+        SetupCleanupAction.IsEnabled = SetupCleanupOptions.IsEnabled && SetupCleanupOptions.SelectedItem is not null;
+        bool download = SetupCleanupOptions.SelectedItem is ListViewItem { Tag: LocalCleanupModel model } &&
+            !QualityControl.IsInstalled(model);
+        SetupCleanupAction.Content = download ? "Download and use" : "Continue";
+    }
+
+    private async void SetupCleanupAction_Click(object sender, RoutedEventArgs e)
+    {
+        if (!SetupCleanupAction.IsEnabled || SetupCleanupOptions.SelectedItem is not ListViewItem option) return;
+        SetupCleanupOptions.IsEnabled = SetupCleanupAction.IsEnabled = false;
+        try
+        {
+            var model = option.Tag as LocalCleanupModel;
+            if (model is not null && !QualityControl.IsInstalled(model))
+            {
+                SetupCleanupStatus.Text = $"Downloading and verifying {model.Name}.";
+                SetupCleanupProgress.Visibility = Visibility.Visible;
+            }
+            string? error = await QualityControl.ApplySetupChoiceAsync(option.Tag is not TranscriptCleanupMode.Off, model);
+            if (error is null) SetOnboardingStep(4);
+            else SetupCleanupStatus.Text = error;
+        }
+        finally
+        {
+            SetupCleanupOptions.IsEnabled = true;
+            UpdateSetupCleanupAction();
+            SetupCleanupProgress.Visibility = Visibility.Collapsed;
         }
     }
 
@@ -1352,7 +1395,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private Task DownloadModelAsync(ModelCatalogEntry model) => RunModelInstallOperationAsync(
+    private Task<bool> DownloadModelAsync(ModelCatalogEntry model) => RunModelInstallOperationAsync(
         model,
         $"Downloading {model.DisplayName}.",
         progress => _modelManager.DownloadAsync(model, progress, CancellationToken.None));
@@ -1449,7 +1492,7 @@ public sealed partial class MainWindow : Window
         return false;
     }
 
-    private async Task RunModelInstallOperationAsync(
+    private async Task<bool> RunModelInstallOperationAsync(
         ModelCatalogEntry model,
         string statusText,
         Func<IProgress<ModelDownloadProgress>, Task<ModelInstallResult>> operation,
@@ -1457,7 +1500,7 @@ public sealed partial class MainWindow : Window
     {
         if (_isModelOperationRunning)
         {
-            return;
+            return false;
         }
 
         _isModelOperationRunning = true;
@@ -1470,6 +1513,7 @@ public sealed partial class MainWindow : Window
         RenderModelCatalog();
 
         var progress = new Progress<ModelDownloadProgress>(ReportModelDownloadProgress);
+        bool selected = false;
         string? finalStatusText = null;
         string? installError = null;
         try
@@ -1478,7 +1522,7 @@ public sealed partial class MainWindow : Window
             if (result.Succeeded)
             {
                 await RefreshInstalledModelsAsync();
-                bool selected = await SetSelectedModelAsync(model.Id, refreshModels: false);
+                selected = await SetSelectedModelAsync(model.Id, refreshModels: false);
                 finalStatusText = selected
                     ? $"{model.DisplayName} installed and selected for dictation."
                     : $"{model.DisplayName} installed, but it cannot run on the selected processor.";
@@ -1509,6 +1553,7 @@ public sealed partial class MainWindow : Window
                 ModelsStatusText.Text = finalStatusText;
             }
         }
+        return selected;
     }
 
     private void ShowModelInstallError(ModelCatalogEntry model, string reason, ModelInstallSource source)
@@ -1555,15 +1600,16 @@ public sealed partial class MainWindow : Window
             return false;
         }
 
-        ComputeBackend requestedBackend = _modelBackendFilter != ComputeBackend.Auto
-            ? _modelBackendFilter
+        ComputeBackend filter = _isOnboardingModelOperation ? ComputeBackend.Auto : _modelBackendFilter;
+        ComputeBackend requestedBackend = filter != ComputeBackend.Auto
+            ? filter
             : _settings.BackendPreference;
         IReadOnlySet<ComputeBackend> availableBackends = GetAvailableBackends(selectedModel);
         ComputeBackend backendPreference = ModelCatalogFiltering.NormalizeBackendPreference(
             selectedModel,
             requestedBackend,
             availableBackends);
-        if (_modelBackendFilter != ComputeBackend.Auto && backendPreference != _modelBackendFilter)
+        if (filter != ComputeBackend.Auto && backendPreference != filter)
         {
             ModelsStatusText.Text =
                 $"{selectedModel.DisplayName} cannot run on {_modelBackendFilter.ToString().ToUpperInvariant()} on this PC.";
@@ -1581,15 +1627,16 @@ public sealed partial class MainWindow : Window
             return false;
         }
 
-        _settings = _settings with
+        ShrutiSettings selection = _settings with
         {
             SelectedModelId = modelId,
             BackendPreference = backendPreference
         };
+        await _settingsRepository.SaveAsync(selection, CancellationToken.None);
+        _settings = selection;
         _transcriptionOptionsProvider.ApplySettings(_settings);
         SelectModelComboBoxItem(modelId);
         SelectBackendPreferenceWithoutPersist(backendPreference);
-        await _settingsRepository.SaveAsync(_settings, CancellationToken.None);
         UpdateSelectedModelStatus();
         _sidebarModelName = _transcriptionOptionsProvider.GetSelectedModelEntry(_settings).DisplayName;
         UpdateSidebarModel();
@@ -2013,21 +2060,24 @@ public sealed partial class MainWindow : Window
 
     private void SetOnboardingStep(int step)
     {
-        _onboardingStep = Math.Clamp(step, 0, 4);
+        _onboardingStep = Math.Clamp(step, 0, 5);
         OnboardingWelcomeStep.Visibility = _onboardingStep == 0 ? Visibility.Visible : Visibility.Collapsed;
         OnboardingMicrophoneStep.Visibility = _onboardingStep == 1 ? Visibility.Visible : Visibility.Collapsed;
         OnboardingModelStep.Visibility = _onboardingStep == 2 ? Visibility.Visible : Visibility.Collapsed;
-        OnboardingHotkeyStep.Visibility = _onboardingStep == 3 ? Visibility.Visible : Visibility.Collapsed;
-        OnboardingDoneStep.Visibility = _onboardingStep == 4 ? Visibility.Visible : Visibility.Collapsed;
+        OnboardingCleanupStep.Visibility = _onboardingStep == 3 ? Visibility.Visible : Visibility.Collapsed;
+        OnboardingHotkeyStep.Visibility = _onboardingStep == 4 ? Visibility.Visible : Visibility.Collapsed;
+        OnboardingDoneStep.Visibility = _onboardingStep == 5 ? Visibility.Visible : Visibility.Collapsed;
 
         OnboardingMicStatusText.Text = string.Empty;
         OnboardingMicrophoneError.IsOpen = false;
         OnboardingMicrophoneButton.Content = "Check microphone";
+        if (_onboardingStep == 2) PopulateSetupSpeechModels();
+        if (_onboardingStep == 3) PopulateSetupCleanupOptions();
         UpdateSetupShortcut();
         UpdateOnboardingModelState();
 
-        string[] steps = ["Welcome", "Microphone", "Speech model", "Shortcut", "Finish"];
-        string[] icons = ["\uE9D9", "\uE720", "\uE81E", "\uE765", "\uE73E"];
+        string[] steps = ["Welcome", "Microphone", "Speech model", "Cleanup", "Shortcut", "Finish"];
+        string[] icons = ["\uE9D9", "\uE720", "\uE81E", "\uE70F", "\uE765", "\uE73E"];
         SetupIllustration.Glyph = icons[_onboardingStep];
         SetupSteps.Children.Clear();
         for (int index = 0; index < steps.Length; index++)
@@ -2040,7 +2090,7 @@ public sealed partial class MainWindow : Window
             {
                 FontFamily = new FontFamily("Segoe Fluent Icons"),
                 FontSize = 16,
-                Glyph = completed ? "\uE73E" : index == 4 && !current ? "\uE7C1" : icons[index],
+                Glyph = completed ? "\uE73E" : index == steps.Length - 1 && !current ? "\uE7C1" : icons[index],
                 Foreground = foreground
             };
             var label = new TextBlock
@@ -2062,7 +2112,7 @@ public sealed partial class MainWindow : Window
             SetupSteps.Children.Add(item);
         }
 
-        Button[] actions = [SetupWelcomeAction, OnboardingMicrophoneButton, OnboardingModelActionButton, SetupShortcutAction, SetupFinishAction];
+        Control[] actions = [SetupWelcomeAction, OnboardingMicrophoneButton, SetupSpeechModels, SetupCleanupOptions, SetupShortcutAction, SetupFinishAction];
         actions[_onboardingStep].Focus(FocusState.Programmatic);
     }
 
@@ -2090,15 +2140,53 @@ public sealed partial class MainWindow : Window
         ShortcutCaptureDialog.SetKeycaps(OnboardingKeys, gesture ?? string.Empty, emphasize: true);
     }
 
+    private void PopulateSetupSpeechModels()
+    {
+        SetupSpeechModels.Items.Clear();
+        foreach (var model in _modelCatalog.Models)
+        {
+            var item = new ListViewItem { Tag = model };
+            SetupSpeechModels.Items.Add(item);
+            if (model.Id == _settings.SelectedModelId) SetupSpeechModels.SelectedItem = item;
+        }
+    }
+
+    private void PopulateSetupCleanupOptions()
+    {
+        SetupCleanupOptions.Items.Clear();
+        var off = new ListViewItem { Content = "Turn cleanup off", Tag = TranscriptCleanupMode.Off };
+        var basic = new ListViewItem { Content = "Built-in formatting", Tag = TranscriptCleanupMode.Light };
+        SetupCleanupOptions.Items.Add(off);
+        SetupCleanupOptions.Items.Add(basic);
+        var quality = QualityControl.Settings;
+        ListViewItem selected = quality.CleanupMode == TranscriptCleanupMode.Off ? off : basic;
+        foreach (var model in LocalCleanupModel.All)
+        {
+            var item = new ListViewItem
+            {
+                Content = $"{model.Name} · {model.Details}{(QualityControl.IsInstalled(model) ? " · Installed" : "")}",
+                Tag = model
+            };
+            SetupCleanupOptions.Items.Add(item);
+            if (quality.CleanupMode == TranscriptCleanupMode.Light && quality.EnableLocalModel &&
+                model == LocalCleanupModel.FromPath(quality.LocalModelPath)) selected = item;
+        }
+        SetupCleanupOptions.SelectedItem = selected;
+    }
+
     private void UpdateOnboardingModelState()
     {
-        ModelCatalogEntry model = _transcriptionOptionsProvider.GetSelectedModelEntry(_settings);
-        bool installed = FindInstalledModel(model.Id) is not null;
-        OnboardingModelNameText.Text = model.DisplayName;
-        OnboardingModelMetaText.Text = $"{FormatBytes(model.SizeBytes)} · {(model.LanguageHint == "en" ? "English" : model.LanguageHint)}";
-        if (installed) OnboardingModelMetaText.Text += " · Installed";
-        OnboardingModelActionButton.Content = installed ? "Continue" : "Download";
-        OnboardingDoneText.Text = $"{model.DisplayName} is ready. Your dictations will appear in Transcriptions, where you can read and copy them.";
+        foreach (ListViewItem item in SetupSpeechModels.Items)
+        {
+            var model = (ModelCatalogEntry)item.Tag;
+            bool installed = FindInstalledModel(model.Id) is not null;
+            item.Content = $"{model.DisplayName} · {FormatBytes(model.SizeBytes)}{(installed ? " · Installed" : "")}";
+        }
+        OnboardingModelActionButton.IsEnabled = !_isOnboardingModelOperation && SetupSpeechModels.SelectedItem is not null;
+        if (SetupSpeechModels.SelectedItem is ListViewItem { Tag: ModelCatalogEntry selected })
+            OnboardingModelActionButton.Content = FindInstalledModel(selected.Id) is null ? "Download and use" : "Continue";
+        var active = _transcriptionOptionsProvider.GetSelectedModelEntry(_settings);
+        OnboardingDoneText.Text = $"{active.DisplayName} is ready. Your dictations will appear in Transcriptions, where you can read and copy them.";
     }
 
     private async Task RefreshTranscriptionReadinessAsync()

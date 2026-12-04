@@ -20,7 +20,7 @@ public sealed partial class TranscriptQualityControl : UserControl
     public TranscriptQualityControl()
     {
         InitializeComponent();
-        foreach (var model in new[] { LocalCleanupModel.Qwen, LocalCleanupModel.Utter })
+        foreach (var model in LocalCleanupModel.All)
         {
             var row = new ModelCatalogRow(model.Name, model.Details, _rows.Count > 0, model.LicenseUri);
             var action = new Button { IsEnabled = false };
@@ -61,7 +61,7 @@ public sealed partial class TranscriptQualityControl : UserControl
         return Path.Combine(_directory!, model.FileName);
     }
 
-    private bool IsInstalled(LocalCleanupModel model) =>
+    internal bool IsInstalled(LocalCleanupModel model) =>
         File.Exists(ModelPath(model)) && File.Exists(Settings.LocalRuntimePath);
 
     private bool IsActive(LocalCleanupModel model) =>
@@ -110,6 +110,22 @@ public sealed partial class TranscriptQualityControl : UserControl
         });
     }
 
+    internal async Task<string?> ApplySetupChoiceAsync(bool enabled, LocalCleanupModel? model)
+    {
+        if (_directory is null || _repository is null) return "Cleanup settings are unavailable.";
+        if (_installing || _saving) return "Wait for the current cleanup operation to finish.";
+        if (model is not null && !IsInstalled(model) && !await InstallAsync(model))
+            return MessageText.Text;
+
+        bool saved = await SaveAsync(Settings with
+        {
+            CleanupMode = enabled ? TranscriptCleanupMode.Light : TranscriptCleanupMode.Off,
+            EnableLocalModel = model is not null,
+            LocalModelPath = model is null ? Settings.LocalModelPath : ModelPath(model)
+        });
+        return saved ? null : MessageText.Text;
+    }
+
     private async void Preferences_Click(object sender, RoutedEventArgs e)
     {
         await SaveAsync(Settings with
@@ -120,9 +136,9 @@ public sealed partial class TranscriptQualityControl : UserControl
         });
     }
 
-    private async Task InstallAsync(LocalCleanupModel model)
+    private async Task<bool> InstallAsync(LocalCleanupModel model)
     {
-        if (_directory is null) return;
+        if (_directory is null) return false;
         _installing = true;
         UpdateModelCard();
         MessageText.Text = $"Downloading and verifying {model.Name}. You can keep using dictation.";
@@ -132,14 +148,19 @@ public sealed partial class TranscriptQualityControl : UserControl
             await new LocalCleanupInstaller(client).InstallAsync(model, _directory,
                 Path.Combine(AppContext.BaseDirectory, "CleanupRuntime"), CancellationToken.None);
             MessageText.Text = $"{model.Name} is installed. Choose Set active to use it for cleanup.";
+            return true;
         }
-        catch (Exception) { MessageText.Text = $"{model.Name} could not be installed. Try the download again."; }
+        catch (Exception)
+        {
+            MessageText.Text = $"{model.Name} could not be installed. Try the download again.";
+            return false;
+        }
         finally { _installing = false; UpdateModelCard(); }
     }
 
-    private async Task SaveAsync(TranscriptQualitySettings preferences)
+    private async Task<bool> SaveAsync(TranscriptQualitySettings preferences)
     {
-        if (_repository is null || _saving) return;
+        if (_repository is null || _saving) return false;
         _saving = true;
         UpdateModelCard();
         try
@@ -149,8 +170,13 @@ public sealed partial class TranscriptQualityControl : UserControl
             Settings = preferences;
             MessageText.Text = "";
             SettingsChanged?.Invoke(this, EventArgs.Empty);
+            return true;
         }
-        catch (Exception) { MessageText.Text = "Cleanup preferences could not be saved."; }
+        catch (Exception)
+        {
+            MessageText.Text = "Cleanup preferences could not be saved.";
+            return false;
+        }
         finally { _saving = false; UpdateModelCard(); }
     }
 }
