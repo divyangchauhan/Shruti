@@ -18,11 +18,11 @@ public sealed class WindowsPushToTalkHook : IWindowsPushToTalkHook
     private const int KeyPressedMask = 0x8000;
 
     private readonly NativeMethods.LowLevelKeyboardProc _callback;
-    private readonly object _releaseSync = new();
+    private readonly WindowsKeyboardHookThread _thread;
     private IntPtr _hookHandle;
     private WindowsHotkey? _hotkey;
     private WindowsModifierChord? _modifierChord;
-    private CancellationTokenSource? _releasePollingCancellation;
+    private System.Windows.Forms.Timer? _releaseTimer;
     private bool _isPressed;
     private bool _isMainKeySuppressed;
     private bool _isDisposed;
@@ -30,6 +30,7 @@ public sealed class WindowsPushToTalkHook : IWindowsPushToTalkHook
     public WindowsPushToTalkHook()
     {
         _callback = HookCallback;
+        _thread = new WindowsKeyboardHookThread(RenewHook, ResetAfterSessionChange);
     }
 
     public event EventHandler<WindowsPushToTalkKeyStateChangedEventArgs>? KeyStateChanged;
@@ -37,7 +38,11 @@ public sealed class WindowsPushToTalkHook : IWindowsPushToTalkHook
     public void Configure(bool enabled, WindowsHotkey? hotkey)
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
+        _thread.Invoke(() => ConfigureCore(enabled, hotkey));
+    }
 
+    private void ConfigureCore(bool enabled, WindowsHotkey? hotkey)
+    {
         if (!enabled)
         {
             UninstallHook();
@@ -46,6 +51,8 @@ public sealed class WindowsPushToTalkHook : IWindowsPushToTalkHook
 
         ArgumentNullException.ThrowIfNull(hotkey);
 
+        // Install first, so a failed replacement leaves the working hook intact.
+        ReplaceHook();
         if (!Equals(_hotkey, hotkey))
         {
             CancelReleasePolling();
@@ -54,23 +61,49 @@ public sealed class WindowsPushToTalkHook : IWindowsPushToTalkHook
             _hotkey = hotkey;
             _modifierChord = hotkey.VirtualKey == 0 ? new WindowsModifierChord(hotkey.Modifiers) : null;
         }
-        if (_hookHandle == IntPtr.Zero)
-            _modifierChord = hotkey.VirtualKey == 0 ? new WindowsModifierChord(hotkey.Modifiers) : null;
-        if (_hookHandle != IntPtr.Zero)
-        {
-            return;
-        }
+    }
 
-        _hookHandle = NativeMethods.SetWindowsHookEx(
+    private void ReplaceHook()
+    {
+        IntPtr replacement = NativeMethods.SetWindowsHookEx(
             LowLevelKeyboardHook,
             _callback,
             IntPtr.Zero,
             0);
 
-        if (_hookHandle == IntPtr.Zero)
+        if (replacement == IntPtr.Zero)
         {
             throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not install the push-to-talk keyboard hook.");
         }
+
+        IntPtr previous = _hookHandle;
+        _hookHandle = replacement;
+        if (previous != IntPtr.Zero) NativeMethods.UnhookWindowsHookEx(previous);
+    }
+
+    private void RenewHook()
+    {
+        if (_hotkey is null) return;
+        try
+        {
+            // Windows gives no notification when it removes a timed-out hook.
+            // Replace it periodically without resetting an in-progress hold.
+            ReplaceHook();
+        }
+        catch (Win32Exception)
+        {
+            // Input may be unavailable during a desktop transition. Retry next tick.
+        }
+    }
+
+    private void ResetAfterSessionChange()
+    {
+        if (_hotkey is null) return;
+        CancelReleasePolling();
+        RaiseKeyStateChanged(isPressed: false);
+        _isMainKeySuppressed = false;
+        _modifierChord = _hotkey.VirtualKey == 0 ? new WindowsModifierChord(_hotkey.Modifiers) : null;
+        RenewHook();
     }
 
     public void Dispose()
@@ -81,7 +114,8 @@ public sealed class WindowsPushToTalkHook : IWindowsPushToTalkHook
         }
 
         _isDisposed = true;
-        UninstallHook();
+        _thread.Invoke(UninstallHook);
+        _thread.Dispose();
         GC.SuppressFinalize(this);
     }
 
@@ -211,41 +245,24 @@ public sealed class WindowsPushToTalkHook : IWindowsPushToTalkHook
 
     private void QueueReleaseWhenHotkeyKeysAreUp(WindowsHotkey hotkey)
     {
-        lock (_releaseSync)
-        {
-            if (!_isPressed)
-            {
-                return;
-            }
-
-            _releasePollingCancellation?.Cancel();
-            _releasePollingCancellation?.Dispose();
-            _releasePollingCancellation = new CancellationTokenSource();
-            _ = ReleaseWhenHotkeyKeysAreUpAsync(hotkey, _releasePollingCancellation.Token);
-        }
+        if (!_isPressed) return;
+        CancelReleasePolling();
+        _releaseTimer = new System.Windows.Forms.Timer { Interval = 15 };
+        _releaseTimer.Tick += (_, _) => ReleaseWhenHotkeyKeysAreUp(hotkey);
+        _releaseTimer.Start();
     }
 
-    private async Task ReleaseWhenHotkeyKeysAreUpAsync(
-        WindowsHotkey hotkey,
-        CancellationToken cancellationToken)
+    private void ReleaseWhenHotkeyKeysAreUp(WindowsHotkey hotkey)
     {
-        try
-        {
-            while (IsHotkeyKeyStillPressed(hotkey))
-            {
-                await Task.Delay(TimeSpan.FromMilliseconds(15), cancellationToken).ConfigureAwait(false);
-            }
-
-            RaiseKeyStateChanged(isPressed: false);
-        }
-        catch (OperationCanceledException)
-        {
-        }
+        if (IsHotkeyKeyStillPressed(hotkey)) return;
+        CancelReleasePolling();
+        RaiseKeyStateChanged(isPressed: false);
     }
 
     private void UninstallHook()
     {
         CancelReleasePolling();
+        _hotkey = null;
         _modifierChord = null;
         if (_hookHandle == IntPtr.Zero)
         {
@@ -262,12 +279,9 @@ public sealed class WindowsPushToTalkHook : IWindowsPushToTalkHook
 
     private void CancelReleasePolling()
     {
-        lock (_releaseSync)
-        {
-            _releasePollingCancellation?.Cancel();
-            _releasePollingCancellation?.Dispose();
-            _releasePollingCancellation = null;
-        }
+        _releaseTimer?.Stop();
+        _releaseTimer?.Dispose();
+        _releaseTimer = null;
     }
 
     private static class NativeMethods

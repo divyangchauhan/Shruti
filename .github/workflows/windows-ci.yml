@@ -64,6 +64,7 @@ jobs:
           - WindowsGlobalTriggerServiceTests
           - WindowsShortcutRecorderTests
           - WindowsModifierChordTests
+          - WindowsPushToTalkHookTests
           - FloatingPillPlacementTests
           - WindowsTargetFocusServiceTests
           - WindowsTextInsertionServiceTests
