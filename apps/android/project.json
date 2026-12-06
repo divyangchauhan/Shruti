@@ -1,0 +1,35 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "android",
+  "projectType": "application",
+  "sourceRoot": "apps/android/app/src",
+  "namedInputs": {
+    "androidProject": [
+      "workspaceConfig",
+      "{projectRoot}/**/*",
+      "!{projectRoot}/README.md"
+    ]
+  },
+  "targets": {
+    "build": {
+      "command": "node gradle.mjs build",
+      "options": {
+        "cwd": "apps/android"
+      },
+      "inputs": [
+        "androidProject"
+      ],
+      "parallelism": false
+    },
+    "test": {
+      "command": "node gradle.mjs test",
+      "options": {
+        "cwd": "apps/android"
+      },
+      "inputs": [
+        "androidProject"
+      ],
+      "parallelism": false
+    }
+  }
+}
