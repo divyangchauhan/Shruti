@@ -1,0 +1,23 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "training-worker",
+  "projectType": "application",
+  "targets": {
+    "test": {
+      "command": "node --test worker.test.mjs",
+      "options": {
+        "cwd": "services/training-worker"
+      },
+      "cache": true,
+      "inputs": [
+        "workspaceConfig",
+        "{projectRoot}/**/*.mjs",
+        "{projectRoot}/project.json",
+        "{projectRoot}/wrangler.jsonc",
+        {
+          "runtime": "node --version"
+        }
+      ]
+    }
+  }
+}

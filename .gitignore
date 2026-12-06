@@ -20,3 +20,7 @@ transcripts/
 
 # Local project status notes.
 PROJECT_PENDING_STATUS.md
+
+# Nx workspace state.
+node_modules/
+.nx/

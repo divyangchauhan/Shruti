@@ -1,0 +1,7 @@
+{
+  "name": "shruti-workspace",
+  "private": true,
+  "devDependencies": {
+    "nx": "24.1.1"
+  }
+}

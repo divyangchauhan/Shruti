@@ -1,0 +1,49 @@
+{
+  "$schema": "./node_modules/nx/schemas/project-schema.json",
+  "name": "windows",
+  "projectType": "application",
+  "sourceRoot": "src",
+  "namedInputs": {
+    "windowsProject": [
+      "workspaceConfig",
+      "{projectRoot}/project.json",
+      "{projectRoot}/.editorconfig",
+      "{projectRoot}/Shruti.sln",
+      "{projectRoot}/Directory.*.props",
+      "{projectRoot}/src/**/*",
+      "{projectRoot}/scripts/**/*",
+      "{projectRoot}/tests/**/*",
+      "{projectRoot}/tools/**/*"
+    ]
+  },
+  "targets": {
+    "build": {
+      "command": "pwsh -NoProfile -File scripts/build.ps1",
+      "parallelism": false,
+      "inputs": [
+        "windowsProject"
+      ]
+    },
+    "lint": {
+      "command": "pwsh -NoProfile -File scripts/lint.ps1",
+      "parallelism": false,
+      "inputs": [
+        "windowsProject"
+      ]
+    },
+    "test": {
+      "command": "dotnet test tests/Shruti.Tests/Shruti.Tests.csproj --configuration Debug -p:Platform=x64",
+      "parallelism": false,
+      "inputs": [
+        "windowsProject"
+      ]
+    },
+    "package": {
+      "command": "pwsh -NoProfile -File scripts/package-msix.ps1 -Configuration Release -Platform x64",
+      "parallelism": false,
+      "inputs": [
+        "windowsProject"
+      ]
+    }
+  }
+}
