@@ -31,15 +31,26 @@ function Add-VulkanSdkToPath {
 }
 
 function Get-DefaultNativeBuildPath {
+    $hasher = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $pathBytes = [System.Text.Encoding]::UTF8.GetBytes($repositoryRoot.ToUpperInvariant())
+        $pathHash = [BitConverter]::ToString($hasher.ComputeHash($pathBytes)).Replace("-", "")
+    }
+    finally {
+        $hasher.Dispose()
+    }
+
+    # Keep the shader build path short and give each checkout its own CMake cache.
+    $directoryName = "s-vk-$($pathHash.Substring(0, 16))"
     $driveRoot = [System.IO.Path]::GetPathRoot($repositoryRoot)
     $candidates = @(
-        (Join-Path $driveRoot "shruti-native-vulkan"),
-        (Join-Path ([System.IO.Path]::GetTempPath()) "s-vulkan")
+        (Join-Path $driveRoot $directoryName),
+        (Join-Path ([System.IO.Path]::GetTempPath()) $directoryName)
     )
 
     foreach ($candidate in $candidates) {
         try {
-            New-Item -ItemType Directory -Force -Path $candidate | Out-Null
+            New-Item -ItemType Directory -Force -Path $candidate -ErrorAction Stop | Out-Null
             return $candidate
         }
         catch {

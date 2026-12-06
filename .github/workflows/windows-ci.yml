@@ -13,8 +13,72 @@ on:
       - main
 
 jobs:
+  affected:
+    name: Select affected Nx projects
+    runs-on: ubuntu-latest
+    outputs:
+      windows: ${{ steps.projects.outputs.windows }}
+      training-worker: ${{ steps.projects.outputs.training-worker }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install Nx
+        run: npm ci
+
+      - name: Select projects
+        id: projects
+        shell: bash
+        env:
+          NX_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          NX_HEAD: ${{ github.sha }}
+        run: |
+          if git cat-file -e "${NX_BASE}^{commit}" 2>/dev/null; then
+            projects=$(npx nx show projects --affected -t test --json)
+          else
+            projects=$(npx nx show projects -t test --json)
+          fi
+
+          jq -r '
+            "windows=\(index("windows") != null)",
+            "training-worker=\(index("training-worker") != null)"
+          ' <<< "$projects" >> "$GITHUB_OUTPUT"
+
+  training-worker:
+    name: Test training contribution Worker
+    needs: affected
+    if: needs.affected.outputs.training-worker == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install Nx
+        run: npm ci
+
+      - name: Run Worker tests
+        run: npx nx run training-worker:test
+
   validate:
     name: Format, lint, and build
+    needs: affected
+    if: needs.affected.outputs.windows == 'true'
     runs-on: windows-2022
 
     steps:
@@ -31,9 +95,6 @@ jobs:
 
       - name: Verify formatting
         run: dotnet format Shruti.sln --verify-no-changes --verbosity minimal --no-restore
-
-      - name: Test the training contribution Worker
-        run: node --test services/training-worker/worker.test.mjs
 
       - name: Lint and build
         run: dotnet build Shruti.sln --configuration Debug --no-restore -p:Platform=x64 -warnaserror

@@ -60,7 +60,7 @@ To build from source, also install:
 - CMake 3.21 or later.
 - Git.
 
-The repository targets `x64` builds only.
+The Windows build targets `x64`.
 
 ## Build And Test
 
@@ -73,7 +73,20 @@ dotnet test tests\Shruti.Tests\Shruti.Tests.csproj --configuration Debug -p:Plat
 .\scripts\build.ps1
 ```
 
-`lint.ps1` verifies formatting and builds the solution with warnings treated as errors. GitHub Actions runs formatting, linting, the test matrix, and a clean native `whisper.cpp` build for pull requests to `main`.
+`lint.ps1` verifies formatting and builds the solution with warnings treated as errors. For Windows changes, GitHub Actions also runs the test matrix, a clean native `whisper.cpp` build, and unsigned MSIX packaging.
+
+### Run tasks through Nx
+
+Install Node.js 24 LTS and run `npm ci` from the repository root. On Windows, the Nx tasks call the same PowerShell build tools and .NET test suite:
+
+```powershell
+npx nx run windows:lint
+npx nx run windows:test
+npx nx run windows:build
+npx nx run windows:package
+```
+
+Run `npx nx run training-worker:test` on Windows or Linux to test the Cloudflare Worker. To see which projects a change affects, run `npx nx show projects --affected --base=origin/main -t test`. GitHub Actions uses that selection to run Windows and Worker checks independently. Android, Linux, and server projects can register their own build and test commands as they are added.
 
 ## Run A Local Transcription Smoke Test
 
@@ -102,7 +115,7 @@ dotnet run --project src\Shruti.App.WinUI\Shruti.App.WinUI.csproj --configuratio
 
 The default build includes CPU, Vulkan GPU, and OpenVINO CPU/GPU/NPU runtimes. The app probes the current machine and disables a compute choice when the selected model or hardware cannot use it. No feature flag is required for the normal build.
 
-The Vulkan SDK, including `glslc`, is required to produce the default GPU-enabled `whisper.cpp` runtime. The build uses a short GPU build directory to avoid Windows path-length failures in the upstream Vulkan shader generator, then stages `shruti_whisper.dll` for the app and package scripts.
+The Vulkan SDK, including `glslc`, is required to produce the default GPU-enabled `whisper.cpp` runtime. The build uses a short GPU build directory per checkout to avoid Windows path-length failures in the upstream Vulkan shader generator, then stages `shruti_whisper.dll` for the app and package scripts.
 
 For an explicit native-only rebuild:
 
