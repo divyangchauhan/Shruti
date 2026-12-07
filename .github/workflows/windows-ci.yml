@@ -1,4 +1,4 @@
-name: Windows CI
+name: Shruti CI
 
 env:
   ShrutiTrainingEndpoint: ${{ vars.SHRUTI_TRAINING_ENDPOINT }}
@@ -17,6 +17,7 @@ jobs:
     name: Select affected Nx projects
     runs-on: ubuntu-latest
     outputs:
+      android: ${{ steps.projects.outputs.android }}
       windows: ${{ steps.projects.outputs.windows }}
       training-worker: ${{ steps.projects.outputs.training-worker }}
 
@@ -49,9 +50,42 @@ jobs:
           fi
 
           jq -r '
+            "android=\(index("android") != null)",
             "windows=\(index("windows") != null)",
             "training-worker=\(index("training-worker") != null)"
           ' <<< "$projects" >> "$GITHUB_OUTPUT"
+
+  android:
+    name: Build and lint Android
+    needs: affected
+    if: needs.affected.outputs.android == 'true'
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+          cache-dependency-path: |
+            apps/android/**/*.gradle.kts
+            apps/android/gradle/wrapper/gradle-wrapper.properties
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install Nx
+        run: npm ci
+
+      - name: Build and lint the Android app
+        run: npx nx run-many -t build test -p android
 
   training-worker:
     name: Test training contribution Worker

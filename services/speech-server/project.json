@@ -1,0 +1,14 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "speech-server",
+  "projectType": "application",
+  "sourceRoot": "services/speech-server/src",
+  "targets": {
+    "build": {
+      "command": "python -m pip wheel --no-deps --wheel-dir ../../artifacts/speech-server .",
+      "options": {
+        "cwd": "services/speech-server"
+      }
+    }
+  }
+}
