@@ -3,6 +3,7 @@ using System.Reflection;
 using Shruti.Audio.Windows;
 using Shruti.Core.Dictation;
 using Shruti.Core.Platform;
+using Shruti.Core.TranscriptQuality;
 using Shruti.Models;
 using Shruti.Platform.Windows;
 using Shruti.Storage;
@@ -73,8 +74,7 @@ public sealed class AppComposition
             audioCaptureService,
             transcriptClipboard,
             transcriptionOptionsProvider.CreateAsync,
-            async cancellationToken => (await settingsRepository.LoadAsync(cancellationToken).ConfigureAwait(false)).TranscriptQuality with
-            { LocalRuntimePath = Path.Combine(AppContext.BaseDirectory, "CleanupRuntime", "llama-server.exe") },
+            LoadCleanupSettingsAsync,
             new TranscriptHistoryRepository(appDataPaths).SaveAsync,
             new DictationRecordingWriter(appDataPaths.RecordingsDirectory).Save,
             analytics);
@@ -98,5 +98,13 @@ public sealed class AppComposition
             qualityPipeline.Dispose();
         };
         return window;
+    }
+
+    private async Task<TranscriptQualitySettings> LoadCleanupSettingsAsync(CancellationToken cancellationToken)
+    {
+        var quality = (await settingsRepository.LoadAsync(cancellationToken).ConfigureAwait(false)).TranscriptQuality;
+        if (quality.EnableLocalModel && quality.CleanupMode == TranscriptCleanupMode.Light)
+            quality = quality with { RefinementTimeout = LocalCleanupModel.FromPath(quality.LocalModelPath).GetRefinementTimeout(quality.RefinementTimeout) };
+        return quality with { LocalRuntimePath = Path.Combine(AppContext.BaseDirectory, "CleanupRuntime", "llama-server.exe") };
     }
 }

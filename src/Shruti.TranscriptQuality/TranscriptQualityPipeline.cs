@@ -77,7 +77,8 @@ public sealed class TranscriptQualityPipeline : ITranscriptQualityPipeline, IDis
             if (!expansion.Tokens.Contains(formatted) && !TranscriptText.IsEmptyOrNonSpeech(formatted) && _settings.EnableLocalModel && _settings.CleanupMode == TranscriptCleanupMode.Light)
             {
                 string[] protectedTerms = _protectedTerms.Concat(TranscriptEditValidator.InferProtectedTerms(formatted)).Distinct(StringComparer.Ordinal).ToArray();
-                var spellingHints = LocalCleanupModel.FromPath(_settings.LocalModelPath) == LocalCleanupModel.Utter ? _dictionary : protectedTerms;
+                var spellingHints = LocalCleanupModel.FromPath(_settings.LocalModelPath).Protocol == LocalCleanupProtocol.Utter
+                    ? _dictionary : protectedTerms;
                 var proposed = await _editor.ProposeAsync(formatted, spellingHints,
                     _context?.AppCategory ?? TranscriptAppCategory.Other, _settings, cancellationToken).ConfigureAwait(false);
                 if (TranscriptEditValidator.TryApply(formatted, proposed, protectedTerms, out string cleaned, out var applied))
