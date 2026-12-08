@@ -4,6 +4,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Net.Sockets;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Shruti.Core.TranscriptQuality;
 using Shruti.Models;
 
@@ -129,13 +130,14 @@ internal sealed class LocalTranscriptEditor(string? benchmarkPrompt = null, Acti
         {
             await EnsureReadyAsync(settings, cancellationToken).ConfigureAwait(false);
             using var request = Request(HttpMethod.Post, "v1/chat/completions");
-            bool utter = LocalCleanupModel.FromPath(settings.LocalModelPath) == LocalCleanupModel.Utter;
-            request.Content = CreateRequestContent(text, protectedTerms, category, utter);
+            LocalCleanupModel model = LocalCleanupModel.FromPath(settings.LocalModelPath);
+            request.Content = CreateRequestContent(text, protectedTerms, category, model);
             using var response = await _http.SendAsync(request, cancellationToken).ConfigureAwait(false);
             response.EnsureSuccessStatusCode();
             using JsonDocument envelope = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false), cancellationToken: cancellationToken).ConfigureAwait(false);
             JsonElement choice = envelope.RootElement.GetProperty("choices")[0];
-            string replacement = ReadReplacement(choice, utter);
+            string? replacement = ReadReplacement(choice, model.Protocol);
+            if (replacement is null) return [];
             JsonElement message = choice.GetProperty("message");
             observeProposal?.Invoke(text, replacement, message.TryGetProperty("reasoning_content", out var reasoning) &&
                 reasoning.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(reasoning.GetString()));
@@ -145,14 +147,15 @@ internal sealed class LocalTranscriptEditor(string? benchmarkPrompt = null, Acti
         finally { _gate.Release(); }
     }
 
-    internal static string ReadReplacement(JsonElement choice, bool utter)
+    internal static string? ReadReplacement(JsonElement choice, LocalCleanupProtocol protocol)
     {
         string content = choice.GetProperty("message").GetProperty("content").GetString()
             ?? throw new InvalidDataException("Missing cleanup text.");
-        if (utter)
+        if (protocol != LocalCleanupProtocol.QwenJson)
         {
             if (choice.GetProperty("finish_reason").GetString() != "stop" || string.IsNullOrWhiteSpace(content))
-                throw new InvalidDataException("Utter returned an incomplete or empty transcript.");
+                throw new InvalidDataException("Local cleanup returned an incomplete or empty transcript.");
+            if (protocol == LocalCleanupProtocol.WhisperNow && content.Trim() == "EMPTY") return null;
             return content;
         }
 
@@ -160,22 +163,48 @@ internal sealed class LocalTranscriptEditor(string? benchmarkPrompt = null, Acti
         return cleaned.RootElement.GetProperty("text").GetString() ?? throw new InvalidDataException("Missing cleanup text.");
     }
 
-    private JsonContent CreateRequestContent(string text, IReadOnlyList<string> protectedTerms, TranscriptAppCategory category, bool utter)
+    internal JsonContent CreateRequestContent(string text, IReadOnlyList<string> protectedTerms, TranscriptAppCategory category, LocalCleanupModel model)
     {
-        int maxTokens = Math.Clamp(text.Length + 64, 256, 1024);
-        if (utter)
+        if (model.Protocol == LocalCleanupProtocol.WhisperNow)
         {
+            int words = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
+            // WhisperNow embeds its cleanup instructions in the chat template.
+            return JsonContent.Create(new
+            {
+                messages = new[] { new { role = "user", content = text.Trim() } },
+                temperature = 0,
+                repeat_penalty = 1.05,
+                repeat_last_n = 4096,
+                max_tokens = Math.Max(64, words * 5 / 2),
+                cache_prompt = false,
+                chat_template_kwargs = new { enable_thinking = false }
+            });
+        }
+
+        int maxTokens = Math.Clamp(text.Length + 64, 256, 1024);
+        if (model.Protocol == LocalCleanupProtocol.Utter)
+        {
+            const string utterPrompt = "Turn this dictation into the text the speaker meant to type: punctuated, formatted and corrected the way a careful writer would type it, in the speaker's own words.";
+            string prompt = utterPrompt;
+            if (model == LocalCleanupModel.UtterQuality)
+            {
+                prompt += "\n";
+                protectedTerms = protectedTerms.Where(term => !string.IsNullOrWhiteSpace(term) && !term.Any(char.IsControl) &&
+                    Regex.IsMatch(text, @"(?<![\p{L}\p{M}\p{N}_])" + Regex.Escape(term) + @"(?![\p{L}\p{M}\p{N}_])",
+                        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)).Take(32).ToArray();
+            }
             string dictionary = protectedTerms.Count == 0 ? "" : $"Dictionary: {string.Join(", ", protectedTerms)}\n";
             return JsonContent.Create(new
             {
                 messages = new[]
                 {
-                    new { role = "system", content = benchmarkPrompt ?? "Turn this dictation into the text the speaker meant to type: punctuated, formatted and corrected the way a careful writer would type it, in the speaker's own words." },
+                    new { role = "system", content = benchmarkPrompt ?? prompt },
                     new { role = "user", content = dictionary + "Dictated: " + text }
                 },
                 temperature = 0,
                 max_tokens = maxTokens,
-                cache_prompt = false
+                cache_prompt = false,
+                chat_template_kwargs = new { enable_thinking = false }
             });
         }
         return JsonContent.Create(new

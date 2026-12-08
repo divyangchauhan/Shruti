@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using Shruti.Core.Platform;
 using Shruti.Core.TranscriptQuality;
+using Shruti.Models;
 using Shruti.QualityBench;
 using Shruti.Transcription.Abstractions;
 using Shruti.Transcription.WhisperCpp;
@@ -73,7 +74,7 @@ try
             EnableLocalModel = stage != "recognition" && cleanupModel.Length > 0,
             LocalModelPath = cleanupModel,
             LocalRuntimePath = cleanupRuntime,
-            RefinementTimeout = TimeSpan.FromSeconds(10)
+            RefinementTimeout = LocalCleanupModel.FromPath(cleanupModel).GetRefinementTimeout(TimeSpan.FromSeconds(10))
         };
         var target = new FocusTarget(IntPtr.Zero, -1, "fixture", null);
         var cold = Stopwatch.StartNew();
