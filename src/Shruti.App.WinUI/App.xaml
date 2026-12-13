@@ -9,6 +9,9 @@
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
                 <ResourceDictionary Source="Styles/LibraryResources.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <Style TargetType="HyperlinkButton" BasedOn="{StaticResource DefaultHyperlinkButtonStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource ShrutiLinkBrush}" />
+            </Style>
             <Style TargetType="ComboBox">
                 <Setter Property="local:PopupAppearance.UseOpaqueBackground" Value="True" />
             </Style>
@@ -52,11 +55,12 @@
                     <SolidColorBrush x:Key="ShrutiTextPrimaryBrush" Color="#1E1C19" />
                     <SolidColorBrush x:Key="ShrutiTextSecondaryBrush" Color="#5C5850" />
                     <SolidColorBrush x:Key="ShrutiTextTertiaryBrush" Color="#7E7970" />
-                    <SolidColorBrush x:Key="ShrutiAccentBrush" Color="#BC5610" />
-                    <SolidColorBrush x:Key="ShrutiAccentHoverBrush" Color="#96440E" />
+                    <SolidColorBrush x:Key="ShrutiAccentBrush" Color="#DE6E1E" />
+                    <SolidColorBrush x:Key="ShrutiAccentHoverBrush" Color="#DE6E1E" />
                     <SolidColorBrush x:Key="ShrutiAccentVividBrush" Color="#DE6E1E" />
-                    <SolidColorBrush x:Key="ShrutiAccentSoftBrush" Color="#FCE9D8" />
-                    <SolidColorBrush x:Key="ShrutiAccentForegroundBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ShrutiAccentSoftBrush" Color="#DE6E1E" Opacity="0.14" />
+                    <StaticResource x:Key="ShrutiLinkBrush" ResourceKey="ShrutiAccentBrush" />
+                    <SolidColorBrush x:Key="ShrutiAccentForegroundBrush" Color="#2C1305" />
                     <SolidColorBrush x:Key="ShrutiBorderSubtleBrush" Color="#E7E4DF" />
                     <SolidColorBrush x:Key="ShrutiBorderStrongBrush" Color="#D4D0C9" />
                     <SolidColorBrush x:Key="ShrutiSuccessBrush" Color="#1F8A5B" />
@@ -80,7 +84,7 @@
                     <SolidColorBrush x:Key="ShrutiBorderBrush" Color="#E7E4DF" />
                     <SolidColorBrush x:Key="ShrutiTextBrush" Color="#1E1C19" />
                     <SolidColorBrush x:Key="ShrutiMutedTextBrush" Color="#5C5850" />
-                    <SolidColorBrush x:Key="ShrutiAccentStrongBrush" Color="#96440E" />
+                    <SolidColorBrush x:Key="ShrutiAccentStrongBrush" Color="#DE6E1E" />
                     <SolidColorBrush x:Key="ShrutiCriticalBrush" Color="#C93838" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Light">
@@ -94,11 +98,12 @@
                     <SolidColorBrush x:Key="ShrutiTextPrimaryBrush" Color="#1E1C19" />
                     <SolidColorBrush x:Key="ShrutiTextSecondaryBrush" Color="#5C5850" />
                     <SolidColorBrush x:Key="ShrutiTextTertiaryBrush" Color="#7E7970" />
-                    <SolidColorBrush x:Key="ShrutiAccentBrush" Color="#BC5610" />
-                    <SolidColorBrush x:Key="ShrutiAccentHoverBrush" Color="#96440E" />
+                    <SolidColorBrush x:Key="ShrutiAccentBrush" Color="#DE6E1E" />
+                    <SolidColorBrush x:Key="ShrutiAccentHoverBrush" Color="#DE6E1E" />
                     <SolidColorBrush x:Key="ShrutiAccentVividBrush" Color="#DE6E1E" />
-                    <SolidColorBrush x:Key="ShrutiAccentSoftBrush" Color="#FCE9D8" />
-                    <SolidColorBrush x:Key="ShrutiAccentForegroundBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ShrutiAccentSoftBrush" Color="#DE6E1E" Opacity="0.14" />
+                    <StaticResource x:Key="ShrutiLinkBrush" ResourceKey="ShrutiAccentBrush" />
+                    <SolidColorBrush x:Key="ShrutiAccentForegroundBrush" Color="#2C1305" />
                     <SolidColorBrush x:Key="ShrutiBorderSubtleBrush" Color="#E7E4DF" />
                     <SolidColorBrush x:Key="ShrutiBorderStrongBrush" Color="#D4D0C9" />
                     <SolidColorBrush x:Key="ShrutiSuccessBrush" Color="#1F8A5B" />
@@ -122,7 +127,7 @@
                     <SolidColorBrush x:Key="ShrutiBorderBrush" Color="#E7E4DF" />
                     <SolidColorBrush x:Key="ShrutiTextBrush" Color="#1E1C19" />
                     <SolidColorBrush x:Key="ShrutiMutedTextBrush" Color="#5C5850" />
-                    <SolidColorBrush x:Key="ShrutiAccentStrongBrush" Color="#96440E" />
+                    <SolidColorBrush x:Key="ShrutiAccentStrongBrush" Color="#DE6E1E" />
                     <SolidColorBrush x:Key="ShrutiCriticalBrush" Color="#C93838" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
@@ -136,10 +141,11 @@
                     <SolidColorBrush x:Key="ShrutiTextPrimaryBrush" Color="#F3F1EE" />
                     <SolidColorBrush x:Key="ShrutiTextSecondaryBrush" Color="#A9A49B" />
                     <SolidColorBrush x:Key="ShrutiTextTertiaryBrush" Color="#7E7970" />
-                    <SolidColorBrush x:Key="ShrutiAccentBrush" Color="#EA8D46" />
-                    <SolidColorBrush x:Key="ShrutiAccentHoverBrush" Color="#F2B078" />
-                    <SolidColorBrush x:Key="ShrutiAccentVividBrush" Color="#EA8D46" />
-                    <SolidColorBrush x:Key="ShrutiAccentSoftBrush" Color="#332218" />
+                    <SolidColorBrush x:Key="ShrutiAccentBrush" Color="#DE6E1E" />
+                    <SolidColorBrush x:Key="ShrutiAccentHoverBrush" Color="#DE6E1E" />
+                    <SolidColorBrush x:Key="ShrutiAccentVividBrush" Color="#DE6E1E" />
+                    <SolidColorBrush x:Key="ShrutiAccentSoftBrush" Color="#DE6E1E" Opacity="0.16" />
+                    <StaticResource x:Key="ShrutiLinkBrush" ResourceKey="ShrutiAccentBrush" />
                     <SolidColorBrush x:Key="ShrutiAccentForegroundBrush" Color="#2C1305" />
                     <SolidColorBrush x:Key="ShrutiBorderSubtleBrush" Color="#2C2925" />
                     <SolidColorBrush x:Key="ShrutiBorderStrongBrush" Color="#44403A" />
@@ -164,10 +170,11 @@
                     <SolidColorBrush x:Key="ShrutiBorderBrush" Color="#2C2925" />
                     <SolidColorBrush x:Key="ShrutiTextBrush" Color="#F3F1EE" />
                     <SolidColorBrush x:Key="ShrutiMutedTextBrush" Color="#A9A49B" />
-                    <SolidColorBrush x:Key="ShrutiAccentStrongBrush" Color="#F2B078" />
+                    <SolidColorBrush x:Key="ShrutiAccentStrongBrush" Color="#DE6E1E" />
                     <SolidColorBrush x:Key="ShrutiCriticalBrush" Color="#E5605F" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="HighContrast">
+                    <SolidColorBrush x:Key="ShrutiLinkBrush" Color="{ThemeResource SystemColorHotlightColor}" />
                     <SolidColorBrush x:Key="ShrutiPopupBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>

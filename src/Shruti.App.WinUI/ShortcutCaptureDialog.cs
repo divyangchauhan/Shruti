@@ -65,8 +65,8 @@ internal sealed class ShortcutCaptureDialog : ContentDialog
         body.Children.Add(new TextBlock
         {
             Text = holdToTalk
-                ? "Try Ctrl + Win, Ctrl + Space, a function key, or Right Ctrl. Press Esc to cancel."
-                : "Combine a modifier with another key, such as Ctrl + Space. Press Esc to cancel.",
+                ? "Try Ctrl + Space or Right Ctrl. Esc cancels."
+                : "Use a modifier with another key, like Ctrl + Space. Esc cancels.",
             TextWrapping = TextWrapping.Wrap,
             FontSize = 13,
             Opacity = 0.85

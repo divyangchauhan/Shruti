@@ -17,6 +17,7 @@ public sealed partial class HistoryControl : LibraryPage
     private readonly StackPanel _entries = new() { Spacing = 8 };
     private readonly TextBox _search = new() { PlaceholderText = "Search transcriptions", MaxLength = 256 };
     private readonly TextBlock _summary = Text("", 14);
+    private readonly TextBlock _introHeading = Text("Record your first dictation", 22);
     private readonly TextBlock _shortcut = Text("", 14);
     private readonly Border _emptyState;
     private readonly StackPanel _modelPrompt;
@@ -27,11 +28,12 @@ public sealed partial class HistoryControl : LibraryPage
     private readonly Button _record = new();
     private readonly TextBlock _recordingNotice = Text("", 14);
     private readonly DropDownButton _options;
+    private readonly MenuFlyoutItem _clear = new() { Text = "Clear history", IsEnabled = false };
     private readonly Button _more;
     private int _generation;
     private int _limit = 100;
 
-    public HistoryControl() : base("Transcriptions", null)
+    public HistoryControl() : base("History", null)
     {
         Body.Spacing = 14;
         _summary.Opacity = .8;
@@ -49,8 +51,7 @@ public sealed partial class HistoryControl : LibraryPage
             menu.Items.Add(_trainingSample);
             _trainingSample.Click += async (_, _) => await RunAsync(ConfirmTrainingRecordingAsync);
         }
-        var clear = new MenuFlyoutItem { Text = "Clear history" };
-        clear.Click += async (_, _) => await RunAsync(async () =>
+        _clear.Click += async (_, _) => await RunAsync(async () =>
         {
             if (await ConfirmAsync("Clear transcription history?", "This deletes all saved transcripts and their usage statistics from this PC. Dictionary entries and snippets stay saved."))
             {
@@ -58,25 +59,24 @@ public sealed partial class HistoryControl : LibraryPage
                 await RefreshAsync();
             }
         });
-        menu.Items.Add(clear);
+        menu.Items.Add(_clear);
         _options = new DropDownButton { Content = "History options", Flyout = menu };
         AutomationProperties.SetName(_options, "History options");
         Actions.Children.Add(_options);
         AutomationProperties.SetName(_search, "Search transcriptions");
         Body.Children.Add(_search);
         var intro = new StackPanel { Spacing = 6 };
-        var heading = Text("Record your first dictation", 22);
-        heading.FontWeight = FontWeights.SemiBold;
-        intro.Children.Add(heading);
+        _introHeading.FontWeight = FontWeights.SemiBold;
+        intro.Children.Add(_introHeading);
         intro.Children.Add(_shortcut);
         var modelPrompt = new StackPanel { Spacing = 10, Visibility = Visibility.Collapsed };
-        modelPrompt.Children.Add(Secondary("Download your selected speech model to start recording on this PC.", 14));
+        modelPrompt.Children.Add(Secondary("Open Models to download the speech model you want to use on this PC.", 14));
         var openModels = new Button { Content = "Open Models", Style = (Style)Application.Current.Resources["LibraryPrimaryButton"] };
         openModels.Click += (_, _) => ModelsRequested?.Invoke(this, EventArgs.Empty);
         modelPrompt.Children.Add(openModels);
         intro.Children.Add(modelPrompt);
         _modelPrompt = modelPrompt;
-        var microphone = new FontIcon { Glyph = "\uE720", FontSize = 26 };
+        var microphone = new FontIcon { Glyph = "\uE720", FontSize = 26, Style = (Style)Application.Current.Resources["LibraryAccentIcon"] };
         var icon = new Border
         {
             Width = 56,
@@ -128,9 +128,17 @@ public sealed partial class HistoryControl : LibraryPage
     public void SetModelInstalled(bool installed)
     {
         _trainingSample.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
+        UpdateHistoryOptions();
         _record.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
+        _introHeading.Text = installed ? "Record your first dictation" : "Download a speech model to start";
         _shortcut.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
         _modelPrompt.Visibility = installed ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void UpdateHistoryOptions()
+    {
+        bool canTrain = TrainingEndpoint is not null && _trainingSample.Visibility == Visibility.Visible;
+        _options.Visibility = _clear.IsEnabled || canTrain ? Visibility.Visible : Visibility.Collapsed;
     }
 
     public void SetShortcut(TriggerConfiguration triggers)
@@ -175,7 +183,8 @@ public sealed partial class HistoryControl : LibraryPage
         bool hasHistory = stats.Dictations > 0;
         _summary.Visibility = hasHistory ? Visibility.Visible : Visibility.Collapsed;
         _search.Visibility = hasHistory || _search.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        _options.Visibility = hasHistory || TrainingEndpoint is not null ? Visibility.Visible : Visibility.Collapsed;
+        _clear.IsEnabled = hasHistory;
+        UpdateHistoryOptions();
         _entries.Children.Clear();
         foreach (var day in rows.GroupBy(r => r.CreatedAtUtc.LocalDateTime.Date))
         {

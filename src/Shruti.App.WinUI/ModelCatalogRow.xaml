@@ -12,13 +12,9 @@
             </Grid.ColumnDefinitions>
             <StackPanel x:Name="Description" VerticalAlignment="Center" Spacing="4">
                 <TextBlock x:Name="ModelTitle" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
-                <Grid ColumnSpacing="8">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                    <Button x:Name="CompatibilityButton" Visibility="Collapsed" Content="Model details"
-                            Style="{StaticResource SubtleButtonStyle}" Click="ShowProcessorDetails_Click" />
-                    <TextBlock x:Name="Metadata" Grid.Column="1" FontSize="14" VerticalAlignment="Center"
-                               Foreground="{ThemeResource ShrutiTextSecondaryBrush}" TextWrapping="Wrap" />
-                </Grid>
+                <TextBlock x:Name="Metadata" FontSize="14" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" TextWrapping="Wrap" />
+                <HyperlinkButton x:Name="CompatibilityButton" Visibility="Collapsed" Content="Model details"
+                                 Padding="0" Click="ShowProcessorDetails_Click" />
                 <HyperlinkButton x:Name="License" Content="Model license" Padding="0" Visibility="Collapsed" />
             </StackPanel>
             <StackPanel x:Name="RowActions" Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">

@@ -1,5 +1,9 @@
 using Shruti.Audio.Windows;
+using Shruti.Core;
 using Shruti.Core.Audio;
+using Shruti.Core.Dictation;
+using Shruti.Core.Triggers;
+using Shruti.Workflow.Dictation;
 using Shruti.Transcription.Abstractions;
 using Xunit;
 
@@ -7,6 +11,51 @@ namespace Shruti.Tests;
 
 public sealed class WindowsAudioCaptureServiceTests
 {
+    [Fact]
+    public async Task PushToTalk_ReportsLevelsAndRetainsSpeechReleasedDuringModelSetup()
+    {
+        var source = new FakeCaptureSource(new WindowsAudioStreamFormat(16_000, 1, AudioSampleFormat.Int16, 16));
+        using var capture = new WindowsAudioCaptureService(
+            new FakeDeviceCatalog([new WindowsAudioCaptureDevice("default", "Microphone", true)]),
+            new FakeCaptureFactory(source));
+        var services = MockDictationAppServices.Create();
+        var coordinator = new DictationCoordinator(services.TargetFocus, capture, services.TextInsertion, services.Transcription);
+        var loading = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var peak = new TaskCompletionSource<float>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var controller = new DictationShellController(coordinator, capture, services.Clipboard, async token =>
+        {
+            loading.SetResult();
+            await ready.Task.WaitAsync(token);
+            return MockDictationAppServices.CreateTranscriptionOptions();
+        });
+        controller.AudioLevelChanged += (_, level) => peak.TrySetResult(level.Peak);
+        var router = new DictationTriggerRouter(controller);
+        var timeout = TimeSpan.FromSeconds(3);
+        var press = router.HandleAsync(new(DictationTriggerKind.PushToTalkPressed, DateTimeOffset.UtcNow));
+        try
+        {
+            await loading.Task.WaitAsync(timeout);
+            Assert.True(source.Started);
+            await press.WaitAsync(timeout);
+            Assert.Equal(DictationSessionState.Recording, controller.State.SessionState);
+            source.EmitPcm16(Enumerable.Range(0, 3200).Select(i => (short)(16_384 * Math.Sin(i * Math.PI / 20))).ToArray());
+            Assert.InRange(await peak.Task.WaitAsync(timeout), 0.49f, 0.51f);
+            var release = router.HandleAsync(new(DictationTriggerKind.PushToTalkReleased, DateTimeOffset.UtcNow));
+            Assert.Equal(1, source.StopCount);
+            ready.SetResult();
+            await release.WaitAsync(timeout);
+
+            Assert.Equal(TimeSpan.FromMilliseconds(200), controller.LastResult?.AudioDuration);
+            Assert.Equal(DictationRunOutcome.Inserted, controller.LastResult?.Outcome);
+        }
+        finally
+        {
+            ready.TrySetResult();
+            if (controller.State.IsRunning) await controller.CancelAsync().WaitAsync(timeout);
+        }
+    }
+
     [Fact]
     public async Task ListInputDevicesAsync_MapsWindowsCaptureDevices()
     {
@@ -27,6 +76,23 @@ public sealed class WindowsAudioCaptureServiceTests
                 Assert.True(first.IsDefault);
             },
             second => Assert.Equal("USB microphone", second.DisplayName));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("usb")]
+    public async Task StartAsync_OpensEndpointWithoutEnumeratingMicrophones(string? id)
+    {
+        var source = new FakeCaptureSource(new WindowsAudioStreamFormat(16_000, 1, AudioSampleFormat.Int16, 16));
+        var factory = new FakeCaptureFactory(source) { DirectOpen = true };
+        using var service = new WindowsAudioCaptureService(new FakeDeviceCatalog([]), factory);
+
+        await using var session = await service.StartAsync(new AudioCaptureOptions(id),
+            AudioFormat.Speech16KhzMono, CancellationToken.None);
+
+        Assert.True(source.Started);
+        Assert.Equal(id, factory.RequestedId);
+        Assert.Null(factory.LastDevice);
     }
 
     [Fact]
@@ -165,6 +231,15 @@ public sealed class WindowsAudioCaptureServiceTests
         public FakeCaptureFactory(FakeCaptureSource? source = null)
         {
             _source = source;
+        }
+
+        public bool DirectOpen { get; init; }
+        public string? RequestedId { get; private set; }
+
+        public IWindowsAudioCaptureSource? TryOpenEndpoint(string? deviceId)
+        {
+            RequestedId = deviceId;
+            return DirectOpen ? _source : null;
         }
 
         public WindowsAudioCaptureDevice? LastDevice { get; private set; }

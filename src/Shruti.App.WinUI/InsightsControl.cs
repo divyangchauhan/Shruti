@@ -27,7 +27,7 @@ public sealed class InsightsControl : LibraryPage
         _content.Children.Clear();
         if (stats.Dictations == 0)
         {
-            _content.Children.Add(EmptyCard("\uE9D9", "No dictations yet", "Your first saved transcription starts your word count and daily activity."));
+            _content.Children.Add(EmptyCard("\uE9D9", "No dictations yet", "Start a dictation in History. Your first saved transcript will start your word count and daily activity."));
             return;
         }
 

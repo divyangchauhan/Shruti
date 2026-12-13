@@ -44,9 +44,11 @@ public sealed class FloatingMicWindow : Window
     private string _mode = "";
     private string _shortcut = "";
     private string _renderedLabel = string.Empty;
-    private const double ActiveWidth = 198;
-    private double _width = 76;
-    private double _height = 20;
+    private const double IdleWidth = 40;
+    private const double IdleHeight = 8;
+    private const double ActiveWidth = 128;
+    private double _width = IdleWidth;
+    private double _height = IdleHeight;
     private int _tick;
     private int _regionWidth;
     private int _regionHeight;
@@ -68,6 +70,16 @@ public sealed class FloatingMicWindow : Window
         };
         Content = _root;
         _actionsMenu = PopupAppearance.CreateMenuFlyout();
+        _root.Tapped += (_, args) =>
+        {
+            if (_state.IsRunning || _mode is not ("idle" or "hover") || _actionsMenu.IsOpen) return;
+            // A tap can land on the idle capsule before the hover timer fires,
+            // or between the buttons as the capsule expands.
+            for (var item = args.OriginalSource as DependencyObject; item is not null && item != _root; item = VisualTreeHelper.GetParent(item))
+                if (item is Button) return;
+            args.Handled = true;
+            TriggerRequested?.Invoke(this, EventArgs.Empty);
+        };
         ConfigureActionsMenu(_actionsMenu);
         _root.AddHandler(UIElement.RightTappedEvent, new RightTappedEventHandler((_, args) =>
         {
@@ -432,7 +444,7 @@ public sealed class FloatingMicWindow : Window
         _keyboardMenuIndex = index;
         if (index < 0) return;
         var selected = _menuCommands[index].Item;
-        selected.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 106, 64, 35));
+        selected.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(99, 222, 110, 30));
         if (!_horizontalMenu) selected.FontWeight = Microsoft.UI.Text.FontWeights.SemiBold;
         AutomationProperties.SetItemStatus(selected, "Selected");
     }
@@ -524,26 +536,22 @@ public sealed class FloatingMicWindow : Window
         _content.Children.Clear();
         _bars.Clear();
         _dots.Clear();
-        _height = mode == "idle" ? 20 : 32;
+        _height = mode == "idle" ? IdleHeight : 32;
 
         switch (mode)
         {
-            case "idle":
-                _content.Children.Add(StateIcon("\uE720"));
-                _content.Children.Add(StateLabel("Dictate"));
-                break;
             case "hover":
-                _content.Children.Add(ActionButton("\uE720", "Start dictation", () => TriggerRequested?.Invoke(this, EventArgs.Empty), "Dictate"));
+                _content.Children.Add(ActionButton("\uE720", "Start dictation", () => TriggerRequested?.Invoke(this, EventArgs.Empty)));
                 _content.Children.Add(ActionButton("\uE713", "Open settings", () => SettingsRequested?.Invoke(this, EventArgs.Empty)));
                 break;
             case "starting":
             case "capture":
-                _content.Children.Add(ActionButton(null, "Cancel dictation", () => CancelRequested?.Invoke(this, EventArgs.Empty), "Cancel"));
+                _content.Children.Add(ActionButton("\uE711", "Cancel dictation", () => CancelRequested?.Invoke(this, EventArgs.Empty)));
                 if (label == "Recording")
                 {
                     var waveform = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, Height = 18, VerticalAlignment = VerticalAlignment.Center };
-                    var waveBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 250, 165, 97));
-                    for (int i = 0; i < 4; i++)
+                    var waveBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 222, 110, 30));
+                    for (int i = 0; i < 7; i++)
                     {
                         var bar = new Border { Width = 2, Height = 2, CornerRadius = new CornerRadius(1), VerticalAlignment = VerticalAlignment.Center, Background = waveBrush };
                         _bars.Add(bar);
@@ -555,14 +563,13 @@ public sealed class FloatingMicWindow : Window
                 {
                     _content.Children.Add(StateIcon("\uE720"));
                 }
-                _content.Children.Add(StateLabel(label));
-                _content.Children.Add(ActionButton(null, "Finish dictation", () => TriggerRequested?.Invoke(this, EventArgs.Empty), "Finish", primary: true));
+                _content.Children.Add(ActionButton("\uE73E", "Finish dictation", () => TriggerRequested?.Invoke(this, EventArgs.Empty)));
                 break;
             case "paused":
-                _content.Children.Add(ActionButton(null, "Cancel dictation", () => CancelRequested?.Invoke(this, EventArgs.Empty), "Cancel"));
+                _content.Children.Add(ActionButton("\uE711", "Cancel dictation", () => CancelRequested?.Invoke(this, EventArgs.Empty)));
                 _content.Children.Add(StateIcon("\uE769"));
-                _content.Children.Add(ActionButton(null, "Resume recording", () => ResumeRequested?.Invoke(this, EventArgs.Empty), "Resume", primary: true));
-                _content.Children.Add(ActionButton(null, "Finish dictation", () => TriggerRequested?.Invoke(this, EventArgs.Empty), "Finish"));
+                _content.Children.Add(ActionButton("\uE768", "Resume recording", () => ResumeRequested?.Invoke(this, EventArgs.Empty)));
+                _content.Children.Add(ActionButton("\uE73E", "Finish dictation", () => TriggerRequested?.Invoke(this, EventArgs.Empty)));
                 break;
             case "processing":
                 var activity = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
@@ -573,7 +580,6 @@ public sealed class FloatingMicWindow : Window
                     activity.Children.Add(dot);
                 }
                 _content.Children.Add(activity);
-                _content.Children.Add(StateLabel(label));
                 break;
             case "notice":
                 string glyph = _state.LastOutcome switch
@@ -590,11 +596,11 @@ public sealed class FloatingMicWindow : Window
                 _content.Children.Add(StateLabel(label));
                 if (_state.MicrophoneUnavailable)
                 {
-                    _content.Children.Add(ActionButton(null, "Open microphone settings", () => SettingsRequested?.Invoke(this, EventArgs.Empty), "Mic settings", primary: true));
+                    _content.Children.Add(ActionButton(null, "Open microphone settings", () => SettingsRequested?.Invoke(this, EventArgs.Empty), "Mic settings"));
                 }
                 else
                 {
-                    _content.Children.Add(ActionButton(null, "Record again", () => TriggerRequested?.Invoke(this, EventArgs.Empty), "Record again", primary: true));
+                    _content.Children.Add(ActionButton(null, "Record again", () => TriggerRequested?.Invoke(this, EventArgs.Empty), "Record again"));
                 }
                 break;
         }
@@ -604,7 +610,7 @@ public sealed class FloatingMicWindow : Window
         // Keep the same footprint from recording through insertion. Larger text can still expand it.
         _width = mode switch
         {
-            "idle" => Math.Max(76, contentWidth),
+            "idle" => IdleWidth,
             "hover" => contentWidth,
             _ => Math.Max(ActiveWidth, contentWidth)
         };
@@ -628,7 +634,7 @@ public sealed class FloatingMicWindow : Window
         Glyph = glyph,
         FontSize = 15,
         VerticalAlignment = VerticalAlignment.Center,
-        Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 250, 165, 97))
+        Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 222, 110, 30))
     };
 
     private static TextBlock StateLabel(string text) => new()
@@ -640,16 +646,11 @@ public sealed class FloatingMicWindow : Window
         Foreground = new SolidColorBrush(Microsoft.UI.Colors.White)
     };
 
-    private static Button ActionButton(string? glyph, string name, Action action, string? label = null, bool primary = false)
+    private static Button ActionButton(string? glyph, string name, Action action, string? label = null)
     {
         var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
         if (glyph is not null) content.Children.Add(new FontIcon { Glyph = glyph, FontFamily = new FontFamily("Segoe Fluent Icons"), FontSize = 13 });
-        if (label is not null)
-        {
-            var caption = StateLabel(label);
-            if (primary) caption.Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 43, 30, 20));
-            content.Children.Add(caption);
-        }
+        if (label is not null) content.Children.Add(StateLabel(label));
         var button = new Button
         {
             Width = label is null ? 28 : double.NaN,
@@ -658,16 +659,11 @@ public sealed class FloatingMicWindow : Window
             MinHeight = 0,
             Padding = new Thickness(label is null ? 0 : 7, 0, label is null ? 0 : 7, 0),
             CornerRadius = new CornerRadius(15),
-            Background = new SolidColorBrush(primary ? Windows.UI.Color.FromArgb(255, 246, 163, 98) : Windows.UI.Color.FromArgb(255, 58, 52, 47)),
+            Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 58, 52, 47)),
             BorderThickness = new Thickness(0),
             Foreground = new SolidColorBrush(Microsoft.UI.Colors.White),
             Content = content
         };
-        if (primary)
-        {
-            button.Resources["ButtonBackgroundPointerOver"] = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 255, 182, 123));
-            button.Resources["ButtonBackgroundPressed"] = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 226, 145, 84));
-        }
         AutomationProperties.SetName(button, name);
         SetHint(button, name);
         button.Click += (_, _) => action();

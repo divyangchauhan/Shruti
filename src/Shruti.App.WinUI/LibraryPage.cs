@@ -228,14 +228,7 @@ public abstract class LibraryPage : UserControl
         }
         var editButton = Action("Edit", edit);
         AutomationProperties.SetName(editButton, $"Edit {name}");
-        var remove = new Button
-        {
-            Content = new SymbolIcon(Symbol.Delete),
-            Width = 36,
-            Height = 32,
-            Padding = new Thickness(0),
-            Style = (Style)Application.Current.Resources["SubtleButtonStyle"]
-        };
+        var remove = new Button { Content = "Delete" };
         AutomationProperties.SetName(remove, $"Delete {name}");
         ToolTipService.SetToolTip(remove, $"Delete {name}");
         remove.Click += async (_, _) => await RunAsync(delete);
@@ -348,6 +341,9 @@ public abstract class LibraryPage : UserControl
             dialog.Resources.ThemeDictionaries[theme] = new ResourceDictionary
             {
                 ["AccentButtonBackground"] = accent,
+                ["AccentButtonBackgroundDisabled"] = palette["ShrutiSunkenBrush"],
+                ["AccentButtonBorderBrushDisabled"] = palette["ShrutiBorderSubtleBrush"],
+                ["AccentButtonForegroundDisabled"] = palette["ShrutiTextSecondaryBrush"],
                 ["AccentButtonBackgroundPointerOver"] = hover,
                 ["AccentButtonBackgroundPressed"] = accent,
                 ["AccentButtonForeground"] = foreground,

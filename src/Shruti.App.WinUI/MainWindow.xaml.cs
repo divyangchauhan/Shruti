@@ -207,10 +207,12 @@ public sealed partial class MainWindow : Window
         (BackendSummaryText.Text, CompactModelStatus.Glyph) = installed switch
         {
             true => ("Installed", "\uE73E"),
-            false => ("Get model", "\uE896"),
+            false => ("Not installed", "\uE896"),
             null => ("Unavailable", "\uE7BA")
         };
         CompactModelStatus.Visibility = Visibility.Visible;
+        CompactInstallStatus.Text = installed == true ? string.Empty : BackendSummaryText.Text;
+        CompactInstallStatus.Visibility = installed == true ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void UpdateSidebarModel()
@@ -512,7 +514,14 @@ public sealed partial class MainWindow : Window
 
     private async void TriggerConfigurationToggle_Toggled(object sender, RoutedEventArgs e)
     {
+        if (_settingsLoaded && !_isApplyingSettings) UpdateShortcutEmphasis();
         await ApplyTriggerConfigurationAsync();
+    }
+
+    private void UpdateShortcutEmphasis()
+    {
+        GlobalShortcutKeys.Opacity = GlobalHotkeyCheckBox.IsOn ? 1 : 0.68;
+        PushToTalkShortcutKeys.Opacity = PushToTalkCheckBox.IsOn ? 1 : 0.68;
     }
 
     private async void ChangeHotkeyButton_Click(object sender, RoutedEventArgs e)
@@ -839,15 +848,7 @@ public sealed partial class MainWindow : Window
             IReadOnlyList<AudioInputDevice> devices = await _audioCaptureService
                 .ListInputDevicesAsync(CancellationToken.None);
 
-            AudioDeviceComboBox.Items.Clear();
-            foreach (AudioInputDevice device in devices)
-            {
-                AudioDeviceComboBox.Items.Add(new ComboBoxItem
-                {
-                    Content = device.DisplayName,
-                    Tag = device.Id
-                });
-            }
+            AudioDeviceComboBox.ItemsSource = devices;
 
             if (devices.Count == 0)
             {
@@ -855,10 +856,10 @@ public sealed partial class MainWindow : Window
                 return;
             }
 
-            string selectedDeviceId = devices.FirstOrDefault(device => device.Id == _controller.AudioOptions.DeviceId)?.Id ??
-                devices.FirstOrDefault(device => device.IsDefault)?.Id ??
-                devices[0].Id;
-            SelectAudioDevice(selectedDeviceId);
+            AudioDeviceComboBox.SelectedItem =
+                devices.FirstOrDefault(device => device.Id == _controller.AudioOptions.DeviceId) ??
+                devices.FirstOrDefault(device => device.IsDefault) ??
+                devices[0];
             AutomationProperties.SetHelpText(AudioDeviceComboBox, string.Empty);
             _audioDevicesLoaded = true;
             AudioDeviceComboBox.IsEnabled = !_controller.State.IsRunning;
@@ -872,7 +873,7 @@ public sealed partial class MainWindow : Window
 
     private void ShowMicrophoneUnavailable(string message)
     {
-        AudioDeviceComboBox.Items.Clear();
+        AudioDeviceComboBox.ItemsSource = null;
         AudioDeviceComboBox.Visibility = Visibility.Collapsed;
         MicrophoneRecoveryText.Text = message;
         MicrophoneRecoveryHelp.Text = "Connect a microphone or check access.";
@@ -882,24 +883,11 @@ public sealed partial class MainWindow : Window
 
     private async void AudioDeviceComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (AudioDeviceComboBox.SelectedItem is ComboBoxItem item && item.Tag is string deviceId)
+        if (AudioDeviceComboBox.SelectedItem is AudioInputDevice device)
         {
-            ToolTipService.SetToolTip(AudioDeviceComboBox, item.Content?.ToString());
-            _controller.SetAudioInputDevice(deviceId);
+            ToolTipService.SetToolTip(AudioDeviceComboBox, device.DisplayName);
+            _controller.SetAudioInputDevice(device.Id);
             await PersistSettingsAsync();
-        }
-    }
-
-    private void SelectAudioDevice(string deviceId)
-    {
-        for (int index = 0; index < AudioDeviceComboBox.Items.Count; index++)
-        {
-            if (AudioDeviceComboBox.Items[index] is ComboBoxItem item && item.Tag is string candidateId &&
-                string.Equals(candidateId, deviceId, StringComparison.OrdinalIgnoreCase))
-            {
-                AudioDeviceComboBox.SelectedIndex = index;
-                return;
-            }
         }
     }
 
@@ -1249,14 +1237,18 @@ public sealed partial class MainWindow : Window
                 GetAvailableBackends(model)))
             .OrderByDescending(model => model.Id == _settings.SelectedModelId)
             .ThenByDescending(model => FindInstalledModel(model.Id) is not null)
+            .ThenBy(model => model.SizeBytes)
             .ToArray();
         if (!_isModelOperationRunning)
         {
             if (_modelBackendFilter == ComputeBackend.Auto)
             {
-                ModelsStatusText.Text = installedCount == 1
-                    ? "1 model on this PC"
-                    : $"{installedCount} models on this PC";
+                ModelsStatusText.Text = installedCount switch
+                {
+                    0 => "Download a speech model or import a model file to start dictating.",
+                    1 => "1 speech model installed",
+                    _ => $"{installedCount} speech models installed"
+                };
             }
             else
             {
@@ -1305,8 +1297,8 @@ public sealed partial class MainWindow : Window
         bool isInstalled = FindInstalledModel(model.Id) is not null;
         bool isSelected = string.Equals(_settings.SelectedModelId, model.Id, StringComparison.Ordinal);
         string language = model.LanguageHint == "en" ? "English" : model.LanguageHint.ToUpperInvariant();
-        string metadata = $"{model.SizeBytes / (1024d * 1024):0.#} MiB · {language}";
-        if (isSelected && !isInstalled) metadata = $"Selected  ·  {metadata}";
+        string metadata = $"{FormatBytes(model.SizeBytes)} · {language}";
+        if (!isInstalled && model.IsBundle) metadata += " · Download only";
         var row = new ModelCatalogRow(model.DisplayName, metadata, ModelListPanel.Children.Count > 0);
         SetModelDetails(row, model);
         row.SetState(isInstalled, isInstalled && isSelected);
@@ -1317,7 +1309,6 @@ public sealed partial class MainWindow : Window
                 var import = new Button
                 {
                     Tag = model.Id,
-                    Style = (Style)Application.Current.Resources["SubtleButtonStyle"],
                     Content = "Import",
                     IsEnabled = !_isModelOperationRunning
                 };
@@ -1657,7 +1648,7 @@ public sealed partial class MainWindow : Window
         SelectedModelStatusText.Text = installed is null ? $"{selected.DisplayName} · not installed" : selected.DisplayName;
         string? resolved = _resolvedBackend?.ToString().ToUpperInvariant();
         ProcessorResolutionText.Text = installed is null
-            ? "Install the model to enable transcription."
+            ? "Install this model first. Auto chooses a compatible processor."
             : resolved is null ? "No processor ready for this model."
             : _settings.BackendPreference == ComputeBackend.Auto ? $"Auto will use {resolved} on this PC."
             : $"Set to use {resolved} on this PC.";
@@ -1686,8 +1677,8 @@ public sealed partial class MainWindow : Window
 
     private static string FormatBytes(long bytes)
     {
-        double mebibytes = bytes / 1024d / 1024d;
-        return $"{mebibytes:0.#} MB";
+        double megabytes = bytes / 1_000_000d;
+        return $"{megabytes:0.#} MB";
     }
 
     private async Task RaiseTriggerAsync(DictationTriggerKind kind, string sourceId)
@@ -1791,6 +1782,7 @@ public sealed partial class MainWindow : Window
         _pushToTalkGesture = configuration.PushToTalkKey ?? string.Empty;
         ShortcutCaptureDialog.SetKeycaps(GlobalShortcutKeys, _globalHotkeyGesture);
         ShortcutCaptureDialog.SetKeycaps(PushToTalkShortcutKeys, _pushToTalkGesture);
+        UpdateShortcutEmphasis();
         HistoryPage.SetShortcut(configuration);
     }
 
@@ -2123,27 +2115,39 @@ public sealed partial class MainWindow : Window
         if (triggers.EnablePushToTalk && !string.IsNullOrWhiteSpace(triggers.PushToTalkKey))
         {
             gesture = triggers.PushToTalkKey;
-            OnboardingHotkeyText.Text = "Click a text field in the app where you want to write. Hold these keys while you speak, then release to finish.";
+            OnboardingHotkeyText.Text = "Click a text field in any app. Hold these keys while you speak, then release to finish.";
         }
         else if (triggers.EnableGlobalHotkey && !string.IsNullOrWhiteSpace(triggers.HotkeyGesture))
         {
             gesture = triggers.HotkeyGesture;
-            OnboardingHotkeyText.Text = "Click a text field in the app where you want to write. Press these keys to start, then press them again to finish.";
+            OnboardingHotkeyText.Text = "Click a text field in any app. Press these keys to start, then press them again to finish.";
         }
         else
         {
             OnboardingHotkeyText.Text = _settings.ShowFloatingBar
-                ? "Click a text field in the app where you want to write. Use the microphone on the floating bar to start. Select the check mark to finish."
+                ? "Click a text field in any app. Use the microphone on the floating bar to start. Select the check mark to finish."
                 : "Open Settings and choose a dictation shortcut to record while you write.";
         }
         OnboardingKeys.Visibility = gesture is null ? Visibility.Collapsed : Visibility.Visible;
         ShortcutCaptureDialog.SetKeycaps(OnboardingKeys, gesture ?? string.Empty, emphasize: true);
+        FinishShortcutHint.Text = OnboardingHotkeyText.Text;
+        FinishKeys.Visibility = OnboardingKeys.Visibility;
+        ShortcutCaptureDialog.SetKeycaps(FinishKeys, gesture ?? string.Empty, emphasize: true);
+    }
+
+    private static TextBlock SetupOption(string name, string detail)
+    {
+        var text = new TextBlock { TextWrapping = TextWrapping.Wrap };
+        text.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = name, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        text.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = $"   {detail}", FontSize = 13 });
+        AutomationProperties.SetName(text, $"{name}, {detail}");
+        return text;
     }
 
     private void PopulateSetupSpeechModels()
     {
         SetupSpeechModels.Items.Clear();
-        foreach (var model in _modelCatalog.Models)
+        foreach (var model in _modelCatalog.Models.OrderBy(model => model.SizeBytes))
         {
             var item = new ListViewItem { Tag = model };
             SetupSpeechModels.Items.Add(item);
@@ -2154,8 +2158,8 @@ public sealed partial class MainWindow : Window
     private void PopulateSetupCleanupOptions()
     {
         SetupCleanupOptions.Items.Clear();
-        var off = new ListViewItem { Content = "Turn cleanup off", Tag = TranscriptCleanupMode.Off };
-        var basic = new ListViewItem { Content = "Built-in formatting", Tag = TranscriptCleanupMode.Light };
+        var off = new ListViewItem { Content = SetupOption("Off", "Keep the original transcript"), Tag = TranscriptCleanupMode.Off };
+        var basic = new ListViewItem { Content = SetupOption("Built-in formatting", "No download"), Tag = TranscriptCleanupMode.Light };
         SetupCleanupOptions.Items.Add(off);
         SetupCleanupOptions.Items.Add(basic);
         var quality = QualityControl.Settings;
@@ -2164,7 +2168,8 @@ public sealed partial class MainWindow : Window
         {
             var item = new ListViewItem
             {
-                Content = $"{model.Name} · {model.Details}{(QualityControl.IsInstalled(model) ? " · Installed" : "")}",
+                Margin = SetupCleanupOptions.Items.Count == 2 ? new Thickness(0, 12, 0, 0) : new Thickness(0),
+                Content = SetupOption(model.Name, model.Details + (QualityControl.IsInstalled(model) ? " · Installed" : "")),
                 Tag = model
             };
             SetupCleanupOptions.Items.Add(item);
@@ -2180,13 +2185,14 @@ public sealed partial class MainWindow : Window
         {
             var model = (ModelCatalogEntry)item.Tag;
             bool installed = FindInstalledModel(model.Id) is not null;
-            item.Content = $"{model.DisplayName} · {FormatBytes(model.SizeBytes)}{(installed ? " · Installed" : "")}";
+            string language = model.LanguageHint == "en" ? "English" : model.LanguageHint.ToUpperInvariant();
+            item.Content = SetupOption(model.DisplayName, $"{FormatBytes(model.SizeBytes)} · {language}{(installed ? " · Installed" : "")}");
         }
         OnboardingModelActionButton.IsEnabled = !_isOnboardingModelOperation && SetupSpeechModels.SelectedItem is not null;
         if (SetupSpeechModels.SelectedItem is ListViewItem { Tag: ModelCatalogEntry selected })
             OnboardingModelActionButton.Content = FindInstalledModel(selected.Id) is null ? "Download and use" : "Continue";
         var active = _transcriptionOptionsProvider.GetSelectedModelEntry(_settings);
-        OnboardingDoneText.Text = $"{active.DisplayName} is ready. Your dictations will appear in Transcriptions, where you can read and copy them.";
+        OnboardingDoneText.Text = $"{active.DisplayName} is ready. Read and copy your dictations in History.";
     }
 
     private async Task RefreshTranscriptionReadinessAsync()
@@ -2292,7 +2298,7 @@ public sealed partial class MainWindow : Window
         DiagnosticsExpander.Visibility = DiagnosticsFields.Visibility = result is null ? Visibility.Collapsed : Visibility.Visible;
         if (result is null)
         {
-            DiagnosticsOutcomeText.Text = "Finish a dictation to see its result here.";
+            DiagnosticsOutcomeText.Text = "No dictation this session. After you dictate, check here for the result and target app.";
             DiagnosticsFields.ItemsSource = null;
             return;
         }
@@ -2304,7 +2310,7 @@ public sealed partial class MainWindow : Window
             DictationRunOutcome.Inserted => "Shruti could not confirm insertion. Check the target field.",
             DictationRunOutcome.PreviewRequired when result.InsertionResult?.Submitted == true =>
                 "Shruti sent the text. Check the target field before trying again.",
-            DictationRunOutcome.PreviewRequired => "Review your text in Transcriptions before inserting it.",
+            DictationRunOutcome.PreviewRequired => "Review your text in History before inserting it.",
             DictationRunOutcome.CopyOnly when !string.IsNullOrWhiteSpace(result.Transcript?.Text) =>
                 "Transcript copied. Paste it where you want to write.",
             DictationRunOutcome.CopyOnly => "Copy-only mode finished with no text to copy.",
@@ -2513,6 +2519,8 @@ public sealed partial class MainWindow : Window
         button.Opacity = 1;
         button.Background = background;
         button.Foreground = foreground;
+        if (button.Content is StackPanel content && content.Children.OfType<TextBlock>().FirstOrDefault() is { } label)
+            label.Foreground = isSelected ? GetBrush("ShrutiAccentStrongBrush") : GetBrush("ShrutiTextPrimaryBrush");
 
         // The stock Button template supplies its own pointer-over and pressed colors.
         // Override those resources per navigation state so hovering the selected item

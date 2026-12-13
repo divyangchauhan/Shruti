@@ -25,6 +25,11 @@ internal static class WindowOrderChecks
             target.AppWindow.MoveAndResize(new Windows.Graphics.RectInt32(-20000, -20000, 200, 100));
             target.AppWindow.Show(activateWindow: false);
             pill.Show(DictationShellState.Initial, "Ctrl+Win+Space");
+            var capsule = (Microsoft.UI.Xaml.Controls.Border)pill.Content;
+            var contents = (Microsoft.UI.Xaml.Controls.StackPanel)capsule.Child;
+            if (capsule.Width != 40 || capsule.Height != 8 || contents.Children.Count != 0)
+                throw new InvalidOperationException("The idle bar should be an empty 40 by 8 capsule.");
+            results.Add("PASS: idle capsule is 40 by 8 with no visible text or icon");
             await Task.Delay(1200);
             CheckTopmost();
             var capturing = DictationShellState.Initial with
