@@ -78,6 +78,23 @@ public sealed class WindowsAudioCaptureServiceTests
             second => Assert.Equal("USB microphone", second.DisplayName));
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("usb")]
+    public async Task StartAsync_OpensEndpointWithoutEnumeratingMicrophones(string? id)
+    {
+        var source = new FakeCaptureSource(new WindowsAudioStreamFormat(16_000, 1, AudioSampleFormat.Int16, 16));
+        var factory = new FakeCaptureFactory(source) { DirectOpen = true };
+        using var service = new WindowsAudioCaptureService(new FakeDeviceCatalog([]), factory);
+
+        await using var session = await service.StartAsync(new AudioCaptureOptions(id),
+            AudioFormat.Speech16KhzMono, CancellationToken.None);
+
+        Assert.True(source.Started);
+        Assert.Equal(id, factory.RequestedId);
+        Assert.Null(factory.LastDevice);
+    }
+
     [Fact]
     public async Task StartAsync_UsesSelectedDeviceAndEmitsNormalizedPcmAndLevel()
     {
@@ -214,6 +231,15 @@ public sealed class WindowsAudioCaptureServiceTests
         public FakeCaptureFactory(FakeCaptureSource? source = null)
         {
             _source = source;
+        }
+
+        public bool DirectOpen { get; init; }
+        public string? RequestedId { get; private set; }
+
+        public IWindowsAudioCaptureSource? TryOpenEndpoint(string? deviceId)
+        {
+            RequestedId = deviceId;
+            return DirectOpen ? _source : null;
         }
 
         public WindowsAudioCaptureDevice? LastDevice { get; private set; }

@@ -84,6 +84,28 @@ Assert-Speech 'single-click' $click $false
 foreach ($file in Get-ChildItem -LiteralPath $AudioDirectory -Filter '*.wav') {
     Assert-Speech $file.BaseName ([SpeechDetectionProbe]::ReadWave($file.FullName)) $true
 }
+# A published build also contains the managed detector used by the shortcut.
+$managed = Join-Path $nativePath 'Shruti.Transcription.WhisperCpp.dll'
+if (Test-Path -LiteralPath $managed) {
+    Add-Type -Path (Join-Path $nativePath 'Shruti.Transcription.Abstractions.dll')
+    Add-Type -Path $managed
+    $detector = [Shruti.Transcription.WhisperCpp.WhisperCppSpeechActivityDetector]::new($model)
+    function Assert-ShortClip([string] $id, [float[]] $samples, [bool] $expected) {
+        [short[]] $pcm = $samples | ForEach-Object { [short]($_ * 32768) }
+        $bytes = [byte[]]::new($pcm.Length * 2)
+        [Buffer]::BlockCopy($pcm, 0, $bytes, 0, $bytes.Length)
+        $timer = [Diagnostics.Stopwatch]::StartNew()
+        $actual = $detector.ContainsSpeechAsync([ReadOnlyMemory[byte]]::new($bytes), [Threading.CancellationToken]::None).GetAwaiter().GetResult()
+        $results.Add([pscustomobject]@{ Id=$id; ExpectedSpeech=$expected; DetectedSpeech=$actual; Status=[int]$actual; Milliseconds=$timer.ElapsedMilliseconds })
+    }
+    $word = [SpeechDetectionProbe]::ReadWave((Join-Path $PSScriptRoot '../tests/quality/audio/one-word.wav'))
+    # 200 ms starting 20 ms into the word, with no surrounding room tone.
+    Assert-ShortClip 'short-word' $word[320..3519] $true
+    Assert-ShortClip 'short-silence' ([float[]]::new(3200)) $false
+    Assert-ShortClip 'short-click' $click[6400..9599] $false
+    Assert-ShortClip 'short-hum' ([SpeechDetectionProbe]::Noise($true))[0..3199] $false
+    Assert-ShortClip 'short-noise' ([SpeechDetectionProbe]::Noise($false))[0..3199] $false
+}
 $report = [IO.Path]::GetFullPath($ReportPath)
 New-Item -ItemType Directory -Force -Path (Split-Path $report) | Out-Null
 $results | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $report

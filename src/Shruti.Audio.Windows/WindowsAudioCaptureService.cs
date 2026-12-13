@@ -43,8 +43,8 @@ public sealed class WindowsAudioCaptureService : IAudioCaptureService, IAudioCap
         ThrowIfDisposed();
         ValidateOutputFormat(outputFormat);
 
-        WindowsAudioCaptureDevice device = ResolveDevice(options.DeviceId);
-        IWindowsAudioCaptureSource source = _captureFactory.Create(device);
+        IWindowsAudioCaptureSource source = _captureFactory.TryOpenEndpoint(options.DeviceId)
+            ?? _captureFactory.Create(ResolveDevice(options.DeviceId));
         WindowsAudioCaptureSession session;
 
         try

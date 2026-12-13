@@ -14,7 +14,8 @@ public sealed class WasapiAudioCaptureSource : IWindowsAudioCaptureSource
     public WasapiAudioCaptureSource(MMDevice device)
     {
         _device = device ?? throw new ArgumentNullException(nameof(device));
-        _capture = new WasapiCapture(_device);
+        // Read each device event instead of polling at half the default 100 ms buffer.
+        _capture = new WasapiCapture(_device, useEventSync: true, audioBufferMillisecondsLength: 30);
         StreamFormat = CreateStreamFormat(_capture.WaveFormat);
         _capture.DataAvailable += Capture_DataAvailable;
         _capture.RecordingStopped += Capture_RecordingStopped;

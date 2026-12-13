@@ -13,7 +13,19 @@ public sealed class WhisperCppSpeechActivityDetector(string modelPath) : ISpeech
         var samples = new float[pcm16Audio.Length / sizeof(short)];
         for (int index = 0; index < samples.Length; index++)
             samples[index] = BinaryPrimitives.ReadInt16LittleEndian(pcm16Audio.Span.Slice(index * sizeof(short), sizeof(short))) / AudioFormat.Pcm16SampleScale;
-        int result = await Task.Run(() => DetectSpeech(modelPath, samples, samples.Length), cancellationToken).ConfigureAwait(false);
+        int result = await Task.Run(() =>
+        {
+            int detected = DetectSpeech(modelPath, samples, samples.Length);
+            if (detected != 0 || samples.Length >= AudioFormat.Speech16KhzMono.SampleRateHz) return detected;
+
+            // A short press can begin mid-word. Give Silero one quiet 32 ms window
+            // before the onset on retry. Only the detector sees the extra samples.
+            cancellationToken.ThrowIfCancellationRequested();
+            const int window = 512;
+            var withOnset = new float[window + samples.Length];
+            samples.CopyTo(withOnset, window);
+            return DetectSpeech(modelPath, withOnset, withOnset.Length);
+        }, cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
         return result switch
         {
