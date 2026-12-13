@@ -110,6 +110,7 @@ public sealed partial class MainWindow : Window
         Activated += MainWindow_Activated;
         Closed += MainWindow_Closed;
         Root.ActualThemeChanged += Root_ActualThemeChanged;
+        Root.SizeChanged += Root_SizeChanged;
         ResizeForCurrentDisplay();
         ConfigureAppTitleBar();
         InitializeWaveform();
@@ -254,6 +255,18 @@ public sealed partial class MainWindow : Window
         UpdateComputeButtons();
     }
 
+    private void CopyDiagnosticsButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(DiagnosticsSnapshotText.Text))
+        {
+            return;
+        }
+
+        var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
+        package.SetText(DiagnosticsSnapshotText.Text);
+        Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
+    }
+
     private void ReplayWelcomeButton_Click(object sender, RoutedEventArgs e)
     {
         if (_controller.State.IsRunning)
@@ -373,8 +386,13 @@ public sealed partial class MainWindow : Window
         await PersistSettingsAsync();
     }
 
-    private async void AllowSlowTranscriptionCheckBox_Click(object sender, RoutedEventArgs e)
+    private async void AllowSlowTranscriptionCheckBox_Toggled(object sender, RoutedEventArgs e)
     {
+        if (!_settingsLoaded || _isApplyingSettings)
+        {
+            return;
+        }
+
         await PersistSettingsAsync();
     }
 
@@ -524,6 +542,75 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    private void Root_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        bool compact = e.NewSize.Width < 940;
+        SidebarColumn.Width = new GridLength(compact ? 96 : 232);
+        Visibility labelVisibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        Visibility compactLabelVisibility = compact ? Visibility.Visible : Visibility.Collapsed;
+        HomeNavLabel.Visibility = labelVisibility;
+        ModelsNavLabel.Visibility = labelVisibility;
+        SettingsNavLabel.Visibility = labelVisibility;
+        HomeNavCompactLabel.Visibility = compactLabelVisibility;
+        ModelsNavCompactLabel.Visibility = compactLabelVisibility;
+        SettingsNavCompactLabel.Visibility = compactLabelVisibility;
+        double navHeight = compact ? 52 : 42;
+        HomeNavButton.Height = navHeight;
+        ModelsNavButton.Height = navHeight;
+        SettingsNavButton.Height = navHeight;
+        HorizontalAlignment navAlign = compact ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        HomeNavButton.HorizontalContentAlignment = navAlign;
+        ModelsNavButton.HorizontalContentAlignment = navAlign;
+        SettingsNavButton.HorizontalContentAlignment = navAlign;
+        Thickness navPad = compact ? new Thickness(0) : new Thickness(12, 0, 12, 0);
+        HomeNavButton.Padding = navPad;
+        ModelsNavButton.Padding = navPad;
+        SettingsNavButton.Padding = navPad;
+        SidebarModelCardButton.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        SidebarModelCompactButton.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
+        if (ModelsNavStatusDot is not null) ModelsNavStatusDot.Visibility = Visibility.Collapsed;
+
+        Thickness pagePadding = compact
+            ? new Thickness(32, 24, 32, 36)
+            : new Thickness(48, 32, 48, 48);
+        HomeContentPanel.Padding = pagePadding;
+        SettingsContentPanel.Padding = compact
+            ? new Thickness(32, 28, 32, 40)
+            : new Thickness(48, 36, 48, 48);
+        UpdateSettingsScrollIndicator();
+    }
+
+    private void SettingsPanel_ViewChanged(object sender, ScrollViewerViewChangedEventArgs e) =>
+        UpdateSettingsScrollIndicator();
+
+    private void SettingsPanel_SizeChanged(object sender, SizeChangedEventArgs e) =>
+        UpdateSettingsScrollIndicator();
+
+    private void UpdateSettingsScrollIndicator()
+    {
+        if (SettingsPanel is null || SettingsScrollTrack is null || SettingsScrollThumb is null)
+        {
+            return;
+        }
+
+        double extent = SettingsPanel.ExtentHeight;
+        double viewport = SettingsPanel.ViewportHeight;
+        double scrollable = SettingsPanel.ScrollableHeight;
+        double trackHeight = SettingsScrollTrack.ActualHeight;
+        if (scrollable <= 1 || extent <= 0 || viewport <= 0 || trackHeight <= 24)
+        {
+            SettingsScrollThumb.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        double thumbHeight = Math.Max(36, trackHeight * (viewport / extent));
+        double maxTop = Math.Max(0, trackHeight - thumbHeight);
+        double top = maxTop * Math.Clamp(SettingsPanel.VerticalOffset / scrollable, 0, 1);
+        SettingsScrollThumb.Height = thumbHeight;
+        Canvas.SetTop(SettingsScrollThumb, top);
+        SettingsScrollThumb.Visibility = Visibility.Visible;
+    }
+
     private void Root_ActualThemeChanged(FrameworkElement sender, object args)
     {
         UpdateAppTitleBarTheme();
@@ -531,6 +618,7 @@ public sealed partial class MainWindow : Window
         SetNavigationButtonState(HomeNavButton, string.Equals(_currentPage, "Home", StringComparison.OrdinalIgnoreCase));
         SetNavigationButtonState(ModelsNavButton, string.Equals(_currentPage, "Models", StringComparison.OrdinalIgnoreCase));
         SetNavigationButtonState(SettingsNavButton, string.Equals(_currentPage, "Settings", StringComparison.OrdinalIgnoreCase));
+        RefreshShortcutKeycaps();
         RenderModelCatalog();
         UpdateView();
     }
@@ -586,17 +674,17 @@ public sealed partial class MainWindow : Window
             : Windows.UI.Color.FromArgb(255, 231, 228, 223);
 
         AppWindowTitleBar titleBar = AppWindow.TitleBar;
-        titleBar.BackgroundColor = background;
+        titleBar.BackgroundColor = Microsoft.UI.Colors.Transparent;
         titleBar.ForegroundColor = foreground;
-        titleBar.InactiveBackgroundColor = background;
+        titleBar.InactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
         titleBar.InactiveForegroundColor = mutedForeground;
-        titleBar.ButtonBackgroundColor = background;
+        titleBar.ButtonBackgroundColor = Microsoft.UI.Colors.Transparent;
         titleBar.ButtonForegroundColor = foreground;
         titleBar.ButtonHoverBackgroundColor = hoverBackground;
         titleBar.ButtonHoverForegroundColor = foreground;
         titleBar.ButtonPressedBackgroundColor = pressedBackground;
         titleBar.ButtonPressedForegroundColor = foreground;
-        titleBar.ButtonInactiveBackgroundColor = background;
+        titleBar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
         titleBar.ButtonInactiveForegroundColor = mutedForeground;
     }
 
@@ -651,7 +739,11 @@ public sealed partial class MainWindow : Window
             {
                 AudioDeviceComboBox.Items.Add(new ComboBoxItem
                 {
-                    Content = device.DisplayName,
+                    Content = new TextBlock
+                    {
+                        Text = device.DisplayName,
+                        TextTrimming = TextTrimming.CharacterEllipsis
+                    },
                     Tag = device.Id
                 });
             }
@@ -659,8 +751,8 @@ public sealed partial class MainWindow : Window
             if (devices.Count == 0)
             {
                 AudioDeviceComboBox.PlaceholderText = "No microphone available";
-                MicrophoneReadinessText.Text = "No microphone found";
                 TriggerStatusText.Text = DiagnosticFailureText.MicrophoneRecovery;
+                UpdateReadinessPill();
                 return;
             }
 
@@ -668,16 +760,18 @@ public sealed partial class MainWindow : Window
                 devices.FirstOrDefault(device => device.IsDefault)?.Id ??
                 devices[0].Id;
             SelectAudioDevice(selectedDeviceId);
+            string selectedDeviceName = devices.FirstOrDefault(device => device.Id == selectedDeviceId)?.DisplayName ?? string.Empty;
+            ToolTipService.SetToolTip(AudioDeviceComboBox, selectedDeviceName);
             _audioDevicesLoaded = true;
             AudioDeviceComboBox.IsEnabled = !_controller.State.IsRunning;
-            MicrophoneReadinessText.Text = "Ready";
+            UpdateReadinessPill();
         }
         catch (Exception ex)
         {
             AudioDeviceComboBox.PlaceholderText = "Microphone unavailable";
-            MicrophoneReadinessText.Text = "Unavailable";
             TriggerStatusText.Text = DiagnosticFailureText.MicrophoneRecovery;
             AutomationProperties.SetHelpText(AudioDeviceComboBox, DiagnosticTextRedactor.Redact(ex.Message));
+            UpdateReadinessPill();
         }
     }
 
@@ -805,7 +899,24 @@ public sealed partial class MainWindow : Window
         AutomationProperties.SetName(PauseButton, state.IsPaused ? "Resume recording" : "Pause recording");
         PauseButton.IsEnabled = state.CanPause;
         PauseButton.Visibility = state.IsRunning ? Visibility.Visible : Visibility.Collapsed;
-        MicrophoneReadinessPill.Visibility = state.IsRunning ? Visibility.Collapsed : Visibility.Visible;
+        ModelCatalogEntry selectedModel = _transcriptionOptionsProvider.GetSelectedModelEntry(_settings);
+        bool modelNeedsDownload = !state.IsRunning && _settingsLoaded && FindInstalledModel(selectedModel.Id) is null;
+        HoldShortcutPill.Visibility = state.IsRunning || modelNeedsDownload ? Visibility.Collapsed : Visibility.Collapsed;
+        MicrophoneReadinessPill.Visibility = state.IsRunning || modelNeedsDownload ? Visibility.Collapsed : Visibility.Visible;
+        DownloadModelCtaButton.Visibility = modelNeedsDownload ? Visibility.Visible : Visibility.Collapsed;
+        ChooseAnotherModelLink.Visibility = modelNeedsDownload ? Visibility.Visible : Visibility.Collapsed;
+        if (modelNeedsDownload)
+        {
+            DownloadModelCtaText.Text = $"Download {selectedModel.DisplayName} ({FormatBytes(selectedModel.SizeBytes)})";
+        }
+        RecentHintText.Text = _settings.InsertionMode switch
+        {
+            DictationInsertionMode.PreviewFirst => "Previewed here before inserting",
+            DictationInsertionMode.CopyOnly => "Copied to your clipboard",
+            _ => "Auto-inserted where you were typing"
+        };
+        UpdateReadinessPill();
+        UpdateSidebarModelSummary();
         RetryButton.IsEnabled = state.CanRetry;
         RetryButton.Visibility = state.CanRetry ? Visibility.Visible : Visibility.Collapsed;
         CopyButton.IsEnabled = state.CanCopy;
@@ -840,11 +951,21 @@ public sealed partial class MainWindow : Window
             state.CanInsertPreview;
         CurrentTranscriptCard.Visibility = hasRecent ? Visibility.Visible : Visibility.Collapsed;
         EmptyRecentCard.Visibility = hasRecent ? Visibility.Collapsed : Visibility.Visible;
+        RecentHintText.Visibility = modelNeedsDownload && !hasRecent ? Visibility.Collapsed : Visibility.Visible;
         AutomationProperties.SetName(StateText, $"State: {FormatState(state.SessionState)}");
         AutomationProperties.SetName(StatusText, $"Status: {FormatPrimaryStatus(state)}");
         AutomationProperties.SetName(UserMessageText, state.UserMessage);
         AutomationProperties.SetName(TargetText, $"Target: {state.TargetDescription}");
+        if (EmptyRecentPrefixText is not null)
+        {
+            EmptyRecentPrefixText.Text = modelNeedsDownload ? "Once installed, hold" : "Hold";
+        }
         DiagnosticsSnapshotText.Text = FormatDiagnosticsSnapshot(_controller.LastResult);
+        bool hasDiagnostics = _controller.LastResult is not null;
+        CopyDiagnosticsButton.IsHitTestVisible = hasDiagnostics;
+        CopyDiagnosticsButton.IsTabStop = hasDiagnostics;
+        CopyDiagnosticsButton.IsEnabled = hasDiagnostics;
+        CopyDiagnosticsButton.Opacity = hasDiagnostics ? 1.0 : 0.65;
 
         _trayIconService.UpdateDictationState(state.IsRunning);
         UpdateFloatingBar();
@@ -887,6 +1008,14 @@ public sealed partial class MainWindow : Window
         {
             return "No speech detected";
         }
+        if (!state.IsRunning && state.SessionState == DictationSessionState.Idle && _settingsLoaded)
+        {
+            ModelCatalogEntry selected = _transcriptionOptionsProvider.GetSelectedModelEntry(_settings);
+            if (FindInstalledModel(selected.Id) is null)
+            {
+                return "Download a model to start dictating";
+            }
+        }
         string shortcut = string.IsNullOrWhiteSpace(_triggerService.Configuration.PushToTalkKey)
             ? "your shortcut"
             : _triggerService.Configuration.PushToTalkKey;
@@ -911,6 +1040,10 @@ public sealed partial class MainWindow : Window
             return "Check your microphone, then try speaking again. Nothing was inserted.";
         }
         ModelCatalogEntry model = _transcriptionOptionsProvider.GetSelectedModelEntry(_settings);
+        if (!state.IsRunning && state.SessionState == DictationSessionState.Idle && _settingsLoaded && FindInstalledModel(model.Id) is null)
+        {
+            return "Runs 100% locally on your PC — no account, no cloud.";
+        }
         string compute = (_settings.BackendPreference == ComputeBackend.Auto
             ? "automatic compute"
             : _settings.BackendPreference.ToString().ToUpperInvariant());
@@ -949,6 +1082,7 @@ public sealed partial class MainWindow : Window
     private void UpdateAudioWaveform(double peak)
     {
         bool active = _controller.State.SessionState == DictationSessionState.Recording;
+        AudioWaveformPanel.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
         double normalizedPeak = Math.Clamp(peak, 0, 1);
         for (int index = 0; index < _waveformBars.Count; index++)
         {
@@ -993,9 +1127,21 @@ public sealed partial class MainWindow : Window
                 borderKey = "ShrutiBorderStrongBrush";
                 break;
             default:
-                backgroundKey = "ShrutiCardBrush";
-                foregroundKey = "ShrutiTextSecondaryBrush";
-                borderKey = "ShrutiBorderStrongBrush";
+                ModelCatalogEntry selectedModel = _transcriptionOptionsProvider.GetSelectedModelEntry(_settings);
+                bool modelMissing = _settingsLoaded && FindInstalledModel(selectedModel.Id) is null;
+                bool isDarkMode = Root.ActualTheme == ElementTheme.Dark;
+                backgroundKey = modelMissing ? "ShrutiAccentSoftBrush" : "ShrutiCardBrush";
+                foregroundKey = "ShrutiAccentBrush";
+                borderKey = modelMissing ? "ShrutiBorderSubtleBrush" : "ShrutiBorderStrongBrush";
+                PrimaryDictationButton.BorderThickness = new Thickness(modelMissing ? 1 : 1.5);
+                if (modelMissing && isDarkMode)
+                {
+                    PrimaryDictationButton.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 58, 39, 25));
+                    PrimaryDictationButton.Foreground = GetBrush("ShrutiAccentBrush");
+                    PrimaryDictationButton.BorderBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 96, 62, 34));
+                    StopMicPulse();
+                    return;
+                }
                 break;
         }
 
@@ -1010,6 +1156,47 @@ public sealed partial class MainWindow : Window
         {
             StopMicPulse();
         }
+    }
+
+    private void UpdateReadinessPill()
+    {
+        if (MicrophoneReadinessText is null || MicrophoneReadinessDot is null)
+        {
+            return;
+        }
+
+        if (!_audioDevicesLoaded)
+        {
+            string placeholder = AudioDeviceComboBox.PlaceholderText;
+            if (string.Equals(placeholder, "No microphone available", StringComparison.Ordinal))
+            {
+                MicrophoneReadinessText.Text = "No microphone found";
+                MicrophoneReadinessDot.Fill = GetBrush("ShrutiDangerBrush");
+            }
+            else if (string.Equals(placeholder, "Microphone unavailable", StringComparison.Ordinal))
+            {
+                MicrophoneReadinessText.Text = "Microphone unavailable";
+                MicrophoneReadinessDot.Fill = GetBrush("ShrutiDangerBrush");
+            }
+            else
+            {
+                MicrophoneReadinessText.Text = "Checking microphone";
+                MicrophoneReadinessDot.Fill = GetBrush("ShrutiTextTertiaryBrush");
+            }
+
+            return;
+        }
+
+        ModelCatalogEntry selected = _transcriptionOptionsProvider.GetSelectedModelEntry(_settings);
+        if (_settingsLoaded && FindInstalledModel(selected.Id) is null)
+        {
+            MicrophoneReadinessText.Text = "Model not downloaded";
+            MicrophoneReadinessDot.Fill = GetBrush("ShrutiWarningBrush");
+            return;
+        }
+
+        MicrophoneReadinessText.Text = "Ready";
+        MicrophoneReadinessDot.Fill = GetBrush("ShrutiSuccessBrush");
     }
 
     private void StartMicPulse()
@@ -1169,7 +1356,7 @@ public sealed partial class MainWindow : Window
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-        var details = new StackPanel { Spacing = 5 };
+        var details = new StackPanel { Spacing = 4 };
         var titleRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         titleRow.Children.Add(new TextBlock
         {
@@ -1177,24 +1364,49 @@ public sealed partial class MainWindow : Window
             FontSize = 16,
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold
         });
-        if (isSelected)
+        if (compute == ComputeBackend.Npu)
+        {
+            titleRow.Children.Add(CreateBadge("NPU-ready", "ShrutiTextSecondaryBrush", "ShrutiHoverBrush"));
+        }
+        else if (string.Equals(model.Id, "whisper-tiny-en", StringComparison.OrdinalIgnoreCase))
+        {
+            titleRow.Children.Add(CreateBadge("Fastest", "ShrutiTextSecondaryBrush", "ShrutiHoverBrush"));
+        }
+        else if (string.Equals(model.Id, "whisper-base-en", StringComparison.OrdinalIgnoreCase))
+        {
+            titleRow.Children.Add(CreateBadge("Balanced", "ShrutiTextSecondaryBrush", "ShrutiHoverBrush"));
+        }
+        else if (string.Equals(model.Id, "whisper-small-en", StringComparison.OrdinalIgnoreCase))
+        {
+            titleRow.Children.Add(CreateBadge("High accuracy", "ShrutiTextSecondaryBrush", "ShrutiHoverBrush"));
+        }
+
+        if (isSelected && isInstalled)
         {
             titleRow.Children.Add(CreateBadge("Active", "ShrutiAccentBrush", "ShrutiAccentSoftBrush"));
+        }
+        else if (isSelected)
+        {
+            titleRow.Children.Add(CreateBadge("Selected · Not installed", "ShrutiWarningBrush", "ShrutiWarningSoftBrush"));
         }
         else if (isInstalled)
         {
             titleRow.Children.Add(CreateBadge("✓ Installed", "ShrutiSuccessBrush", "ShrutiSuccessSoftBrush"));
         }
 
-        (string computeForeground, string computeBackground) = GetComputeBrushKeys(compute);
-        titleRow.Children.Add(CreateBadge(compute.ToString().ToUpperInvariant(), computeForeground, computeBackground));
         details.Children.Add(titleRow);
+        details.Children.Add(new TextBlock
+        {
+            Text = FormatModelSummary(model),
+            FontSize = 13,
+            Style = (Style)Root.Resources["MutedTextStyle"]
+        });
         details.Children.Add(new TextBlock
         {
             Text = FormatModelDetails(model),
             FontSize = 12,
-            FontFamily = new FontFamily("Cascadia Code, Consolas"),
-            Style = (Style)Root.Resources["MutedTextStyle"]
+            Margin = new Thickness(0, 2, 0, 0),
+            Style = (Style)Root.Resources["CaptionTextStyle"]
         });
         grid.Children.Add(details);
 
@@ -1206,31 +1418,82 @@ public sealed partial class MainWindow : Window
         };
         Grid.SetColumn(actions, 1);
 
-        if (isSelected)
-        {
-            actions.Children.Add(CreateBadge("In use", "ShrutiAccentBrush", "ShrutiAccentSoftBrush"));
-        }
-        else if (!isInstalled)
-        {
-            var selectButton = new Button
-            {
-                Content = "Set active",
-                Tag = model.Id,
-                IsEnabled = isInstalled && !_isModelOperationRunning
-            };
-            ToolTipService.SetToolTip(selectButton, isInstalled
-                ? $"Use {model.DisplayName} for dictation."
-                : "Install this model before selecting it.");
-            selectButton.Click += SelectModelButton_Click;
-            actions.Children.Add(selectButton);
-        }
-
         if (!isInstalled)
         {
+            if (!model.IsBundle)
+            {
+                var importContent = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
+                importContent.Children.Add(new FontIcon
+                {
+                    FontFamily = new FontFamily("Segoe Fluent Icons"),
+                    FontSize = 12,
+                    Foreground = GetBrush("ShrutiTextSecondaryBrush"),
+                    Glyph = "\uE838"
+                });
+                importContent.Children.Add(new TextBlock
+                {
+                    Text = "Import",
+                    FontSize = 13,
+                    FontWeight = Microsoft.UI.Text.FontWeights.Medium,
+                    Foreground = GetBrush("ShrutiTextPrimaryBrush"),
+                    VerticalAlignment = VerticalAlignment.Center
+                });
+                var importButton = new Button
+                {
+                    Content = importContent,
+                    Style = (Style)Root.Resources["SecondaryButtonStyle"],
+                    Tag = model.Id,
+                    Padding = new Thickness(12, 0, 12, 0),
+                    IsEnabled = !_isModelOperationRunning
+                };
+                AutomationProperties.SetName(importButton, $"Import {model.DisplayName}");
+                ToolTipService.SetToolTip(importButton, $"Import a local file for {model.DisplayName} and verify it.");
+                importButton.Click += ImportModelButton_Click;
+                actions.Children.Add(importButton);
+            }
+
+            bool isDark = Root.ActualTheme == ElementTheme.Dark;
+            SolidColorBrush downloadFg = isSelected
+                ? GetBrush("ShrutiAccentForegroundBrush")
+                : isDark
+                    ? new SolidColorBrush(Windows.UI.Color.FromArgb(255, 255, 214, 176))
+                    : new SolidColorBrush(Windows.UI.Color.FromArgb(255, 130, 57, 10));
+            var downloadContent = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
+            downloadContent.Children.Add(new FontIcon
+            {
+                FontFamily = new FontFamily("Segoe Fluent Icons"),
+                FontSize = 12,
+                Foreground = downloadFg,
+                Glyph = "\uE896"
+            });
+            downloadContent.Children.Add(new TextBlock
+            {
+                Text = "Download",
+                FontSize = 13,
+                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                Foreground = downloadFg,
+                VerticalAlignment = VerticalAlignment.Center
+            });
             var downloadButton = new Button
             {
-                Content = "Download",
+                Content = downloadContent,
                 Tag = model.Id,
+                Height = 32,
+                MinWidth = 104,
+                Padding = new Thickness(14, 0, 14, 0),
+                CornerRadius = new CornerRadius(6),
+                BorderThickness = new Thickness(isSelected ? 0 : 1),
+                BorderBrush = isSelected
+                    ? GetBrush("ShrutiAccentBrush")
+                    : isDark
+                        ? new SolidColorBrush(Windows.UI.Color.FromArgb(255, 196, 122, 64))
+                        : new SolidColorBrush(Windows.UI.Color.FromArgb(255, 224, 168, 126)),
+                Background = isSelected
+                    ? GetBrush("ShrutiAccentBrush")
+                    : isDark
+                        ? new SolidColorBrush(Windows.UI.Color.FromArgb(255, 88, 54, 28))
+                        : GetBrush("ShrutiAccentSoftBrush"),
+                Foreground = downloadFg,
                 IsEnabled = (model.DownloadUri is not null || model.IsBundle) && !_isModelOperationRunning
             };
             ToolTipService.SetToolTip(downloadButton, model.DownloadUri is null && !model.IsBundle
@@ -1238,19 +1501,6 @@ public sealed partial class MainWindow : Window
                 : $"Download and verify {model.DisplayName}.");
             downloadButton.Click += DownloadModelButton_Click;
             actions.Children.Add(downloadButton);
-
-            if (!model.IsBundle)
-            {
-                var importButton = new Button
-                {
-                    Content = "Import",
-                    Tag = model.Id,
-                    IsEnabled = !_isModelOperationRunning
-                };
-                ToolTipService.SetToolTip(importButton, $"Import a local file for {model.DisplayName} and verify it.");
-                importButton.Click += ImportModelButton_Click;
-                actions.Children.Add(importButton);
-            }
         }
         else if (!isSelected)
         {
@@ -1277,6 +1527,8 @@ public sealed partial class MainWindow : Window
             {
                 Content = "Set active",
                 Tag = model.Id,
+                Height = 32,
+                Padding = new Thickness(12, 0, 12, 0),
                 IsEnabled = !_isModelOperationRunning
             };
             ToolTipService.SetToolTip(selectButton, $"Use {model.DisplayName} for dictation.");
@@ -1291,11 +1543,20 @@ public sealed partial class MainWindow : Window
 
     private Border CreateBadge(string text, string foregroundKey, string backgroundKey)
     {
+        bool isDark = Root.ActualTheme == ElementTheme.Dark;
+        Brush borderBrush = backgroundKey == "ShrutiWarningSoftBrush"
+            ? new SolidColorBrush(isDark
+                ? Windows.UI.Color.FromArgb(255, 112, 78, 32)
+                : Windows.UI.Color.FromArgb(255, 232, 206, 154))
+            : GetBrush("ShrutiBorderSubtleBrush");
+        bool hasBorder = backgroundKey == "ShrutiHoverBrush" || backgroundKey == "ShrutiWarningSoftBrush";
         return new Border
         {
             Height = 22,
             Padding = new Thickness(9, 0, 9, 0),
             Background = GetBrush(backgroundKey),
+            BorderBrush = borderBrush,
+            BorderThickness = new Thickness(hasBorder ? 1 : 0),
             CornerRadius = new CornerRadius(11),
             Child = new TextBlock
             {
@@ -1562,18 +1823,43 @@ public sealed partial class MainWindow : Window
             ? _resolvedBackend.ToString().ToUpperInvariant()
             : _settings.BackendPreference.ToString().ToUpperInvariant();
         SelectedModelStatusText.Text = installed is null
-            ? $"{selected.DisplayName} · not installed"
+            ? $"{selected.DisplayName} · Not installed"
             : $"{selected.DisplayName} · {compute} · on this PC";
+        if (SettingsModelStatusDot is not null)
+        {
+            SettingsModelStatusDot.Fill = GetBrush(installed is null ? "ShrutiWarningBrush" : "ShrutiSuccessBrush");
+        }
+    }
+
+    private static string FormatModelSummary(ModelCatalogEntry model)
+    {
+        if (model.FileFormat == ModelFileFormat.OpenVinoIr)
+        {
+            return "Low-power inference on supported Intel processors";
+        }
+
+        return model.Id.ToLowerInvariant() switch
+        {
+            "whisper-tiny-en" => "Lightweight everyday dictation on any PC",
+            "whisper-base-en" => "Everyday speed and accuracy for most PCs",
+            "whisper-small-en" => "Best for longer notes and technical terms",
+            _ => "Local on-device speech recognition"
+        };
     }
 
     private static string FormatModelDetails(ModelCatalogEntry model)
     {
+        string language = string.Equals(model.LanguageHint, "en", StringComparison.OrdinalIgnoreCase)
+            ? "English"
+            : model.LanguageHint.ToUpperInvariant();
         string backends = string.Join(
             ", ",
             model.SupportedBackends
                 .Where(backend => backend != ComputeBackend.Auto)
-                .DefaultIfEmpty(ComputeBackend.Cpu));
-        return $"{model.LanguageHint.ToUpperInvariant()} · {FormatBytes(model.SizeBytes)} · {model.FileFormat} · {backends}";
+                .DefaultIfEmpty(ComputeBackend.Cpu)
+                .Select(backend => backend.ToString().ToUpperInvariant()));
+        string suffix = model.IsBundle ? " · Download only" : string.Empty;
+        return $"{language} · {FormatBytes(model.SizeBytes)} · Runs on {backends}{suffix}";
     }
 
     private static string FormatBytes(long bytes)
@@ -1614,9 +1900,16 @@ public sealed partial class MainWindow : Window
             errors.Add(ex.Message);
         }
 
-        TriggerStatusText.Text = errors.Count == 0
-            ? "Triggers are active."
-            : string.Join(" ", errors);
+        if (errors.Count == 0)
+        {
+            TriggerStatusText.Text = string.Empty;
+            TriggerStatusText.Visibility = Visibility.Collapsed;
+        }
+        else
+        {
+            TriggerStatusText.Text = string.Join(" ", errors);
+            TriggerStatusText.Visibility = Visibility.Visible;
+        }
     }
 
     private void StartTriggerDispatch()
@@ -1650,7 +1943,8 @@ public sealed partial class MainWindow : Window
                 ? "Hold shortcut"
                 : configuration.PushToTalkKey;
             UpdateView();
-            TriggerStatusText.Text = "Triggers are active.";
+            TriggerStatusText.Text = string.Empty;
+            TriggerStatusText.Visibility = Visibility.Collapsed;
             if (persist)
             {
                 await PersistSettingsAsync();
@@ -1660,6 +1954,7 @@ public sealed partial class MainWindow : Window
         {
             ApplyTriggerConfigurationToControls(_triggerService.Configuration);
             TriggerStatusText.Text = DiagnosticTextRedactor.Redact(ex.Message);
+            TriggerStatusText.Visibility = Visibility.Visible;
         }
     }
 
@@ -1683,11 +1978,56 @@ public sealed partial class MainWindow : Window
         TrayMenuCheckBox.IsOn = configuration.EnableTrayMenu;
         _globalHotkeyGesture = configuration.HotkeyGesture ?? string.Empty;
         _pushToTalkGesture = configuration.PushToTalkKey ?? string.Empty;
-        ShortcutCaptureDialog.SetKeycaps(GlobalShortcutKeys, _globalHotkeyGesture);
-        ShortcutCaptureDialog.SetKeycaps(PushToTalkShortcutKeys, _pushToTalkGesture);
+        RefreshShortcutKeycaps();
+        double rowDisabledOpacity = Root.ActualTheme == ElementTheme.Dark ? 0.68 : 0.62;
+        SinglePressShortcutRow.Opacity = 1.0;
+        if (SinglePressShortcutIconTile is not null) SinglePressShortcutIconTile.Opacity = configuration.EnableGlobalHotkey ? 1.0 : rowDisabledOpacity;
+        if (SinglePressShortcutTextPanel is not null) SinglePressShortcutTextPanel.Opacity = configuration.EnableGlobalHotkey ? 1.0 : rowDisabledOpacity;
+        GlobalShortcutKeys.Opacity = configuration.EnableGlobalHotkey ? 1.0 : rowDisabledOpacity;
+        SinglePressShortcutRow.IsHitTestVisible = configuration.EnableGlobalHotkey;
+        ChangeSinglePressShortcutButton.IsTabStop = configuration.EnableGlobalHotkey;
+        ChangeSinglePressShortcutButton.IsEnabled = configuration.EnableGlobalHotkey;
+        ChangeSinglePressShortcutButton.Opacity = 1.0;
         HoldShortcutText.Text = string.IsNullOrWhiteSpace(configuration.PushToTalkKey)
             ? "Hold shortcut"
             : configuration.PushToTalkKey;
+    }
+
+    private void RefreshShortcutKeycaps()
+    {
+        bool isDark = Root.ActualTheme == ElementTheme.Dark;
+        SolidColorBrush keyBackground = isDark
+            ? new SolidColorBrush(Windows.UI.Color.FromArgb(255, 56, 52, 46))
+            : GetBrush("ShrutiHoverBrush");
+        SolidColorBrush keyBorder = isDark
+            ? new SolidColorBrush(Windows.UI.Color.FromArgb(255, 88, 82, 73))
+            : GetBrush("ShrutiBorderStrongBrush");
+        SolidColorBrush keyForeground = GetBrush("ShrutiTextPrimaryBrush");
+        if (!GlobalHotkeyCheckBox.IsOn && string.Equals(_globalHotkeyGesture, _pushToTalkGesture, StringComparison.OrdinalIgnoreCase))
+        {
+            GlobalShortcutKeys.Children.Clear();
+            GlobalShortcutKeys.Children.Add(new TextBlock
+            {
+                Text = "Not set",
+                FontSize = 12,
+                Foreground = GetBrush("ShrutiTextSecondaryBrush"),
+                VerticalAlignment = VerticalAlignment.Center
+            });
+        }
+        else
+        {
+            ShortcutCaptureDialog.SetKeycaps(GlobalShortcutKeys, _globalHotkeyGesture, keyBackground, keyBorder, keyForeground);
+        }
+        ShortcutCaptureDialog.SetKeycaps(PushToTalkShortcutKeys, _pushToTalkGesture, keyBackground, keyBorder, keyForeground);
+        if (EmptyRecentShortcutKeys is not null)
+        {
+            ShortcutCaptureDialog.SetKeycaps(
+                EmptyRecentShortcutKeys,
+                string.IsNullOrWhiteSpace(_pushToTalkGesture) ? "Ctrl+Win+Space" : _pushToTalkGesture,
+                keyBackground,
+                keyBorder,
+                keyForeground);
+        }
     }
 
     private async Task EnsureSettingsLoadedAsync()
@@ -1753,7 +2093,7 @@ public sealed partial class MainWindow : Window
         SelectComboBoxItem(ThemeComboBox, ToElementTheme(settings.ThemePreference).ToString());
         SelectComboBoxItem(BackendPreferenceComboBox, settings.BackendPreference.ToString());
         SelectModelComboBoxItem(settings.SelectedModelId);
-        AllowSlowTranscriptionCheckBox.IsChecked = settings.AllowSlowTranscription;
+        AllowSlowTranscriptionCheckBox.IsOn = settings.AllowSlowTranscription;
         ApplyTriggerConfigurationToControls(settings.TriggerConfiguration);
         UpdateComputeButtons();
     }
@@ -1792,7 +2132,7 @@ public sealed partial class MainWindow : Window
                 ThemePreference = GetSelectedThemePreference(),
                 AudioRetentionPolicy = AudioRetentionPolicy.DeleteAfterTranscription,
                 BackendPreference = backendPreference,
-                AllowSlowTranscription = AllowSlowTranscriptionCheckBox.IsChecked == true,
+                AllowSlowTranscription = AllowSlowTranscriptionCheckBox.IsOn,
                 HasCompletedOnboarding = _settings.HasCompletedOnboarding,
                 ShowFloatingBar = FloatingBarCheckBox.IsOn,
                 TriggerConfiguration = GetTriggerConfigurationFromControls()
@@ -1889,13 +2229,34 @@ public sealed partial class MainWindow : Window
                             ? $"No catalog model can run on {backend} on this PC."
                             : $"{backend} is not available for the active model on this PC.");
             }
-            button.Background = isSelected
-                ? GetBrush("ShrutiCardBrush")
-                : new SolidColorBrush(Windows.UI.Color.FromArgb(0, 0, 0, 0));
-            button.BorderBrush = isSelected
-                ? GetBrush("ShrutiBorderSubtleBrush")
-                : new SolidColorBrush(Windows.UI.Color.FromArgb(0, 0, 0, 0));
-            button.Foreground = GetBrush(isSelected ? "ShrutiTextPrimaryBrush" : "ShrutiTextSecondaryBrush");
+            bool isDark = Root.ActualTheme == ElementTheme.Dark;
+            var transparent = new SolidColorBrush(Windows.UI.Color.FromArgb(0, 0, 0, 0));
+            SolidColorBrush activeBg = isDark
+                ? new SolidColorBrush(Windows.UI.Color.FromArgb(255, 88, 81, 72))
+                : GetBrush("ShrutiCardBrush");
+            SolidColorBrush activeBorder = isDark
+                ? new SolidColorBrush(Windows.UI.Color.FromArgb(255, 150, 140, 126))
+                : GetBrush("ShrutiBorderStrongBrush");
+            SolidColorBrush textBrush = isSelected
+                ? GetBrush("ShrutiTextPrimaryBrush")
+                : isDark
+                    ? new SolidColorBrush(Windows.UI.Color.FromArgb(255, 136, 130, 121))
+                    : GetBrush("ShrutiTextTertiaryBrush");
+
+            button.Background = isSelected ? activeBg : transparent;
+            button.BorderBrush = isSelected ? activeBorder : transparent;
+            button.BorderThickness = new Thickness(isSelected ? 1 : 0);
+            button.Foreground = textBrush;
+            button.Resources["ButtonBackgroundDisabled"] = transparent;
+            button.Resources["ButtonBorderBrushDisabled"] = transparent;
+            button.Resources["ButtonBorderBrush"] = isSelected ? activeBorder : transparent;
+            button.Resources["ButtonBorderBrushPointerOver"] = isSelected ? activeBorder : transparent;
+            button.Resources["ButtonBorderBrushPressed"] = isSelected ? activeBorder : transparent;
+            button.Resources["ButtonBackgroundPointerOver"] = isSelected ? activeBg : GetBrush("ShrutiHoverBrush");
+            button.Resources["ButtonBackgroundPressed"] = isSelected ? activeBg : GetBrush("ShrutiPressedBrush");
+            button.Resources["ButtonForegroundPointerOver"] = GetBrush("ShrutiTextPrimaryBrush");
+            button.Resources["ButtonForegroundPressed"] = GetBrush("ShrutiTextPrimaryBrush");
+            button.Resources["ButtonForegroundDisabled"] = GetBrush("ShrutiTextTertiaryBrush");
         }
     }
 
@@ -1903,10 +2264,27 @@ public sealed partial class MainWindow : Window
     {
         (string foreground, string background) = GetComputeBrushKeys(backend);
         ActiveComputeBadgeText.Text = backend == ComputeBackend.Auto
-            ? "AUTO"
+            ? "Auto"
             : backend.ToString().ToUpperInvariant();
         ActiveComputeBadgeText.Foreground = GetBrush(foreground);
-        ActiveComputeBadgeBorder.Background = GetBrush(background);
+        if (ActiveComputeBadgeIcon is not null)
+        {
+            ActiveComputeBadgeIcon.Visibility = backend == ComputeBackend.Auto ? Visibility.Collapsed : Visibility.Visible;
+            ActiveComputeBadgeIcon.Glyph = backend switch
+            {
+                ComputeBackend.Npu => "\uE9D9",
+                ComputeBackend.Gpu => "\uE7F4",
+                _ => "\uE950"
+            };
+            ActiveComputeBadgeIcon.Foreground = GetBrush(foreground);
+        }
+        ActiveComputeBadgeBorder.Background = backend == ComputeBackend.Auto
+            ? GetBrush("ShrutiCardBrush")
+            : GetBrush(background);
+        ActiveComputeBadgeBorder.BorderBrush = backend == ComputeBackend.Auto
+            ? GetBrush("ShrutiBorderSubtleBrush")
+            : new SolidColorBrush(Windows.UI.Color.FromArgb(0, 0, 0, 0));
+        ActiveComputeBadgeBorder.BorderThickness = new Thickness(backend == ComputeBackend.Auto ? 1 : 0);
     }
 
     private void ShowOnboarding()
@@ -1953,7 +2331,8 @@ public sealed partial class MainWindow : Window
         {
             dots[index].Width = index == _onboardingStep ? 20 : 8;
             dots[index].Background = GetBrush(
-                index <= _onboardingStep ? "ShrutiAccentBrush" : "ShrutiBorderStrongBrush");
+                index <= _onboardingStep ? "ShrutiAccentBrush" : "ShrutiTextTertiaryBrush");
+            dots[index].Opacity = index <= _onboardingStep ? 1.0 : 0.55;
         }
     }
 
@@ -1982,7 +2361,7 @@ public sealed partial class MainWindow : Window
                 (_settings.BackendPreference == ComputeBackend.Auto ? ComputeBackend.Cpu : _settings.BackendPreference);
 
             ModelSummaryText.Text = model.DisplayName;
-            BackendSummaryText.Text = "on this PC";
+            UpdateSidebarModelSummary();
             ActiveBackendText.Text = readiness.CanProceed
                 ? $"{readiness.Provider?.DisplayName ?? model.ProviderId} / {backend} / {device}"
                 : $"{model.ProviderId} / {backend} / unavailable";
@@ -1994,10 +2373,50 @@ public sealed partial class MainWindow : Window
         catch (Exception ex)
         {
             BackendSummaryText.Text = "Unavailable";
+            SidebarModelStatusDot.Fill = GetBrush("ShrutiDangerBrush");
             ActiveBackendText.Text = "Unavailable";
             BackendReadinessText.Text = DiagnosticTextRedactor.Redact(ex.Message);
             SelectedModelStatusText.Text = "Model status unavailable.";
             UpdateActiveComputeBadge(_settings.BackendPreference);
+        }
+    }
+
+    private void UpdateSidebarModelSummary()
+    {
+        if (BackendSummaryText is null || SidebarModelStatusDot is null)
+        {
+            return;
+        }
+
+        ModelCatalogEntry selected = _transcriptionOptionsProvider.GetSelectedModelEntry(_settings);
+        ModelSummaryText.Text = selected.DisplayName;
+        string computeLabel = _settings.BackendPreference == ComputeBackend.Auto
+            ? "Auto"
+            : _settings.BackendPreference.ToString().ToUpperInvariant();
+        if (_settingsLoaded && FindInstalledModel(selected.Id) is null)
+        {
+            if (SidebarModelHeaderText is not null) SidebarModelHeaderText.Text = "Selected model";
+            BackendSummaryText.Text = "Not installed";
+            SolidColorBrush warningDot = Root.ActualTheme == ElementTheme.Dark
+                ? new SolidColorBrush(Windows.UI.Color.FromArgb(255, 240, 165, 60))
+                : new SolidColorBrush(Windows.UI.Color.FromArgb(255, 217, 119, 6));
+            SidebarModelStatusDot.Fill = warningDot;
+            if (ModelsNavStatusDot is not null) ModelsNavStatusDot.Fill = warningDot;
+            if (SidebarModelCompactDot is not null) SidebarModelCompactDot.Fill = warningDot;
+        }
+        else
+        {
+            if (SidebarModelHeaderText is not null) SidebarModelHeaderText.Text = "Active model";
+            BackendSummaryText.Text = $"Ready · {computeLabel}";
+            SidebarModelStatusDot.Fill = GetBrush("ShrutiSuccessBrush");
+            if (ModelsNavStatusDot is not null) ModelsNavStatusDot.Fill = GetBrush("ShrutiSuccessBrush");
+            if (SidebarModelCompactDot is not null) SidebarModelCompactDot.Fill = GetBrush("ShrutiSuccessBrush");
+        }
+        if (SidebarModelCompactLabel is not null)
+        {
+            SidebarModelCompactLabel.Text = selected.DisplayName.StartsWith("Whisper ", StringComparison.OrdinalIgnoreCase)
+                ? selected.DisplayName["Whisper ".Length..]
+                : selected.DisplayName;
         }
     }
 
@@ -2219,7 +2638,11 @@ public sealed partial class MainWindow : Window
 
         HomePage.Visibility = isHome ? Visibility.Visible : Visibility.Collapsed;
         ModelsPage.Visibility = isModels ? Visibility.Visible : Visibility.Collapsed;
-        SettingsPanel.Visibility = isSettings ? Visibility.Visible : Visibility.Collapsed;
+        SettingsContainer.Visibility = isSettings ? Visibility.Visible : Visibility.Collapsed;
+        if (isSettings)
+        {
+            DispatcherQueue.TryEnqueue(UpdateSettingsScrollIndicator);
+        }
 
         SetNavigationButtonState(HomeNavButton, isHome);
         SetNavigationButtonState(ModelsNavButton, isModels);
@@ -2238,15 +2661,28 @@ public sealed partial class MainWindow : Window
 
     private void SetNavigationButtonState(Button button, bool isSelected)
     {
+        bool isDark = Root.ActualTheme == ElementTheme.Dark;
         SolidColorBrush foreground = GetBrush(isSelected ? "ShrutiAccentBrush" : "ShrutiTextSecondaryBrush");
         SolidColorBrush background = isSelected
-            ? GetBrush("ShrutiAccentSoftBrush")
+            ? (isDark ? new SolidColorBrush(Windows.UI.Color.FromArgb(255, 64, 41, 24)) : GetBrush("ShrutiAccentSoftBrush"))
             : new SolidColorBrush(Windows.UI.Color.FromArgb(0, 0, 0, 0));
 
         button.FontWeight = isSelected ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal;
         button.Opacity = 1;
         button.Background = background;
         button.Foreground = foreground;
+        TextBlock? compactLabel = button == HomeNavButton
+            ? HomeNavCompactLabel
+            : button == ModelsNavButton
+                ? ModelsNavCompactLabel
+                : button == SettingsNavButton
+                    ? SettingsNavCompactLabel
+                    : null;
+        if (compactLabel is not null)
+        {
+            compactLabel.Foreground = GetBrush(isSelected ? "ShrutiTextPrimaryBrush" : "ShrutiTextSecondaryBrush");
+            compactLabel.FontWeight = isSelected ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Medium;
+        }
 
         // The stock Button template supplies its own pointer-over and pressed colors.
         // Override those resources per navigation state so hovering the selected item

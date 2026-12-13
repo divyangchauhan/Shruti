@@ -89,19 +89,57 @@ internal sealed class ShortcutCaptureDialog : ContentDialog
         PrimaryButtonClick += SaveClicked;
     }
 
-    internal static void SetKeycaps(StackPanel panel, string gesture)
+    internal static void SetKeycaps(
+        StackPanel panel,
+        string gesture,
+        Brush? background = null,
+        Brush? borderBrush = null,
+        Brush? foreground = null)
     {
         panel.Children.Clear();
-        foreach (string key in gesture.Split('+', StringSplitOptions.RemoveEmptyEntries))
+        Brush keyBackground = background ?? (Brush)Application.Current.Resources["ControlFillColorDefaultBrush"];
+        Brush keyBorder = borderBrush ?? (Brush)Application.Current.Resources["ControlStrokeColorDefaultBrush"];
+        string[] keys = gesture.Split('+', StringSplitOptions.RemoveEmptyEntries);
+        for (int index = 0; index < keys.Length; index++)
         {
+            if (index > 0)
+            {
+                var plus = new TextBlock
+                {
+                    Text = "+",
+                    FontSize = 13,
+                    FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Opacity = 1.0,
+                    Margin = new Thickness(2, 0, 2, 0)
+                };
+                if (foreground is not null)
+                {
+                    plus.Foreground = foreground;
+                }
+                panel.Children.Add(plus);
+            }
+
+            string key = keys[index];
+            var label = new TextBlock
+            {
+                Text = key == "RightControl" ? "Right Ctrl" : key,
+                FontSize = 12,
+                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                FontFamily = new FontFamily("Cascadia Code, Consolas")
+            };
+            if (foreground is not null)
+            {
+                label.Foreground = foreground;
+            }
             panel.Children.Add(new Border
             {
-                Padding = new Thickness(8, 4, 8, 4),
+                Padding = new Thickness(8, 3, 8, 3),
                 CornerRadius = new CornerRadius(5),
                 BorderThickness = new Thickness(1),
-                BorderBrush = (Brush)Application.Current.Resources["ControlStrokeColorDefaultBrush"],
-                Background = (Brush)Application.Current.Resources["ControlFillColorDefaultBrush"],
-                Child = new TextBlock { Text = key == "RightControl" ? "Right Ctrl" : key, FontSize = 13 }
+                BorderBrush = keyBorder,
+                Background = keyBackground,
+                Child = label
             });
         }
         AutomationProperties.SetName(panel, gesture.Replace("+", " + ", StringComparison.Ordinal));

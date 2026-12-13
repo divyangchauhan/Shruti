@@ -11,13 +11,13 @@
                 <ResourceDictionary x:Key="Default">
                     <SolidColorBrush x:Key="ShrutiPageBrush" Color="#FAF9F7" />
                     <SolidColorBrush x:Key="ShrutiCardBrush" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="ShrutiSunkenBrush" Color="#F3F1EE" />
+                    <SolidColorBrush x:Key="ShrutiSunkenBrush" Color="#EFECE7" />
                     <SolidColorBrush x:Key="ShrutiHoverBrush" Color="#F3F1EE" />
                     <SolidColorBrush x:Key="ShrutiPressedBrush" Color="#E7E4DF" />
                     <SolidColorBrush x:Key="ShrutiOverlayBrush" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="ShrutiTextPrimaryBrush" Color="#1E1C19" />
-                    <SolidColorBrush x:Key="ShrutiTextSecondaryBrush" Color="#5C5850" />
-                    <SolidColorBrush x:Key="ShrutiTextTertiaryBrush" Color="#7E7970" />
+                    <SolidColorBrush x:Key="ShrutiTextSecondaryBrush" Color="#55514A" />
+                    <SolidColorBrush x:Key="ShrutiTextTertiaryBrush" Color="#68635B" />
                     <SolidColorBrush x:Key="ShrutiAccentBrush" Color="#BC5610" />
                     <SolidColorBrush x:Key="ShrutiAccentHoverBrush" Color="#96440E" />
                     <SolidColorBrush x:Key="ShrutiAccentVividBrush" Color="#DE6E1E" />
@@ -27,7 +27,7 @@
                     <SolidColorBrush x:Key="ShrutiBorderStrongBrush" Color="#D4D0C9" />
                     <SolidColorBrush x:Key="ShrutiSuccessBrush" Color="#1F8A5B" />
                     <SolidColorBrush x:Key="ShrutiSuccessSoftBrush" Color="#E3F4EC" />
-                    <SolidColorBrush x:Key="ShrutiWarningBrush" Color="#B97D10" />
+                    <SolidColorBrush x:Key="ShrutiWarningBrush" Color="#784900" />
                     <SolidColorBrush x:Key="ShrutiWarningSoftBrush" Color="#FBF0DA" />
                     <SolidColorBrush x:Key="ShrutiDangerBrush" Color="#C93838" />
                     <SolidColorBrush x:Key="ShrutiDangerSoftBrush" Color="#FCE9E9" />
@@ -48,17 +48,26 @@
                     <SolidColorBrush x:Key="ShrutiMutedTextBrush" Color="#5C5850" />
                     <SolidColorBrush x:Key="ShrutiAccentStrongBrush" Color="#96440E" />
                     <SolidColorBrush x:Key="ShrutiCriticalBrush" Color="#C93838" />
+                    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#BC5610" />
+                    <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#96440E" />
+                    <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#7D380B" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#BC5610" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#96440E" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#7D380B" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FFFFFF" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Light">
                     <SolidColorBrush x:Key="ShrutiPageBrush" Color="#FAF9F7" />
                     <SolidColorBrush x:Key="ShrutiCardBrush" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="ShrutiSunkenBrush" Color="#F3F1EE" />
+                    <SolidColorBrush x:Key="ShrutiSunkenBrush" Color="#EFECE7" />
                     <SolidColorBrush x:Key="ShrutiHoverBrush" Color="#F3F1EE" />
                     <SolidColorBrush x:Key="ShrutiPressedBrush" Color="#E7E4DF" />
                     <SolidColorBrush x:Key="ShrutiOverlayBrush" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="ShrutiTextPrimaryBrush" Color="#1E1C19" />
-                    <SolidColorBrush x:Key="ShrutiTextSecondaryBrush" Color="#5C5850" />
-                    <SolidColorBrush x:Key="ShrutiTextTertiaryBrush" Color="#7E7970" />
+                    <SolidColorBrush x:Key="ShrutiTextSecondaryBrush" Color="#55514A" />
+                    <SolidColorBrush x:Key="ShrutiTextTertiaryBrush" Color="#68635B" />
                     <SolidColorBrush x:Key="ShrutiAccentBrush" Color="#BC5610" />
                     <SolidColorBrush x:Key="ShrutiAccentHoverBrush" Color="#96440E" />
                     <SolidColorBrush x:Key="ShrutiAccentVividBrush" Color="#DE6E1E" />
@@ -68,7 +77,7 @@
                     <SolidColorBrush x:Key="ShrutiBorderStrongBrush" Color="#D4D0C9" />
                     <SolidColorBrush x:Key="ShrutiSuccessBrush" Color="#1F8A5B" />
                     <SolidColorBrush x:Key="ShrutiSuccessSoftBrush" Color="#E3F4EC" />
-                    <SolidColorBrush x:Key="ShrutiWarningBrush" Color="#B97D10" />
+                    <SolidColorBrush x:Key="ShrutiWarningBrush" Color="#784900" />
                     <SolidColorBrush x:Key="ShrutiWarningSoftBrush" Color="#FBF0DA" />
                     <SolidColorBrush x:Key="ShrutiDangerBrush" Color="#C93838" />
                     <SolidColorBrush x:Key="ShrutiDangerSoftBrush" Color="#FCE9E9" />
@@ -89,24 +98,33 @@
                     <SolidColorBrush x:Key="ShrutiMutedTextBrush" Color="#5C5850" />
                     <SolidColorBrush x:Key="ShrutiAccentStrongBrush" Color="#96440E" />
                     <SolidColorBrush x:Key="ShrutiCriticalBrush" Color="#C93838" />
+                    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#BC5610" />
+                    <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#96440E" />
+                    <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#7D380B" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#BC5610" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#96440E" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#7D380B" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FFFFFF" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <SolidColorBrush x:Key="ShrutiPageBrush" Color="#141311" />
-                    <SolidColorBrush x:Key="ShrutiCardBrush" Color="#1E1C19" />
-                    <SolidColorBrush x:Key="ShrutiSunkenBrush" Color="#0F0E0C" />
-                    <SolidColorBrush x:Key="ShrutiHoverBrush" Color="#2A2723" />
-                    <SolidColorBrush x:Key="ShrutiPressedBrush" Color="#34302B" />
-                    <SolidColorBrush x:Key="ShrutiOverlayBrush" Color="#2C2925" />
+                    <SolidColorBrush x:Key="ShrutiCardBrush" Color="#262420" />
+                    <SolidColorBrush x:Key="ShrutiSunkenBrush" Color="#1E1C19" />
+                    <SolidColorBrush x:Key="ShrutiHoverBrush" Color="#322F2A" />
+                    <SolidColorBrush x:Key="ShrutiPressedBrush" Color="#3A3630" />
+                    <SolidColorBrush x:Key="ShrutiOverlayBrush" Color="#26231F" />
                     <SolidColorBrush x:Key="ShrutiTextPrimaryBrush" Color="#F3F1EE" />
-                    <SolidColorBrush x:Key="ShrutiTextSecondaryBrush" Color="#A9A49B" />
-                    <SolidColorBrush x:Key="ShrutiTextTertiaryBrush" Color="#7E7970" />
-                    <SolidColorBrush x:Key="ShrutiAccentBrush" Color="#EA8D46" />
-                    <SolidColorBrush x:Key="ShrutiAccentHoverBrush" Color="#F2B078" />
-                    <SolidColorBrush x:Key="ShrutiAccentVividBrush" Color="#EA8D46" />
-                    <SolidColorBrush x:Key="ShrutiAccentSoftBrush" Color="#332218" />
+                    <SolidColorBrush x:Key="ShrutiTextSecondaryBrush" Color="#DAD5CC" />
+                    <SolidColorBrush x:Key="ShrutiTextTertiaryBrush" Color="#C8C2B8" />
+                    <SolidColorBrush x:Key="ShrutiAccentBrush" Color="#F09954" />
+                    <SolidColorBrush x:Key="ShrutiAccentHoverBrush" Color="#F5B882" />
+                    <SolidColorBrush x:Key="ShrutiAccentVividBrush" Color="#F09954" />
+                    <SolidColorBrush x:Key="ShrutiAccentSoftBrush" Color="#3D2616" />
                     <SolidColorBrush x:Key="ShrutiAccentForegroundBrush" Color="#2C1305" />
-                    <SolidColorBrush x:Key="ShrutiBorderSubtleBrush" Color="#2C2925" />
-                    <SolidColorBrush x:Key="ShrutiBorderStrongBrush" Color="#44403A" />
+                    <SolidColorBrush x:Key="ShrutiBorderSubtleBrush" Color="#3E3933" />
+                    <SolidColorBrush x:Key="ShrutiBorderStrongBrush" Color="#5D564E" />
                     <SolidColorBrush x:Key="ShrutiSuccessBrush" Color="#3FB57F" />
                     <SolidColorBrush x:Key="ShrutiSuccessSoftBrush" Color="#173527" />
                     <SolidColorBrush x:Key="ShrutiWarningBrush" Color="#E0A63C" />
@@ -115,8 +133,8 @@
                     <SolidColorBrush x:Key="ShrutiDangerSoftBrush" Color="#3A1D1D" />
                     <SolidColorBrush x:Key="ShrutiInfoBrush" Color="#6BA3F5" />
                     <SolidColorBrush x:Key="ShrutiInfoSoftBrush" Color="#1C2C43" />
-                    <SolidColorBrush x:Key="ShrutiNpuBrush" Color="#9D85FF" />
-                    <SolidColorBrush x:Key="ShrutiNpuSoftBrush" Color="#29233F" />
+                    <SolidColorBrush x:Key="ShrutiNpuBrush" Color="#B6A3FF" />
+                    <SolidColorBrush x:Key="ShrutiNpuSoftBrush" Color="#2C2547" />
                     <SolidColorBrush x:Key="ShrutiGpuBrush" Color="#3EC0C0" />
                     <SolidColorBrush x:Key="ShrutiGpuSoftBrush" Color="#193535" />
                     <SolidColorBrush x:Key="ShrutiCpuBrush" Color="#6BA3F5" />
@@ -130,6 +148,15 @@
                     <SolidColorBrush x:Key="ShrutiMutedTextBrush" Color="#A9A49B" />
                     <SolidColorBrush x:Key="ShrutiAccentStrongBrush" Color="#F2B078" />
                     <SolidColorBrush x:Key="ShrutiCriticalBrush" Color="#E5605F" />
+                    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#F09954" />
+                    <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#F5B882" />
+                    <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#DE823B" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#F09954" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#F5B882" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#DE823B" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#2C1305" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#2C1305" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#2C1305" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>

@@ -5,10 +5,41 @@
     Title="Shruti dictation">
     <Grid
         x:Name="Root"
-        MinWidth="900"
-        MinHeight="640"
+        MinWidth="760"
+        MinHeight="560"
         Background="{ThemeResource ShrutiPageBrush}">
         <Grid.Resources>
+            <ResourceDictionary>
+                <ResourceDictionary.ThemeDictionaries>
+                    <ResourceDictionary x:Key="Light">
+                        <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#BC5610" />
+                        <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#96440E" />
+                        <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#7D380B" />
+                        <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#BC5610" />
+                        <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#96440E" />
+                        <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#7D380B" />
+                        <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#F5F3EF" />
+                        <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#D6D2CA" />
+                        <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#7C766C" />
+                    </ResourceDictionary>
+                    <ResourceDictionary x:Key="Dark">
+                        <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#F09954" />
+                        <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#F5B882" />
+                        <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#DE823B" />
+                        <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#F09954" />
+                        <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#F5B882" />
+                        <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#DE823B" />
+                        <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#2C1305" />
+                        <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#2C1305" />
+                        <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#2C1305" />
+                        <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#24221E" />
+                        <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#48433B" />
+                        <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#9E988D" />
+                    </ResourceDictionary>
+                </ResourceDictionary.ThemeDictionaries>
             <Style TargetType="TextBlock">
                 <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
                 <Setter Property="FontSize" Value="14" />
@@ -42,6 +73,8 @@
                 <Setter Property="CornerRadius" Value="10" />
                 <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
                 <Setter Property="FontSize" Value="14" />
+                <Setter Property="AllowFocusOnInteraction" Value="False" />
+                <Setter Property="UseSystemFocusVisuals" Value="False" />
             </Style>
             <Style x:Key="CardBorderStyle" TargetType="Border">
                 <Setter Property="Background" Value="{ThemeResource ShrutiCardBrush}" />
@@ -53,20 +86,32 @@
                 </Setter>
             </Style>
             <Style x:Key="SectionLabelStyle" TargetType="TextBlock">
-                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontSize" Value="15" />
                 <Setter Property="FontWeight" Value="SemiBold" />
-                <Setter Property="Foreground" Value="{ThemeResource ShrutiTextSecondaryBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource ShrutiTextPrimaryBrush}" />
+            </Style>
+            <Style x:Key="SecondaryButtonStyle" TargetType="Button">
+                <Setter Property="Height" Value="32" />
+                <Setter Property="Padding" Value="14,0" />
+                <Setter Property="Background" Value="{ThemeResource ShrutiHoverBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource ShrutiTextPrimaryBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource ShrutiBorderStrongBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="6" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontWeight" Value="Medium" />
             </Style>
             <Style x:Key="ComputeButtonStyle" TargetType="Button">
-                <Setter Property="Height" Value="34" />
+                <Setter Property="Height" Value="32" />
                 <Setter Property="Padding" Value="12,0" />
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="Foreground" Value="{ThemeResource ShrutiTextSecondaryBrush}" />
                 <Setter Property="BorderBrush" Value="Transparent" />
-                <Setter Property="BorderThickness" Value="1" />
-                <Setter Property="CornerRadius" Value="6" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="CornerRadius" Value="7" />
                 <Setter Property="FontSize" Value="13" />
                 <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="AllowFocusOnInteraction" Value="False" />
             </Style>
             <Style x:Key="QuietIconButtonStyle" TargetType="Button">
                 <Setter Property="Width" Value="32" />
@@ -77,6 +122,7 @@
                 <Setter Property="BorderThickness" Value="0" />
                 <Setter Property="CornerRadius" Value="10" />
             </Style>
+            </ResourceDictionary>
         </Grid.Resources>
 
         <Grid.RowDefinitions>
@@ -84,48 +130,52 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="232" />
+            <ColumnDefinition x:Name="SidebarColumn" Width="232" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <Grid
+        <Border
             x:Name="AppTitleBar"
             Grid.ColumnSpan="2"
             Padding="16,0,0,0"
-            Background="{ThemeResource ShrutiCardBrush}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition x:Name="CaptionButtonInsetColumn" Width="140" />
-            </Grid.ColumnDefinitions>
-            <Grid VerticalAlignment="Center">
+            Background="{ThemeResource ShrutiCardBrush}"
+            BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}"
+            BorderThickness="0,0,0,1">
+            <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition x:Name="CaptionButtonInsetColumn" Width="140" />
                 </Grid.ColumnDefinitions>
-                <Border
-                    Width="16"
-                    Height="16"
-                    VerticalAlignment="Center"
-                    Background="{ThemeResource ShrutiAccentVividBrush}"
-                    CornerRadius="4">
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Orientation="Horizontal" Spacing="1.1">
-                        <Border Width="1.2" Height="3" Background="White" CornerRadius="1" />
-                        <Border Width="1.2" Height="6" Background="White" CornerRadius="1" />
-                        <Border Width="1.2" Height="9" Background="White" CornerRadius="1" />
-                        <Border Width="1.2" Height="5" Background="White" CornerRadius="1" />
-                        <Border Width="1.2" Height="2" Background="White" CornerRadius="1" />
-                    </StackPanel>
-                </Border>
-                <TextBlock
-                    Grid.Column="1"
-                    Margin="8,0,0,0"
-                    VerticalAlignment="Center"
-                    FontSize="12"
-                    FontWeight="SemiBold"
-                    LineHeight="16"
-                    Text="Shruti" />
+                <Grid VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border
+                        Width="16"
+                        Height="16"
+                        VerticalAlignment="Center"
+                        Background="{ThemeResource ShrutiAccentVividBrush}"
+                        CornerRadius="4">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Orientation="Horizontal" Spacing="1.1">
+                            <Border Width="1.2" Height="3" Background="White" CornerRadius="1" />
+                            <Border Width="1.2" Height="6" Background="White" CornerRadius="1" />
+                            <Border Width="1.2" Height="9" Background="White" CornerRadius="1" />
+                            <Border Width="1.2" Height="5" Background="White" CornerRadius="1" />
+                            <Border Width="1.2" Height="2" Background="White" CornerRadius="1" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock
+                        Grid.Column="1"
+                        Margin="8,0,0,0"
+                        VerticalAlignment="Center"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        LineHeight="16"
+                        Text="Shruti" />
+                </Grid>
             </Grid>
-        </Grid>
+        </Border>
 
         <Border
             Grid.Row="1"
@@ -138,22 +188,25 @@
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <StackPanel Spacing="4">
+                <StackPanel Spacing="6">
                     <Button
                         x:Name="HomeNavButton"
                         AutomationProperties.Name="Dictation"
                         Style="{StaticResource NavButtonStyle}"
                         Tag="Home"
+                        ToolTipService.ToolTip="Dictation"
                         Click="NavigationButton_Click">
-                        <Grid Width="184">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE720;" />
-                            <TextBlock Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Text="Dictation" />
-                            <Ellipse x:Name="ListeningNavDot" Grid.Column="2" Width="7" Height="7" Fill="{ThemeResource ShrutiAccentVividBrush}" Visibility="Collapsed" />
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
+                                <FontIcon x:Name="HomeNavIcon" FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE720;" />
+                                <TextBlock x:Name="HomeNavLabel" VerticalAlignment="Center" Text="Dictation" />
+                                <Ellipse x:Name="ListeningNavDot" Width="7" Height="7" Fill="{ThemeResource ShrutiAccentVividBrush}" Visibility="Collapsed" />
+                            </StackPanel>
+                            <TextBlock x:Name="HomeNavCompactLabel" Grid.Row="1" Margin="0,3,0,0" HorizontalAlignment="Center" FontSize="10" FontWeight="SemiBold" Text="Dictation" Visibility="Collapsed" />
                         </Grid>
                     </Button>
                     <Button
@@ -161,92 +214,158 @@
                         AutomationProperties.Name="Models"
                         Style="{StaticResource NavButtonStyle}"
                         Tag="Models"
+                        ToolTipService.ToolTip="Models"
                         Click="NavigationButton_Click">
-                        <StackPanel Orientation="Horizontal" Spacing="12">
-                            <FontIcon FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE81E;" />
-                            <TextBlock VerticalAlignment="Center" Text="Models" />
-                        </StackPanel>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
+                                <Grid>
+                                    <FontIcon FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE81E;" />
+                                    <Ellipse x:Name="ModelsNavStatusDot" Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-5,-6,0" Fill="{ThemeResource ShrutiAccentVividBrush}" Stroke="{ThemeResource ShrutiCardBrush}" StrokeThickness="2" Visibility="Collapsed" />
+                                </Grid>
+                                <TextBlock x:Name="ModelsNavLabel" VerticalAlignment="Center" Text="Models" />
+                            </StackPanel>
+                            <TextBlock x:Name="ModelsNavCompactLabel" Grid.Row="1" Margin="0,3,0,0" HorizontalAlignment="Center" FontSize="10" FontWeight="Medium" Text="Models" Visibility="Collapsed" />
+                        </Grid>
                     </Button>
                     <Button
                         x:Name="SettingsNavButton"
                         AutomationProperties.Name="Settings"
                         Style="{StaticResource NavButtonStyle}"
                         Tag="Settings"
+                        ToolTipService.ToolTip="Settings"
                         Click="NavigationButton_Click">
-                        <StackPanel Orientation="Horizontal" Spacing="12">
-                            <FontIcon FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE9E9;" />
-                            <TextBlock VerticalAlignment="Center" Text="Settings" />
-                        </StackPanel>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
+                                <FontIcon FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE9E9;" />
+                                <TextBlock x:Name="SettingsNavLabel" VerticalAlignment="Center" Text="Settings" />
+                            </StackPanel>
+                            <TextBlock x:Name="SettingsNavCompactLabel" Grid.Row="1" Margin="0,3,0,0" HorizontalAlignment="Center" FontSize="10" FontWeight="Medium" Text="Settings" Visibility="Collapsed" />
+                        </Grid>
                     </Button>
                 </StackPanel>
 
-                <Border
+                <Button
+                    x:Name="SidebarModelCardButton"
                     Grid.Row="2"
                     Padding="14"
-                    Background="{ThemeResource ShrutiSunkenBrush}"
-                    CornerRadius="10">
-                    <StackPanel Spacing="6">
-                        <TextBlock Style="{StaticResource CaptionTextStyle}" Text="Active model" />
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock x:Name="ModelSummaryText" MaxWidth="120" FontWeight="SemiBold" Text="Whisper tiny.en" TextTrimming="CharacterEllipsis" />
-                            <Border x:Name="ActiveComputeBadgeBorder" Padding="7,2" Background="{ThemeResource ShrutiCpuSoftBrush}" CornerRadius="10">
-                                <TextBlock x:Name="ActiveComputeBadgeText" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiCpuBrush}" Text="CPU" />
-                            </Border>
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    Background="{ThemeResource ShrutiHoverBrush}"
+                    BorderBrush="{ThemeResource ShrutiBorderStrongBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    AllowFocusOnInteraction="False"
+                    UseSystemFocusVisuals="False"
+                    Tag="Models"
+                    ToolTipService.ToolTip="Manage speech models"
+                    Click="NavigationButton_Click">
+                    <Grid x:Name="SidebarModelExpandedContent" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="5">
+                            <TextBlock x:Name="SidebarModelHeaderText" VerticalAlignment="Center" Style="{StaticResource CaptionTextStyle}" Text="Active model" />
+                            <TextBlock x:Name="ModelSummaryText" FontWeight="SemiBold" Text="Whisper tiny.en" TextTrimming="CharacterEllipsis" />
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <Ellipse x:Name="SidebarModelStatusDot" Width="6" Height="6" Fill="{ThemeResource ShrutiSuccessBrush}" />
+                                <TextBlock x:Name="BackendSummaryText" Style="{StaticResource CaptionTextStyle}" Text="Ready · Auto" TextTrimming="CharacterEllipsis" />
+                                <Border x:Name="ActiveComputeBadgeBorder" Visibility="Collapsed">
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <FontIcon x:Name="ActiveComputeBadgeIcon" FontFamily="Segoe Fluent Icons" FontSize="10" Glyph="&#xE950;" />
+                                        <TextBlock x:Name="ActiveComputeBadgeText" Text="Auto" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
                         </StackPanel>
-                        <TextBlock x:Name="BackendSummaryText" Style="{StaticResource MonoTextStyle}" Text="on this PC" TextTrimming="CharacterEllipsis" />
+                        <FontIcon Grid.Column="1" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="11" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE76C;" />
+                    </Grid>
+                </Button>
+                <Button
+                    x:Name="SidebarModelCompactButton"
+                    Grid.Row="2"
+                    Padding="6,7"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Background="{ThemeResource ShrutiHoverBrush}"
+                    BorderBrush="{ThemeResource ShrutiBorderStrongBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    AllowFocusOnInteraction="False"
+                    UseSystemFocusVisuals="False"
+                    Tag="Models"
+                    Visibility="Collapsed"
+                    ToolTipService.ToolTip="Selected model · Click to manage"
+                    Click="NavigationButton_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Ellipse x:Name="SidebarModelCompactDot" Width="6" Height="6" VerticalAlignment="Center" Fill="{ThemeResource ShrutiWarningBrush}" />
+                        <TextBlock x:Name="SidebarModelCompactLabel" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextPrimaryBrush}" Text="tiny.en" TextTrimming="CharacterEllipsis" />
+                        <FontIcon VerticalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="8" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE76C;" />
                     </StackPanel>
-                </Border>
+                </Button>
             </Grid>
         </Border>
 
         <Grid Grid.Row="1" Grid.Column="1" Background="{ThemeResource ShrutiPageBrush}">
             <ScrollViewer x:Name="HomePage" VerticalScrollBarVisibility="Auto">
-                <StackPanel Padding="48,36,48,48" Spacing="0">
-                    <StackPanel Padding="0,24,0,36" HorizontalAlignment="Stretch" Spacing="18">
-                        <Grid Width="112" Height="112">
+                <StackPanel x:Name="HomeContentPanel" Padding="48,32,48,48" Spacing="0">
+                    <StackPanel Padding="0,16,0,46" HorizontalAlignment="Stretch" Spacing="14">
+                        <Grid Width="96" Height="96">
                             <Ellipse
                                 x:Name="MicPulseRing"
-                                Width="96"
-                                Height="96"
+                                Width="84"
+                                Height="84"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
                                 Opacity="0"
                                 Stroke="{ThemeResource ShrutiAccentVividBrush}"
                                 StrokeThickness="2">
                                 <Ellipse.RenderTransform>
-                                    <ScaleTransform x:Name="MicPulseScale" CenterX="48" CenterY="48" />
+                                    <ScaleTransform x:Name="MicPulseScale" CenterX="42" CenterY="42" />
                                 </Ellipse.RenderTransform>
                             </Ellipse>
                             <Button
                                 x:Name="PrimaryDictationButton"
-                                Width="96"
-                                Height="96"
+                                Width="84"
+                                Height="84"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
                                 AutomationProperties.Name="Start dictation"
                                 Background="{ThemeResource ShrutiCardBrush}"
                                 BorderBrush="{ThemeResource ShrutiBorderStrongBrush}"
-                                BorderThickness="1"
-                                CornerRadius="48"
-                                Foreground="{ThemeResource ShrutiTextSecondaryBrush}"
+                                BorderThickness="1.5"
+                                CornerRadius="42"
+                                Foreground="{ThemeResource ShrutiAccentBrush}"
+                                ToolTipService.ToolTip="Click to start or stop dictation"
                                 Click="PrimaryDictationButton_Click">
+                                <Button.Shadow>
+                                    <ThemeShadow />
+                                </Button.Shadow>
                                 <Grid>
-                                    <FontIcon x:Name="PrimaryButtonIcon" FontFamily="Segoe Fluent Icons" FontSize="40" Glyph="&#xE720;" />
+                                    <FontIcon x:Name="PrimaryButtonIcon" FontFamily="Segoe Fluent Icons" FontSize="34" Glyph="&#xE720;" />
                                     <TextBlock x:Name="PrimaryButtonLabel" Text="Start dictation" Visibility="Collapsed" />
                                 </Grid>
                             </Button>
                         </Grid>
 
-                        <StackPanel x:Name="AudioWaveformPanel" Height="28" HorizontalAlignment="Center" Orientation="Horizontal" Spacing="3" />
+                        <StackPanel x:Name="AudioWaveformPanel" Height="28" HorizontalAlignment="Center" Orientation="Horizontal" Spacing="3" Visibility="Collapsed" />
                         <ProgressBar x:Name="AudioLevelBar" Maximum="100" Minimum="0" Value="0" Visibility="Collapsed" />
 
-                        <StackPanel HorizontalAlignment="Center" Spacing="5">
+                        <StackPanel HorizontalAlignment="Center" Spacing="6">
                             <TextBlock
                                 x:Name="StatusText"
                                 HorizontalAlignment="Center"
                                 AutomationProperties.LiveSetting="Polite"
                                 FontFamily="Segoe UI Variable Display, Segoe UI"
-                                FontSize="20"
+                                FontSize="22"
                                 FontWeight="SemiBold"
                                 Text="Press your shortcut to dictate anywhere" />
                             <TextBlock
@@ -256,39 +375,78 @@
                                 Text="Whisper tiny.en · on this PC" />
                         </StackPanel>
 
-                        <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="10">
-                            <Border Height="30" Padding="12,0" Background="{ThemeResource ShrutiSunkenBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="15">
-                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                    <FontIcon FontFamily="Segoe Fluent Icons" FontSize="14" Glyph="&#xE765;" />
-                                    <TextBlock x:Name="HoldShortcutText" Style="{StaticResource MonoTextStyle}" Text="Ctrl+Win+Space" />
-                                </StackPanel>
-                            </Border>
-                            <Border x:Name="MicrophoneReadinessPill" Height="30" Padding="12,0" Background="Transparent" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="15">
-                                <TextBlock x:Name="MicrophoneReadinessText" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="Checking microphone" />
-                            </Border>
+                        <StackPanel HorizontalAlignment="Center" Spacing="8">
+                            <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="10">
+                                <Border x:Name="HoldShortcutPill" Height="32" Padding="12,0" Background="{ThemeResource ShrutiSunkenBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="16">
+                                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <FontIcon FontFamily="Segoe Fluent Icons" FontSize="14" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE765;" />
+                                        <TextBlock x:Name="HoldShortcutText" Style="{StaticResource MonoTextStyle}" Foreground="{ThemeResource ShrutiTextPrimaryBrush}" Text="Ctrl+Win+Space" />
+                                    </StackPanel>
+                                </Border>
+                                <Border x:Name="MicrophoneReadinessPill" Height="32" Padding="12,0" Background="{ThemeResource ShrutiCardBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="16">
+                                    <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                        <Ellipse x:Name="MicrophoneReadinessDot" Width="7" Height="7" Fill="{ThemeResource ShrutiTextTertiaryBrush}" />
+                                        <TextBlock x:Name="MicrophoneReadinessText" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="Checking microphone" />
+                                    </StackPanel>
+                                </Border>
+                                <Button
+                                    x:Name="DownloadModelCtaButton"
+                                    Height="40"
+                                    Padding="20,0"
+                                    Background="{ThemeResource ShrutiAccentBrush}"
+                                    Foreground="{ThemeResource ShrutiAccentForegroundBrush}"
+                                    BorderThickness="0"
+                                    CornerRadius="10"
+                                    FontSize="14"
+                                    FontWeight="SemiBold"
+                                    Tag="Models"
+                                    Visibility="Collapsed"
+                                    Click="NavigationButton_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon FontFamily="Segoe Fluent Icons" FontSize="14" Foreground="{ThemeResource ShrutiAccentForegroundBrush}" Glyph="&#xE896;" />
+                                        <TextBlock x:Name="DownloadModelCtaText" VerticalAlignment="Center" Foreground="{ThemeResource ShrutiAccentForegroundBrush}" FontWeight="SemiBold" Text="Download model" />
+                                    </StackPanel>
+                                </Button>
+                                <Button
+                                    x:Name="PauseButton"
+                                    Height="30"
+                                    Padding="12,0"
+                                    AutomationProperties.Name="Pause recording"
+                                    Background="Transparent"
+                                    BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="15"
+                                    Click="PauseButton_Click">
+                                    <TextBlock x:Name="PauseButtonLabel" FontSize="12" FontWeight="SemiBold" Text="Pause" />
+                                </Button>
+                                <Button
+                                    x:Name="CancelButton"
+                                    Height="30"
+                                    Padding="12,0"
+                                    AutomationProperties.Name="Cancel dictation"
+                                    Background="Transparent"
+                                    BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="15"
+                                    Click="CancelButton_Click">
+                                    <TextBlock FontSize="12" FontWeight="SemiBold" Text="Cancel" />
+                                </Button>
+                            </StackPanel>
                             <Button
-                                x:Name="PauseButton"
-                                Height="30"
-                                Padding="12,0"
-                                AutomationProperties.Name="Pause recording"
+                                x:Name="ChooseAnotherModelLink"
+                                Height="28"
+                                Margin="0,2,0,0"
+                                Padding="10,0"
+                                HorizontalAlignment="Center"
                                 Background="Transparent"
-                                BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}"
-                                BorderThickness="1"
-                                CornerRadius="15"
-                                Click="PauseButton_Click">
-                                <TextBlock x:Name="PauseButtonLabel" FontSize="12" FontWeight="SemiBold" Text="Pause" />
-                            </Button>
-                            <Button
-                                x:Name="CancelButton"
-                                Height="30"
-                                Padding="12,0"
-                                AutomationProperties.Name="Cancel dictation"
-                                Background="Transparent"
-                                BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}"
-                                BorderThickness="1"
-                                CornerRadius="15"
-                                Click="CancelButton_Click">
-                                <TextBlock FontSize="12" FontWeight="SemiBold" Text="Cancel" />
+                                BorderThickness="0"
+                                Foreground="{ThemeResource ShrutiAccentBrush}"
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                Tag="Models"
+                                Visibility="Collapsed"
+                                Click="NavigationButton_Click">
+                                Choose another model ›
                             </Button>
                         </StackPanel>
                         <TextBlock x:Name="StateText" Text="Idle" Visibility="Collapsed" />
@@ -302,7 +460,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBlock FontSize="16" FontWeight="SemiBold" Text="Recent" />
-                        <TextBlock Grid.Column="1" Style="{StaticResource CaptionTextStyle}" Text="Copied straight to where you were typing" />
+                        <TextBlock x:Name="RecentHintText" Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource CaptionTextStyle}" Text="Auto-inserted where you were typing" />
                     </Grid>
 
                     <Border x:Name="CurrentTranscriptCard" Padding="18,16" Style="{StaticResource CardBorderStyle}" Visibility="Collapsed">
@@ -346,128 +504,171 @@
                         </StackPanel>
                     </Border>
 
-                    <Border x:Name="EmptyRecentCard" Padding="0,38" Background="Transparent" CornerRadius="16">
-                        <StackPanel HorizontalAlignment="Center" Spacing="8">
-                            <FontIcon HorizontalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="28" Foreground="{ThemeResource ShrutiTextTertiaryBrush}" Glyph="&#xE720;" />
-                            <TextBlock Style="{StaticResource MutedTextStyle}" Text="Your transcriptions will show up here." />
+                    <Border x:Name="EmptyRecentCard" Padding="24,24" Background="{ThemeResource ShrutiCardBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="16">
+                        <StackPanel HorizontalAlignment="Center" Spacing="10">
+                            <FontIcon HorizontalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="22" Foreground="{ThemeResource ShrutiTextTertiaryBrush}" Glyph="&#xE8BD;" />
+                            <TextBlock HorizontalAlignment="Center" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextPrimaryBrush}" Opacity="0.88" Text="Your transcriptions will show up here" />
+                            <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <TextBlock x:Name="EmptyRecentPrefixText" VerticalAlignment="Center" Style="{StaticResource CaptionTextStyle}" Text="Once installed, hold" />
+                                <StackPanel x:Name="EmptyRecentShortcutKeys" VerticalAlignment="Center" Orientation="Horizontal" Spacing="4" />
+                                <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionTextStyle}" Text="anywhere in Windows to dictate." />
+                            </StackPanel>
                         </StackPanel>
                     </Border>
                 </StackPanel>
             </ScrollViewer>
 
             <ScrollViewer x:Name="ModelsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-                <StackPanel Padding="48,36,48,48" Spacing="0">
-                    <StackPanel Margin="0,0,0,22" Spacing="4">
+                <StackPanel Padding="48,28,48,56" Spacing="0">
+                    <StackPanel Margin="0,0,0,18" Spacing="4">
                         <TextBlock FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="28" FontWeight="SemiBold" Text="Models" />
-                        <TextBlock Style="{StaticResource MutedTextStyle}" Text="Everything runs on this PC — pick a model, pick where it runs." />
+                        <TextBlock Style="{StaticResource MutedTextStyle}" Text="Everything runs on this PC — download and choose your active speech model." />
                     </StackPanel>
-                    <Grid Margin="0,0,0,18">
+                    <Grid Margin="0,0,0,16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Orientation="Horizontal" Spacing="12">
-                            <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="Run models on" />
-                            <Border Padding="4" Background="{ThemeResource ShrutiSunkenBrush}" CornerRadius="10">
+                            <TextBlock VerticalAlignment="Center" FontSize="13" FontWeight="Medium" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="Filter by processor" />
+                            <Border Padding="4" Background="{ThemeResource ShrutiSunkenBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="10">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                     <Button x:Name="BackendAutoButton" Style="{StaticResource ComputeButtonStyle}" Tag="Auto" Click="BackendButton_Click">All</Button>
-                                    <Button x:Name="BackendNpuButton" Style="{StaticResource ComputeButtonStyle}" Tag="Npu" Click="BackendButton_Click">
-                                        <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon FontFamily="Segoe Fluent Icons" FontSize="14" Glyph="&#xE735;" /><TextBlock Text="NPU" /></StackPanel>
-                                    </Button>
-                                    <Button x:Name="BackendGpuButton" Style="{StaticResource ComputeButtonStyle}" Tag="Gpu" Click="BackendButton_Click">
-                                        <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon FontFamily="Segoe Fluent Icons" FontSize="14" Glyph="&#xE945;" /><TextBlock Text="GPU" /></StackPanel>
-                                    </Button>
-                                    <Button x:Name="BackendCpuButton" Style="{StaticResource ComputeButtonStyle}" Tag="Cpu" Click="BackendButton_Click">
-                                        <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon FontFamily="Segoe Fluent Icons" FontSize="14" Glyph="&#xE950;" /><TextBlock Text="CPU" /></StackPanel>
-                                    </Button>
+                                    <Button x:Name="BackendNpuButton" Style="{StaticResource ComputeButtonStyle}" Tag="Npu" Click="BackendButton_Click">NPU</Button>
+                                    <Button x:Name="BackendGpuButton" Style="{StaticResource ComputeButtonStyle}" Tag="Gpu" Click="BackendButton_Click">GPU</Button>
+                                    <Button x:Name="BackendCpuButton" Style="{StaticResource ComputeButtonStyle}" Tag="Cpu" Click="BackendButton_Click">CPU</Button>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
-                        <TextBlock x:Name="ModelsStatusText" Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource MonoTextStyle}" Text="Checking installed models" />
+                        <TextBlock x:Name="ModelsStatusText" Grid.Column="1" VerticalAlignment="Center" FontSize="12" FontWeight="Medium" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="Checking installed models" />
                     </Grid>
                     <ProgressBar x:Name="ModelDownloadProgressBar" Height="4" IsIndeterminate="False" Maximum="100" Minimum="0" Visibility="Collapsed" />
                     <TextBlock x:Name="ModelsDirectoryText" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" Visibility="Collapsed" />
-                    <StackPanel x:Name="ModelListPanel" Spacing="12" />
+                    <StackPanel x:Name="ModelListPanel" Spacing="11" />
                 </StackPanel>
             </ScrollViewer>
 
-            <ScrollViewer x:Name="SettingsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-                <StackPanel Width="815" Padding="48,36,48,48" HorizontalAlignment="Left" Spacing="0">
-                    <TextBlock FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="28" FontWeight="SemiBold" Text="Settings" />
+            <Grid x:Name="SettingsContainer" Visibility="Collapsed">
+                <ScrollViewer x:Name="SettingsPanel" VerticalScrollBarVisibility="Hidden" ViewChanged="SettingsPanel_ViewChanged" SizeChanged="SettingsPanel_SizeChanged">
+                    <StackPanel x:Name="SettingsContentPanel" MaxWidth="860" Padding="48,36,48,48" HorizontalAlignment="Stretch" Spacing="0">
+                        <StackPanel Spacing="6">
+                            <TextBlock FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="28" FontWeight="SemiBold" Text="Settings" />
+                            <TextBlock Style="{StaticResource MutedTextStyle}" Text="Configure dictation, shortcuts, performance, and desktop behavior." />
+                        </StackPanel>
 
-                    <TextBlock Margin="0,24,0,10" Style="{StaticResource SectionLabelStyle}" Text="Dictation" />
+                    <TextBlock Margin="0,22,0,10" Style="{StaticResource SectionLabelStyle}" Text="Dictation" />
                     <Border Padding="24,4" Style="{StaticResource CardBorderStyle}">
                         <StackPanel>
-                            <Grid Padding="0,18" ColumnSpacing="14" RowSpacing="14">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="36" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                                <Border Width="36" Height="36" Background="{ThemeResource ShrutiPageBrush}" CornerRadius="10">
-                                    <FontIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE92E;" />
-                                </Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3"><TextBlock FontWeight="SemiBold" Text="Hold to dictate" /><TextBlock Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" Text="Hold your shortcut while you speak. Release it to finish." /></StackPanel>
-                                <Grid Grid.Row="1" Grid.Column="1" ColumnSpacing="16">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <StackPanel x:Name="PushToTalkShortcutKeys" VerticalAlignment="Center" Orientation="Horizontal" Spacing="4" />
-                                    <Button x:Name="ChangeHoldShortcutButton" Grid.Column="1" Height="32" Padding="12,0" Content="Change" AutomationProperties.Name="Change hold-to-dictate shortcut" Click="ChangeHotkeyButton_Click" />
-                                </Grid>
-                            </Grid>
-                            <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
                             <Grid Padding="0,15" ColumnSpacing="14">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="36" /><ColumnDefinition Width="*" /><ColumnDefinition Width="260" /></Grid.ColumnDefinitions>
-                                <Border Width="36" Height="36" Background="{ThemeResource ShrutiPageBrush}" CornerRadius="10">
-                                    <FontIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE8B0;" />
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="36" /><ColumnDefinition Width="*" /><ColumnDefinition Width="390" /></Grid.ColumnDefinitions>
+                                <Border Width="36" Height="36" Background="{ThemeResource ShrutiHoverBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="10">
+                                    <FontIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE77F;" />
                                 </Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3"><TextBlock FontWeight="SemiBold" Text="Insertion mode" /><TextBlock Style="{StaticResource CaptionTextStyle}" Text="Choose what happens after transcription." /></StackPanel>
-                                <ComboBox x:Name="InsertionModeComboBox" Grid.Column="2" Width="220" Height="32" HorizontalAlignment="Right" SelectionChanged="InsertionModeComboBox_SelectionChanged">
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3"><TextBlock FontWeight="SemiBold" Text="Insertion mode" /><TextBlock Style="{StaticResource CaptionTextStyle}" Text="How dictated text is inserted." /></StackPanel>
+                                <ComboBox x:Name="InsertionModeComboBox" Grid.Column="2" Width="380" Height="32" HorizontalAlignment="Right" VerticalAlignment="Center" BorderBrush="{ThemeResource ShrutiBorderStrongBrush}" SelectionChanged="InsertionModeComboBox_SelectionChanged">
                                     <ComboBoxItem Content="Auto-insert" Tag="AutoInsert" /><ComboBoxItem Content="Preview first" Tag="PreviewFirst" /><ComboBoxItem Content="Copy only" Tag="CopyOnly" />
                                 </ComboBox>
                             </Grid>
                             <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
                             <Grid Padding="0,15" ColumnSpacing="14">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="36" /><ColumnDefinition Width="*" /><ColumnDefinition Width="260" /></Grid.ColumnDefinitions>
-                                <Border Width="36" Height="36" Background="{ThemeResource ShrutiPageBrush}" CornerRadius="10">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="36" /><ColumnDefinition Width="*" /><ColumnDefinition Width="390" /></Grid.ColumnDefinitions>
+                                <Border Width="36" Height="36" Background="{ThemeResource ShrutiHoverBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="10">
                                     <FontIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE720;" />
                                 </Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3"><TextBlock FontWeight="SemiBold" Text="Microphone" /><TextBlock Style="{StaticResource CaptionTextStyle}" Text="The device Shruti uses for local dictation." /></StackPanel>
-                                <ComboBox x:Name="AudioDeviceComboBox" Grid.Column="2" Width="220" Height="32" HorizontalAlignment="Right" IsEnabled="False" PlaceholderText="Loading microphones" SelectionChanged="AudioDeviceComboBox_SelectionChanged" />
-                            </Grid>
-                            <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
-                            <Grid Padding="0,15" ColumnSpacing="14">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="36" /><ColumnDefinition Width="*" /><ColumnDefinition Width="260" /></Grid.ColumnDefinitions>
-                                <Border Width="36" Height="36" Background="{ThemeResource ShrutiPageBrush}" CornerRadius="10">
-                                    <FontIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE74D;" />
-                                </Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3"><TextBlock FontWeight="SemiBold" Text="Audio privacy" /><TextBlock Style="{StaticResource CaptionTextStyle}" Text="Audio stays in memory during dictation. Recordings are not saved." TextWrapping="Wrap" /></StackPanel>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3"><TextBlock FontWeight="SemiBold" Text="Microphone" /><TextBlock Style="{StaticResource CaptionTextStyle}" Text="Input device for local dictation." /></StackPanel>
+                                <ComboBox x:Name="AudioDeviceComboBox" Grid.Column="2" Width="380" Height="32" HorizontalAlignment="Right" VerticalAlignment="Center" BorderBrush="{ThemeResource ShrutiBorderStrongBrush}" IsEnabled="False" PlaceholderText="Loading microphones" SelectionChanged="AudioDeviceComboBox_SelectionChanged" />
                             </Grid>
                         </StackPanel>
                     </Border>
 
-                    <TextBlock Margin="0,24,0,10" Style="{StaticResource SectionLabelStyle}" Text="Models &amp; compute" />
+                    <TextBlock Margin="0,24,0,10" Style="{StaticResource SectionLabelStyle}" Text="Triggers &amp; shortcuts" />
                     <Border Padding="24,4" Style="{StaticResource CardBorderStyle}">
                         <StackPanel>
-                            <Grid Padding="0,16" ColumnSpacing="16">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <StackPanel VerticalAlignment="Center" Spacing="3"><TextBlock FontWeight="SemiBold" Text="Run models on" /><TextBlock Style="{StaticResource CaptionTextStyle}" Text="Choose the processor used for local transcription." /></StackPanel>
-                                <Border Grid.Column="1" Padding="4" Background="{ThemeResource ShrutiSunkenBrush}" CornerRadius="10">
+                            <Grid Padding="0,15" ColumnSpacing="14">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="36" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <Border Width="36" Height="36" Background="{ThemeResource ShrutiHoverBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="10">
+                                    <FontIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE945;" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3"><TextBlock FontWeight="SemiBold" Text="Hold to dictate" /><TextBlock Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" Text="Hold your shortcut while you speak. Release it to finish." /></StackPanel>
+                                <ToggleSwitch x:Name="PushToTalkCheckBox" Grid.Column="2" MinWidth="0" VerticalAlignment="Center" OnContent="" OffContent="" AutomationProperties.Name="Hold-to-dictate shortcut" IsOn="True" Toggled="TriggerConfigurationToggle_Toggled" />
+                            </Grid>
+                            <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
+                            <Grid x:Name="HoldShortcutRow" Padding="0,15" ColumnSpacing="14">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="36" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <Border Width="36" Height="36" Background="{ThemeResource ShrutiHoverBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="10">
+                                    <FontIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE92E;" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3"><TextBlock FontWeight="SemiBold" Text="Hold-to-dictate shortcut" /><TextBlock Style="{StaticResource CaptionTextStyle}" Text="Key combination used while holding to dictate." /></StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="12">
+                                    <StackPanel x:Name="PushToTalkShortcutKeys" VerticalAlignment="Center" Orientation="Horizontal" Spacing="4" />
+                                    <Button x:Name="ChangeHoldShortcutButton" Style="{StaticResource SecondaryButtonStyle}" Content="Change" AutomationProperties.Name="Change hold-to-dictate shortcut" Click="ChangeHotkeyButton_Click" />
+                                </StackPanel>
+                            </Grid>
+                            <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
+                            <Grid Padding="0,15" ColumnSpacing="14">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="36" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <Border Width="36" Height="36" Background="{ThemeResource ShrutiHoverBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="10">
+                                    <FontIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE815;" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3"><TextBlock FontWeight="SemiBold" Text="Single-press global trigger" /><TextBlock Style="{StaticResource CaptionTextStyle}" Text="Press once to start dictation and press again to stop." /></StackPanel>
+                                <ToggleSwitch x:Name="GlobalHotkeyCheckBox" Grid.Column="2" MinWidth="0" VerticalAlignment="Center" OnContent="" OffContent="" AutomationProperties.Name="Single-press global trigger" IsOn="False" Toggled="TriggerConfigurationToggle_Toggled" />
+                            </Grid>
+                            <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
+                            <Grid x:Name="SinglePressShortcutRow" Padding="0,15" ColumnSpacing="14">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="36" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <Border x:Name="SinglePressShortcutIconTile" Width="36" Height="36" Background="{ThemeResource ShrutiHoverBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="10">
+                                    <FontIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE765;" />
+                                </Border>
+                                <StackPanel x:Name="SinglePressShortcutTextPanel" Grid.Column="1" VerticalAlignment="Center" Spacing="3"><TextBlock FontWeight="SemiBold" Text="Single-press shortcut" /><TextBlock Style="{StaticResource CaptionTextStyle}" Text="Used when single-press global trigger is enabled." /></StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="12">
+                                    <StackPanel x:Name="GlobalShortcutKeys" VerticalAlignment="Center" Orientation="Horizontal" Spacing="4" />
+                                    <Button x:Name="ChangeSinglePressShortcutButton" Style="{StaticResource SecondaryButtonStyle}" Content="Change" VerticalAlignment="Center" AutomationProperties.Name="Change single-press shortcut" Click="ChangeSinglePressHotkeyButton_Click" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Margin="0,34,0,10" Style="{StaticResource SectionLabelStyle}" Text="Models &amp; compute" />
+                    <Border Padding="24,4" Style="{StaticResource CardBorderStyle}">
+                        <StackPanel>
+                            <Grid Padding="0,16" ColumnSpacing="14">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="36" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <Border Width="36" Height="36" Background="{ThemeResource ShrutiHoverBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="10">
+                                    <FontIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE950;" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3"><TextBlock FontWeight="SemiBold" Text="Run models on" /><TextBlock Style="{StaticResource CaptionTextStyle}" Text="Choose the processor used for local transcription." /></StackPanel>
+                                <Border Grid.Column="2" Padding="4" VerticalAlignment="Center" Background="{ThemeResource ShrutiSunkenBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="10">
                                     <StackPanel Orientation="Horizontal" Spacing="4">
                                         <Button x:Name="SettingsBackendAutoButton" Tag="Auto" Style="{StaticResource ComputeButtonStyle}" Click="BackendButton_Click">Auto</Button>
-                                        <Button x:Name="SettingsBackendNpuButton" Tag="Npu" Style="{StaticResource ComputeButtonStyle}" Click="BackendButton_Click">
-                                            <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon FontFamily="Segoe Fluent Icons" FontSize="14" Glyph="&#xE735;" /><TextBlock Text="NPU" /></StackPanel>
-                                        </Button>
-                                        <Button x:Name="SettingsBackendGpuButton" Tag="Gpu" Style="{StaticResource ComputeButtonStyle}" Click="BackendButton_Click">
-                                            <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon FontFamily="Segoe Fluent Icons" FontSize="14" Glyph="&#xE945;" /><TextBlock Text="GPU" /></StackPanel>
-                                        </Button>
-                                        <Button x:Name="SettingsBackendCpuButton" Tag="Cpu" Style="{StaticResource ComputeButtonStyle}" Click="BackendButton_Click">
-                                            <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon FontFamily="Segoe Fluent Icons" FontSize="14" Glyph="&#xE950;" /><TextBlock Text="CPU" /></StackPanel>
-                                        </Button>
+                                        <Button x:Name="SettingsBackendNpuButton" Tag="Npu" Style="{StaticResource ComputeButtonStyle}" Click="BackendButton_Click">NPU</Button>
+                                        <Button x:Name="SettingsBackendGpuButton" Tag="Gpu" Style="{StaticResource ComputeButtonStyle}" Click="BackendButton_Click">GPU</Button>
+                                        <Button x:Name="SettingsBackendCpuButton" Tag="Cpu" Style="{StaticResource ComputeButtonStyle}" Click="BackendButton_Click">CPU</Button>
                                     </StackPanel>
                                 </Border>
                             </Grid>
                             <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
-                            <Grid Padding="0,16" ColumnSpacing="16">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <StackPanel VerticalAlignment="Center" Spacing="3"><TextBlock x:Name="SettingsActiveModelNameText" FontWeight="SemiBold" Text="Active model" /><TextBlock x:Name="SelectedModelStatusText" Style="{StaticResource CaptionTextStyle}" Text="Checking model" /></StackPanel>
-                                <Button Grid.Column="1" Height="32" Padding="12,0" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Foreground="{ThemeResource ShrutiAccentBrush}" Content="Manage" Tag="Models" Click="NavigationButton_Click" />
+                            <Grid Padding="0,16" ColumnSpacing="14">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="36" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <Border Width="36" Height="36" Background="{ThemeResource ShrutiHoverBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="10">
+                                    <FontIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE81E;" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                                    <TextBlock x:Name="SettingsActiveModelNameText" FontWeight="SemiBold" Text="Active model" />
+                                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <Ellipse x:Name="SettingsModelStatusDot" Width="6" Height="6" Fill="{ThemeResource ShrutiWarningBrush}" />
+                                        <TextBlock x:Name="SelectedModelStatusText" Style="{StaticResource CaptionTextStyle}" Text="Checking model" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <Button Grid.Column="2" Style="{StaticResource SecondaryButtonStyle}" VerticalAlignment="Center" Content="Manage" Tag="Models" Click="NavigationButton_Click" />
+                            </Grid>
+                            <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
+                            <Grid Padding="0,15" ColumnSpacing="14">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="36" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <Border Width="36" Height="36" Background="{ThemeResource ShrutiHoverBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="10">
+                                    <FontIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE916;" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3"><TextBlock FontWeight="SemiBold" Text="Allow slower-than-real-time transcription" /><TextBlock Style="{StaticResource CaptionTextStyle}" Text="Permit heavier models even if transcription takes longer than speech." /></StackPanel>
+                                <ToggleSwitch x:Name="AllowSlowTranscriptionCheckBox" Grid.Column="2" MinWidth="0" VerticalAlignment="Center" OnContent="" OffContent="" AutomationProperties.Name="Allow slower-than-real-time transcription" Toggled="AllowSlowTranscriptionCheckBox_Toggled" />
                             </Grid>
                         </StackPanel>
                     </Border>
@@ -480,94 +681,129 @@
                         <TextBlock x:Name="BackendReadinessText" AutomationProperties.LiveSetting="Polite" Text="Backend readiness has not been checked yet." />
                     </Grid>
 
-                    <TextBlock Margin="0,24,0,10" Style="{StaticResource SectionLabelStyle}" Text="Startup &amp; appearance" />
+                    <TextBlock Margin="0,24,0,10" Style="{StaticResource SectionLabelStyle}" Text="Appearance &amp; desktop" />
                     <Border Padding="24,4" Style="{StaticResource CardBorderStyle}">
                         <StackPanel>
-                            <Grid Padding="0,16" ColumnSpacing="16">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="280" /></Grid.ColumnDefinitions>
-                                <StackPanel Spacing="3"><TextBlock FontWeight="SemiBold" Text="Theme" /><TextBlock Style="{StaticResource CaptionTextStyle}" Text="Use the Windows setting, light, or dark." /></StackPanel>
-                                <ComboBox x:Name="ThemeComboBox" Grid.Column="1" Height="32" SelectionChanged="ThemeComboBox_SelectionChanged">
+                            <Grid Padding="0,15" ColumnSpacing="14">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="36" /><ColumnDefinition Width="*" /><ColumnDefinition Width="390" /></Grid.ColumnDefinitions>
+                                <Border Width="36" Height="36" Background="{ThemeResource ShrutiHoverBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="10">
+                                    <FontIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE790;" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3"><TextBlock FontWeight="SemiBold" Text="Theme" /><TextBlock Style="{StaticResource CaptionTextStyle}" Text="Windows setting, light, or dark." /></StackPanel>
+                                <ComboBox x:Name="ThemeComboBox" Grid.Column="2" Width="380" Height="32" HorizontalAlignment="Right" VerticalAlignment="Center" BorderBrush="{ThemeResource ShrutiBorderStrongBrush}" SelectionChanged="ThemeComboBox_SelectionChanged">
                                     <ComboBoxItem Content="Use Windows setting" Tag="Default" /><ComboBoxItem Content="Light" Tag="Light" /><ComboBoxItem Content="Dark" Tag="Dark" />
                                 </ComboBox>
                             </Grid>
                             <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
-                            <StackPanel Padding="0,16" Spacing="10">
-                                <ToggleSwitch x:Name="PushToTalkCheckBox" Header="Hold-to-dictate shortcut" IsOn="True" Toggled="TriggerConfigurationToggle_Toggled" />
-                                <ToggleSwitch x:Name="FloatingBarCheckBox" Header="Show floating dictation bar" IsOn="True" Toggled="FloatingBarCheckBox_Toggled" />
-                                <TextBlock Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" Text="Fixed at the bottom center of the screen, above the taskbar." />
-                                <ToggleSwitch x:Name="TrayMenuCheckBox" Header="Tray menu commands" IsOn="True" Toggled="TriggerConfigurationToggle_Toggled" />
-                                <ToggleSwitch x:Name="GlobalHotkeyCheckBox" Header="Single-press global trigger" IsOn="False" Toggled="TriggerConfigurationToggle_Toggled" />
-                                <Grid ColumnSpacing="12">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <StackPanel Spacing="8">
-                                        <TextBlock Text="Single-press shortcut" />
-                                        <StackPanel x:Name="GlobalShortcutKeys" Orientation="Horizontal" Spacing="4" />
-                                    </StackPanel>
-                                    <Button Grid.Column="1" Content="Change" VerticalAlignment="Center" AutomationProperties.Name="Change single-press shortcut" Click="ChangeSinglePressHotkeyButton_Click" />
-                                </Grid>
-                                <CheckBox x:Name="AllowSlowTranscriptionCheckBox" Content="Allow slower-than-real-time transcription" Click="AllowSlowTranscriptionCheckBox_Click" />
-                                <TextBlock x:Name="TriggerStatusText" Style="{StaticResource CaptionTextStyle}" Text="Triggers are active." />
-                            </StackPanel>
+                            <Grid Padding="0,15" ColumnSpacing="14">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="36" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <Border Width="36" Height="36" Background="{ThemeResource ShrutiHoverBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="10">
+                                    <FontIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE75B;" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3"><TextBlock FontWeight="SemiBold" Text="Show floating dictation bar" /><TextBlock Style="{StaticResource CaptionTextStyle}" Text="Fixed at the bottom center of the screen, above the taskbar." /></StackPanel>
+                                <ToggleSwitch x:Name="FloatingBarCheckBox" Grid.Column="2" MinWidth="0" VerticalAlignment="Center" OnContent="" OffContent="" AutomationProperties.Name="Show floating dictation bar" IsOn="True" Toggled="FloatingBarCheckBox_Toggled" />
+                            </Grid>
+                            <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
+                            <Grid Padding="0,15" ColumnSpacing="14">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="36" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <Border Width="36" Height="36" Background="{ThemeResource ShrutiHoverBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="10">
+                                    <FontIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE71D;" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3"><TextBlock FontWeight="SemiBold" Text="Tray menu commands" /><TextBlock Style="{StaticResource CaptionTextStyle}" Text="Allow starting and stopping dictation from the system tray." /></StackPanel>
+                                <ToggleSwitch x:Name="TrayMenuCheckBox" Grid.Column="2" MinWidth="0" VerticalAlignment="Center" OnContent="" OffContent="" AutomationProperties.Name="Tray menu commands" IsOn="True" Toggled="TriggerConfigurationToggle_Toggled" />
+                            </Grid>
                         </StackPanel>
                     </Border>
+                    <TextBlock x:Name="TriggerStatusText" Margin="4,8,0,0" Style="{StaticResource CaptionTextStyle}" Text="" Visibility="Collapsed" />
 
-                    <Border Margin="0,14,0,0" Padding="20,18" Background="{ThemeResource ShrutiSuccessSoftBrush}" CornerRadius="16">
+                    <TextBlock Margin="0,24,0,10" Style="{StaticResource SectionLabelStyle}" Text="Privacy" />
+                    <Border Padding="24,16" Background="{ThemeResource ShrutiHoverBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="16">
                         <Grid ColumnSpacing="14">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                            <Border Width="36" Height="36" Background="{ThemeResource ShrutiCardBrush}" CornerRadius="10">
-                                <FontIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="18" Foreground="{ThemeResource ShrutiSuccessBrush}" Glyph="&#xE72E;" />
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="36" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <Border Width="36" Height="36" Background="{ThemeResource ShrutiCardBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="10">
+                                <FontIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" Foreground="{ThemeResource ShrutiAccentBrush}" Glyph="&#xE72E;" />
                             </Border>
-                            <StackPanel Grid.Column="1" Spacing="3"><TextBlock FontWeight="SemiBold" Text="Everything stays on this PC" /><TextBlock Style="{StaticResource MutedTextStyle}" FontSize="12" Text="Shruti never sends your audio or text off your device. There is no account and no cloud." /></StackPanel>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3"><TextBlock FontWeight="SemiBold" Text="Everything stays on this PC" /><TextBlock Style="{StaticResource CaptionTextStyle}" Text="Audio stays in memory during dictation and recordings are never saved. No account, no cloud." /></StackPanel>
                         </Grid>
                     </Border>
 
-                    <TextBlock Margin="0,12,0,0" Style="{StaticResource SectionLabelStyle}" Text="Diagnostics" />
-                    <Border Padding="20" Style="{StaticResource CardBorderStyle}">
-                        <StackPanel Spacing="8">
-                            <TextBlock FontWeight="SemiBold" Text="Latest redacted snapshot" />
-                            <TextBlock x:Name="DiagnosticsSnapshotText" Style="{StaticResource MonoTextStyle}" Text="Run dictation to populate a redacted diagnostics snapshot." TextWrapping="Wrap" />
-                        </StackPanel>
+                    <TextBlock Margin="0,24,0,10" Style="{StaticResource SectionLabelStyle}" Text="Diagnostics" />
+                    <Border Padding="24,16" Style="{StaticResource CardBorderStyle}">
+                        <Grid ColumnSpacing="14">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="36" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <Border Width="36" Height="36" VerticalAlignment="Center" Background="{ThemeResource ShrutiHoverBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="10">
+                                <FontIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE8A5;" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                                <TextBlock FontWeight="SemiBold" Text="Diagnostics summary" />
+                                <TextBlock x:Name="DiagnosticsSnapshotText" Style="{StaticResource CaptionTextStyle}" Text="Run dictation once to generate a privacy-safe diagnostics summary." TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button x:Name="CopyDiagnosticsButton" Grid.Column="2" Style="{StaticResource SecondaryButtonStyle}" VerticalAlignment="Center" Content="Copy" IsEnabled="False" Click="CopyDiagnosticsButton_Click" />
+                        </Grid>
                     </Border>
 
-                    <Grid Margin="0,12,0,0">
+                    <Border Height="1" Margin="0,24,0,16" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
+                    <Grid Margin="0,0,0,0">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                        <Button HorizontalAlignment="Left" Background="Transparent" BorderThickness="0" Foreground="{ThemeResource ShrutiAccentBrush}" Click="ReplayWelcomeButton_Click">Replay welcome</Button>
-                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource MonoTextStyle}" Text="Shruti 1.0 · open source" />
+                        <Button HorizontalAlignment="Left" Style="{StaticResource SecondaryButtonStyle}" Padding="12,0" Click="ReplayWelcomeButton_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon FontFamily="Segoe Fluent Icons" FontSize="12" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE72C;" />
+                                <TextBlock FontSize="13" Foreground="{ThemeResource ShrutiTextPrimaryBrush}" FontWeight="Medium" Text="Replay welcome" />
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource CaptionTextStyle}" Text="Shruti 1.0 · open source" />
                     </Grid>
                 </StackPanel>
             </ScrollViewer>
+            <Canvas x:Name="SettingsScrollTrack" Width="10" Margin="0,10,4,10" HorizontalAlignment="Right" IsHitTestVisible="False">
+                <Border x:Name="SettingsScrollThumb" Width="4" Height="80" Canvas.Left="3" Background="{ThemeResource ShrutiTextTertiaryBrush}" Opacity="0.35" CornerRadius="2" />
+            </Canvas>
+            </Grid>
         </Grid>
 
         <Grid
             x:Name="OnboardingLayer"
-            Grid.Row="0"
-            Grid.RowSpan="2"
+            Grid.Row="1"
+            Grid.RowSpan="1"
             Grid.Column="0"
             Grid.ColumnSpan="2"
             Canvas.ZIndex="100"
-            Background="#73000000"
+            Background="{ThemeResource ShrutiPageBrush}"
             Visibility="Collapsed">
             <Border
-                Width="468"
-                MaxWidth="468"
-                Padding="40"
+                Width="520"
+                MaxWidth="520"
+                Padding="44,40,44,42"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
+                Translation="0,0,8"
                 Background="{ThemeResource ShrutiOverlayBrush}"
                 BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}"
                 BorderThickness="1"
                 CornerRadius="16">
+                <Border.Shadow>
+                    <ThemeShadow />
+                </Border.Shadow>
                 <StackPanel Spacing="18">
-                    <StackPanel x:Name="OnboardingWelcomeStep" HorizontalAlignment="Center" Spacing="18">
-                        <Border Width="56" Height="56" HorizontalAlignment="Center" Background="{ThemeResource ShrutiAccentVividBrush}" CornerRadius="14">
+                    <StackPanel x:Name="OnboardingWelcomeStep" HorizontalAlignment="Center" Spacing="16">
+                        <Border Width="56" Height="56" HorizontalAlignment="Center" Background="{ThemeResource ShrutiAccentBrush}" CornerRadius="14">
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Orientation="Horizontal" Spacing="3">
                                 <Border Width="3" Height="10" Background="White" CornerRadius="2" /><Border Width="3" Height="20" Background="White" CornerRadius="2" /><Border Width="3" Height="30" Background="White" CornerRadius="2" /><Border Width="3" Height="17" Background="White" CornerRadius="2" /><Border Width="3" Height="7" Background="White" CornerRadius="2" />
                             </StackPanel>
                         </Border>
-                        <TextBlock HorizontalAlignment="Center" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="40" FontWeight="Bold" Text="Speak freely" />
-                        <TextBlock MaxWidth="350" HorizontalAlignment="Center" TextAlignment="Center" Style="{StaticResource MutedTextStyle}" FontSize="16" Text="Shruti turns your voice into text anywhere in Windows — and every word is processed right here on your PC." />
-                        <Button Height="48" Padding="24,0" HorizontalAlignment="Center" Background="{ThemeResource ShrutiAccentBrush}" Foreground="{ThemeResource ShrutiAccentForegroundBrush}" CornerRadius="10" Click="OnboardingNextButton_Click">Get started</Button>
-                        <TextBlock HorizontalAlignment="Center" Style="{StaticResource MonoTextStyle}" Text="Nothing you say leaves this PC" />
+                        <TextBlock HorizontalAlignment="Center" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="38" FontWeight="Bold" Text="Speak freely" />
+                        <TextBlock MaxWidth="410" HorizontalAlignment="Center" TextAlignment="Center" Style="{StaticResource MutedTextStyle}" FontSize="15" Text="Shruti turns your voice into text anywhere in Windows — fast, accurate, and completely offline." />
+                        <StackPanel HorizontalAlignment="Center" Spacing="10" Margin="0,6,0,0">
+                            <Button Height="44" MinWidth="240" Padding="24,0" HorizontalAlignment="Center" Background="{ThemeResource ShrutiAccentBrush}" Foreground="{ThemeResource ShrutiAccentForegroundBrush}" FontWeight="SemiBold" CornerRadius="10" Click="OnboardingNextButton_Click">Get started</Button>
+                            <Button Height="32" Padding="14,0" HorizontalAlignment="Center" Background="Transparent" BorderThickness="0" CornerRadius="8" Click="OnboardingFinishButton_Click">
+                                <TextBlock Foreground="{ThemeResource ShrutiTextSecondaryBrush}" FontSize="13" FontWeight="Medium" Text="Skip setup" />
+                            </Button>
+                        </StackPanel>
+                        <Border HorizontalAlignment="Stretch" Height="1" Margin="0,6,0,2" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
+                        <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="6" Margin="0,2,0,8">
+                            <FontIcon Margin="0,1,0,0" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="13" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE72E;" />
+                            <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionTextStyle}" Text="Nothing you say leaves this PC" />
+                        </StackPanel>
                     </StackPanel>
 
                     <StackPanel x:Name="OnboardingMicrophoneStep" HorizontalAlignment="Center" Spacing="18" Visibility="Collapsed">
@@ -584,7 +820,7 @@
                         <Border Padding="18,16" Style="{StaticResource CardBorderStyle}">
                             <Grid ColumnSpacing="14">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <StackPanel Spacing="4"><TextBlock x:Name="OnboardingModelNameText" FontSize="16" FontWeight="SemiBold" Text="Whisper tiny.en" /><TextBlock x:Name="OnboardingModelMetaText" Style="{StaticResource MonoTextStyle}" Text="English · on this PC" /></StackPanel>
+                                <StackPanel Spacing="6"><TextBlock x:Name="OnboardingModelNameText" FontSize="16" FontWeight="SemiBold" Text="Whisper tiny.en" /><TextBlock x:Name="OnboardingModelMetaText" Style="{StaticResource MonoTextStyle}" Text="English · on this PC" /></StackPanel>
                                 <Button x:Name="OnboardingModelActionButton" Grid.Column="1" VerticalAlignment="Center" Height="34" Padding="14,0" Background="{ThemeResource ShrutiAccentBrush}" Foreground="{ThemeResource ShrutiAccentForegroundBrush}" CornerRadius="10" Click="OnboardingModelActionButton_Click">Download</Button>
                             </Grid>
                         </Border>
@@ -609,10 +845,10 @@
 
                     <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="6">
                         <Border x:Name="OnboardingDot0" Width="20" Height="8" Background="{ThemeResource ShrutiAccentBrush}" CornerRadius="4" />
-                        <Border x:Name="OnboardingDot1" Width="8" Height="8" Background="{ThemeResource ShrutiBorderStrongBrush}" CornerRadius="4" />
-                        <Border x:Name="OnboardingDot2" Width="8" Height="8" Background="{ThemeResource ShrutiBorderStrongBrush}" CornerRadius="4" />
-                        <Border x:Name="OnboardingDot3" Width="8" Height="8" Background="{ThemeResource ShrutiBorderStrongBrush}" CornerRadius="4" />
-                        <Border x:Name="OnboardingDot4" Width="8" Height="8" Background="{ThemeResource ShrutiBorderStrongBrush}" CornerRadius="4" />
+                        <Border x:Name="OnboardingDot1" Width="8" Height="8" Background="{ThemeResource ShrutiTextTertiaryBrush}" Opacity="0.55" CornerRadius="4" />
+                        <Border x:Name="OnboardingDot2" Width="8" Height="8" Background="{ThemeResource ShrutiTextTertiaryBrush}" Opacity="0.55" CornerRadius="4" />
+                        <Border x:Name="OnboardingDot3" Width="8" Height="8" Background="{ThemeResource ShrutiTextTertiaryBrush}" Opacity="0.55" CornerRadius="4" />
+                        <Border x:Name="OnboardingDot4" Width="8" Height="8" Background="{ThemeResource ShrutiTextTertiaryBrush}" Opacity="0.55" CornerRadius="4" />
                     </StackPanel>
                 </StackPanel>
             </Border>
