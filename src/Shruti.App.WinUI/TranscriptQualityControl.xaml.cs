@@ -87,7 +87,7 @@ public sealed partial class TranscriptQualityControl : UserControl
         }
         ModelGuidance.Text = activeModel is not null ? $"{activeModel} is active for new dictations."
             : anyInstalled ? "Choose an installed model for new dictations."
-            : "Download a model to add an editing pass.";
+            : "Utter Mini 1B is the smallest download. Q4 and Q8 indicate 4-bit and 8-bit model weights.";
         DownloadProgress.Visibility = _installing ? Visibility.Visible : Visibility.Collapsed;
         CleanupBox.IsChecked = Settings.CleanupMode == TranscriptCleanupMode.Light;
         ContextBox.IsChecked = Settings.EnableCursorContext;

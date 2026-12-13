@@ -27,7 +27,7 @@ public sealed class LocalCleanupModel
         "1abff662c684473823b5e042c2aa806fdfc5b00981fcb5cae818e2ec7d58d963", "LICENSE", "WhisperNow-LICENSE.txt",
         LocalCleanupProtocol.WhisperNow, minimumRefinementSeconds: 30, downloadFileName: "model-Q8_0.gguf");
 
-    public static IReadOnlyList<LocalCleanupModel> All { get; } = [Qwen, Utter, UtterQuality, WhisperNow];
+    public static IReadOnlyList<LocalCleanupModel> All { get; } = [Utter, Qwen, WhisperNow, UtterQuality];
 
     public string Name { get; }
     public string Details { get; }

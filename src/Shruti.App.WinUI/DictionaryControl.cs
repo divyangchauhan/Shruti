@@ -19,7 +19,7 @@ public sealed class DictionaryControl : LibraryPage
     private readonly StackPanel _tools = new() { Spacing = 14 };
     private bool _descending;
     private int _generation;
-    private readonly ToggleSwitch _observe = new() { Header = "Suggest corrections after dictation" };
+    private readonly ToggleSwitch _observe = new() { MinWidth = 0 };
     private readonly NumberBox _seconds = new()
     {
         Header = "Check for corrections for (seconds)",
@@ -50,8 +50,12 @@ public sealed class DictionaryControl : LibraryPage
     {
         AddCreateAction("Add entry", () => ShowEditorAsync(null, null));
         var preferences = new StackPanel { Spacing = 6 };
-        preferences.Children.Add(_observe);
-        preferences.Children.Add(Secondary("Review spelling changes you make in the app where you dictated."));
+        const string label = "Suggest corrections after dictation";
+        AutomationProperties.SetName(_observe, label);
+        var description = new StackPanel { Spacing = 3 };
+        description.Children.Add(Heading(label, 14));
+        description.Children.Add(Secondary("Review spelling changes you make in the app where you dictated."));
+        preferences.Children.Add(Row(description, _observe));
         preferences.Children.Add(_seconds);
         _seconds.Visibility = Visibility.Collapsed;
         _observe.Toggled += (_, _) =>
@@ -74,10 +78,12 @@ public sealed class DictionaryControl : LibraryPage
         });
         _suggestion.RegisterPropertyChangedCallback(InfoBar.IsOpenProperty, (_, _) =>
         {
+            _suggestion.Visibility = _suggestion.IsOpen ? Visibility.Visible : Visibility.Collapsed;
             if (!_suggestion.IsOpen) _pending = null;
             SuggestionVisibilityChanged?.Invoke(this, EventArgs.Empty);
         });
-        Body.Children.Add(_suggestion);
+        preferences.Children.Add(_suggestion);
+        _suggestion.Visibility = Visibility.Collapsed;
         _language.Width = 172;
         _tools.Children.Add(SearchTools(_search, _filter, _language));
         _count = Heading("Entries", 17);

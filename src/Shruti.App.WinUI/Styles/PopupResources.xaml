@@ -14,17 +14,17 @@
     </Style>
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Default">
-            <SolidColorBrush x:Key="ComboBoxItemPillFillBrush" Color="#BC5610" />
+            <SolidColorBrush x:Key="ComboBoxItemPillFillBrush" Color="#DE6E1E" />
             <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#D4D0C9" />
             <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#FFFFFF" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Light">
-            <SolidColorBrush x:Key="ComboBoxItemPillFillBrush" Color="#BC5610" />
+            <SolidColorBrush x:Key="ComboBoxItemPillFillBrush" Color="#DE6E1E" />
             <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#D4D0C9" />
             <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#FFFFFF" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
-            <SolidColorBrush x:Key="ComboBoxItemPillFillBrush" Color="#EA8D46" />
+            <SolidColorBrush x:Key="ComboBoxItemPillFillBrush" Color="#DE6E1E" />
             <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#625C56" />
             <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#2C2925" />
         </ResourceDictionary>

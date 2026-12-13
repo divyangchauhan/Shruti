@@ -444,7 +444,7 @@ public sealed class FloatingMicWindow : Window
         _keyboardMenuIndex = index;
         if (index < 0) return;
         var selected = _menuCommands[index].Item;
-        selected.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 106, 64, 35));
+        selected.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(99, 222, 110, 30));
         if (!_horizontalMenu) selected.FontWeight = Microsoft.UI.Text.FontWeights.SemiBold;
         AutomationProperties.SetItemStatus(selected, "Selected");
     }
@@ -550,7 +550,7 @@ public sealed class FloatingMicWindow : Window
                 if (label == "Recording")
                 {
                     var waveform = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, Height = 18, VerticalAlignment = VerticalAlignment.Center };
-                    var waveBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 250, 165, 97));
+                    var waveBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 222, 110, 30));
                     for (int i = 0; i < 7; i++)
                     {
                         var bar = new Border { Width = 2, Height = 2, CornerRadius = new CornerRadius(1), VerticalAlignment = VerticalAlignment.Center, Background = waveBrush };
@@ -634,7 +634,7 @@ public sealed class FloatingMicWindow : Window
         Glyph = glyph,
         FontSize = 15,
         VerticalAlignment = VerticalAlignment.Center,
-        Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 250, 165, 97))
+        Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 222, 110, 30))
     };
 
     private static TextBlock StateLabel(string text) => new()
