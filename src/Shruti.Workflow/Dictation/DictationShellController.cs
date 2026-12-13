@@ -96,14 +96,13 @@ public sealed class DictationShellController
         }
 
         var analyticsConsent = Analytics?.BeginDictation() ?? default;
-        var captureStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         LastResult = null;
 
         SetState(new DictationShellState(
-            DictationSessionState.PreparingTarget,
+            DictationSessionState.RequestingMicrophone,
             insertionMode,
             "Starting dictation",
-            "Capturing the target before recording.",
+            "Starting the microphone.",
             string.Empty,
             "Target pending",
             IsRunning: true,
@@ -115,10 +114,10 @@ public sealed class DictationShellController
             CanRetry: false,
             CanCopy: false));
 
-        Task runTask = RunOnceAsync(insertionMode, activeRun, captureStarted, analyticsConsent);
+        Task runTask = RunOnceAsync(insertionMode, activeRun, analyticsConsent);
         activeRun.SetCompletion(runTask);
 
-        Task readyOrComplete = await Task.WhenAny(captureStarted.Task, runTask).ConfigureAwait(false);
+        Task readyOrComplete = await Task.WhenAny(activeRun.CaptureStarted.Task, runTask).ConfigureAwait(false);
         await readyOrComplete.ConfigureAwait(false);
     }
 
@@ -140,7 +139,10 @@ public sealed class DictationShellController
             IsPaused = false
         });
 
-        await _audioCaptureControl.StopActiveCaptureAsync().ConfigureAwait(false);
+        // A release during device startup belongs to this run, even if no session exists yet.
+        var session = await activeRun.CaptureStarted.Task.ConfigureAwait(false);
+        if (session is not null)
+            await session.StopAsync(CancellationToken.None).ConfigureAwait(false);
         await activeRun.WaitForCompletionAsync().ConfigureAwait(false);
     }
 
@@ -389,50 +391,45 @@ public sealed class DictationShellController
     private Task RunOnceAsync(
         DictationInsertionMode insertionMode,
         ActiveDictationRun activeRun,
-        TaskCompletionSource captureStarted,
         CancellationToken analyticsConsent)
     {
         // Task.Run keeps the whole run - including target capture and its
         // UI Automation calls - off the caller's thread. Task.Yield would
         // resume on the UI dispatcher when started from a UI event handler.
-        return Task.Run(() => RunOnceCoreAsync(insertionMode, activeRun, captureStarted, analyticsConsent));
+        return Task.Run(() => RunOnceCoreAsync(insertionMode, activeRun, analyticsConsent));
     }
 
     private async Task RunOnceCoreAsync(
         DictationInsertionMode insertionMode,
         ActiveDictationRun activeRun,
-        TaskCompletionSource captureStarted,
         CancellationToken analyticsConsent)
     {
         try
         {
             var progress = new SynchronousProgress<DictationStatus>(ApplyProgress);
             var finalTranscriptProgress = new SynchronousProgress<string>(ApplyFinalTranscript);
-            TranscriptionSessionOptions transcriptionOptions = await _transcriptionOptionsFactory(activeRun.Token)
-                .ConfigureAwait(false);
-            var qualitySettings = await _qualitySettingsFactory(activeRun.Token).ConfigureAwait(false);
-            var request = new DictationRequest(
-                transcriptionOptions,
-                insertionMode,
-                audioOptions: _audioOptions,
-                qualitySettings: qualitySettings with { Language = transcriptionOptions.Language },
-                statusProgress: progress,
-                finalTranscriptProgress: finalTranscriptProgress,
-                captureSessionStarted: session =>
-                {
-                    captureStarted.TrySetResult();
-
-                    if (AudioLevelChanged is not null)
-                    {
-                        StartLevelMonitor(session);
-                    }
-                })
+            var audioOptions = _audioOptions;
+            void OnCaptureStarted(IAudioCaptureSession session)
             {
-                SaveRecording = activeRun.SaveThisRecording || KeepRecordings ? _saveRecording : null
-            };
+                if (AudioLevelChanged is not null)
+                    StartLevelMonitor(session);
+                activeRun.CaptureStarted.TrySetResult(session);
+            }
+
+            async Task<DictationRequest> CreateRequestAsync(CancellationToken token)
+            {
+                var options = await _transcriptionOptionsFactory(token).ConfigureAwait(false);
+                var quality = await _qualitySettingsFactory(token).ConfigureAwait(false);
+                return new DictationRequest(options, insertionMode, audioOptions: audioOptions,
+                    qualitySettings: quality with { Language = options.Language },
+                    statusProgress: progress, finalTranscriptProgress: finalTranscriptProgress)
+                {
+                    SaveRecording = activeRun.SaveThisRecording || KeepRecordings ? _saveRecording : null
+                };
+            }
 
             var result = await _coordinator
-                .RunOnceAsync(request, activeRun.Token)
+                .RunOnceAsync(audioOptions, progress, OnCaptureStarted, CreateRequestAsync, activeRun.Token)
                 .ConfigureAwait(false);
 
             if (_saveHistory is not null && result.Outcome is not (DictationRunOutcome.Failed or DictationRunOutcome.Cancelled or DictationRunOutcome.NoSpeech))
@@ -476,7 +473,7 @@ public sealed class DictationShellController
         }
         finally
         {
-            captureStarted.TrySetResult();
+            activeRun.CaptureStarted.TrySetResult(null);
             await StopLevelMonitorAsync().ConfigureAwait(false);
             CompleteActiveRun(activeRun);
         }
@@ -747,6 +744,8 @@ public sealed class DictationShellController
 
         public CancellationToken Token { get; }
         public bool SaveThisRecording { get; init; }
+        public TaskCompletionSource<IAudioCaptureSession?> CaptureStarted { get; } =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public void SetCompletion(Task completion)
         {

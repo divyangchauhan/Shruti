@@ -262,7 +262,6 @@ public sealed class DictationCoordinatorTests
         var states = result.StatusHistory.Select(status => status.State).ToArray();
         Assert.Equal(
             [
-                DictationSessionState.PreparingTarget,
                 DictationSessionState.RequestingMicrophone,
                 DictationSessionState.Recording,
                 DictationSessionState.TranscribingFinalAudio,

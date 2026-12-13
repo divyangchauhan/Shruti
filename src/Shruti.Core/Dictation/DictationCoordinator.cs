@@ -30,12 +30,23 @@ public sealed class DictationCoordinator
         _speechActivityDetector = speechActivityDetector;
     }
 
-    public async Task<DictationRunResult> RunOnceAsync(
+    public Task<DictationRunResult> RunOnceAsync(
         DictationRequest request,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
 
+        return RunOnceAsync(request.AudioOptions, request.StatusProgress, request.CaptureSessionStarted,
+            _ => Task.FromResult(request), cancellationToken);
+    }
+
+    public async Task<DictationRunResult> RunOnceAsync(
+        AudioCaptureOptions audioOptions,
+        IProgress<DictationStatus>? statusProgress,
+        Action<IAudioCaptureSession>? captureSessionStarted,
+        Func<CancellationToken, Task<DictationRequest>> createRequest,
+        CancellationToken cancellationToken)
+    {
         var statusHistory = new List<DictationStatus>();
         FocusTarget? target = null;
         ITranscriptionSession? transcriptionSession = null;
@@ -49,17 +60,27 @@ public sealed class DictationCoordinator
         {
             var status = new DictationStatus(state, message);
             statusHistory.Add(status);
-            request.StatusProgress?.Report(status);
+            statusProgress?.Report(status);
         }
 
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            Transition(DictationSessionState.PreparingTarget, "Capturing target");
+            // Both Windows providers consume the same PCM format. The capture session queues
+            // frames while focus lookup, model readiness and provider initialization run.
+            AudioFormat inputFormat = AudioFormat.Speech16KhzMono;
+            Transition(DictationSessionState.RequestingMicrophone, "Starting microphone capture");
+            audioCaptureSession = await _audioCaptureService
+                .StartAsync(audioOptions, inputFormat, cancellationToken)
+                .ConfigureAwait(false);
+            Transition(DictationSessionState.Recording, "Recording");
+            captureSessionStarted?.Invoke(audioCaptureSession);
+
             target = await _targetFocusService.CaptureCurrentTargetAsync(cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
 
+            var request = await createRequest(cancellationToken).ConfigureAwait(false);
             if (_transcriptQualityPipeline is not null)
             {
                 try
@@ -79,17 +100,10 @@ public sealed class DictationCoordinator
                 { RecognitionHints = qualitySession?.RecognitionHints ?? request.TranscriptionOptions.RecognitionHints }, cancellationToken)
                 .ConfigureAwait(false);
 
-            AudioFormat inputFormat = transcriptionSession.RequiredInputFormat;
+            if (transcriptionSession.RequiredInputFormat != inputFormat)
+                throw new NotSupportedException("The transcription provider requires a different audio format.");
+
             int maximumAudioBytes = request.TranscriptionOptions.GetMaximumPcm16Bytes(inputFormat);
-
-            Transition(DictationSessionState.RequestingMicrophone, "Starting microphone capture");
-            audioCaptureSession = await _audioCaptureService
-                .StartAsync(request.AudioOptions, inputFormat, cancellationToken)
-                .ConfigureAwait(false);
-
-            request.CaptureSessionStarted?.Invoke(audioCaptureSession);
-
-            Transition(DictationSessionState.Recording, "Recording");
             await foreach (var frame in audioCaptureSession.Frames.WithCancellation(cancellationToken).ConfigureAwait(false))
             {
                 int accepted = Math.Min(frame.PcmAudio.Length, maximumAudioBytes - (int)speechAudio.Length);
