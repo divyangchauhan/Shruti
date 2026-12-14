@@ -10,6 +10,7 @@ using Shruti.Storage;
 using Shruti.Transcription.Abstractions;
 using Shruti.Transcription.WhisperCpp;
 using Shruti.Transcription.OpenVino;
+using Shruti.Transcription.CrispAsr;
 using Shruti.Transcription.CloudApi;
 using Shruti.TranscriptQuality;
 
@@ -32,6 +33,7 @@ public sealed class AppComposition
     private readonly WhisperCppTranscriptionProvider whisperCppProvider = new(
         new WhisperCppTranscriptionEngine(new WhisperCppNativeApi()));
     private readonly OpenVinoTranscriptionProvider openVinoProvider = new();
+    private readonly CrispAsrTranscriptionProvider crispAsrProvider = new();
     private readonly CloudApiTranscriptionProvider cloudApiProvider;
     private readonly TranscriptionOptionsProvider transcriptionOptionsProvider;
     private readonly WindowsTargetFocusService targetFocusService;
@@ -58,7 +60,7 @@ public sealed class AppComposition
             providerId => transcriptionOptionsProvider?.GetCloudProviderEndpointConfig(providerId),
             cloudApiHttpClient);
         ITranscriptionProviderRegistry transcriptionProviderRegistry = new TranscriptionProviderRegistry(
-            [whisperCppProvider, openVinoProvider, cloudApiProvider]);
+            [whisperCppProvider, openVinoProvider, crispAsrProvider, cloudApiProvider]);
         transcriptionOptionsProvider = new TranscriptionOptionsProvider(
             modelCatalog,
             defaultModel,
@@ -76,7 +78,7 @@ public sealed class AppComposition
             audioCaptureService,
             textInsertionService,
             new RoutingTranscriptionProvider(
-                new TranscriptionProviderRegistry([whisperCppProvider, openVinoProvider, cloudApiProvider])),
+                new TranscriptionProviderRegistry([whisperCppProvider, openVinoProvider, crispAsrProvider, cloudApiProvider])),
             qualityPipeline,
             new WhisperCppSpeechActivityDetector(Path.Combine(AppContext.BaseDirectory, "SpeechDetection", "ggml-silero-v6.2.0.bin")));
         var assembly = typeof(AppComposition).Assembly;
@@ -115,6 +117,7 @@ public sealed class AppComposition
             analyticsClient.Dispose();
             cloudApiHttpClient.Dispose();
             qualityPipeline.Dispose();
+            crispAsrProvider.DisposeAsync().AsTask().GetAwaiter().GetResult();
         };
         return window;
     }

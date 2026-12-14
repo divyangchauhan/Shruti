@@ -8,7 +8,7 @@ public static class RecommendedModelCatalog
     {
         return new ModelCatalog(
             SchemaVersion: 1,
-            Revision: "whisper-cpp-and-openvino-2026.3",
+            Revision: "whisper-cpp-openvino-crispasr-2026.12",
             Models:
             [
                 CreateWhisperModel(
@@ -29,13 +29,58 @@ public static class RecommendedModelCatalog
                     "ggml-small.en.bin",
                     487_614_201,
                     "db8a495a91d927739e50b3fc1cc4c6b8f6c2d022"),
-                new ModelCatalogEntry(
-                    "whisper-large-v3-turbo-q5", "Whisper large-v3-turbo Q5",
-                    "whisper.cpp", "ggml-large-v3-turbo-q5_0.bin", ModelFileFormat.Ggml, "en",
+                CreateMultilingualWhisperTurboModel(
+                    "whisper-large-v3-turbo-q5",
+                    "Whisper large-v3-turbo Q5 (Multilingual)",
+                    "ggml-large-v3-turbo-q5_0.bin",
                     574_041_195,
-                    new Uri("https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin"),
-                    new ModelIntegrity(ModelHashAlgorithm.Sha256, "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2"),
-                    [ComputeBackend.Cpu, ComputeBackend.Gpu]),
+                    "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2"),
+                CreateMultilingualWhisperTurboModel(
+                    "whisper-large-v3-turbo-q8",
+                    "Whisper large-v3-turbo Q8 (Multilingual)",
+                    "ggml-large-v3-turbo-q8_0.bin",
+                    874_188_075,
+                    "317eb69c11673c9de1e1f0d459b253999804ec71ac4c23c17ecf5fbe24e259a1"),
+                CreateCrispAsrModel(
+                    "qwen3-asr-0.6b-q8",
+                    "Qwen3-ASR 0.6B Q8",
+                    "qwen3-asr-0.6b-q8_0.gguf",
+                    "cstr/qwen3-asr-0.6b-GGUF",
+                    1_006_809_760,
+                    "f547589d5ca582e093b2d3312ad9ff13b609b43d413f972c0e92b823dde70a00",
+                    isRecommended: false),
+                CreateCrispAsrModel(
+                    "qwen3-asr-1.7b-q4k",
+                    "Qwen3-ASR 1.7B Q4_K",
+                    "qwen3-asr-1.7b-q4_k-imatrix.gguf",
+                    "cstr/qwen3-asr-1.7b-GGUF",
+                    1_607_208_832,
+                    "361c9881dd8eaead03b4560798f91f69b3500694350a0f2ee6283026d21fb2a0",
+                    isRecommended: true),
+                CreateCrispAsrModel(
+                    "cohere-transcribe-2-nano-q8",
+                    "Cohere Transcribe 2 Nano (450M) Q8",
+                    "cohere-transcribe-2-nano-q8_0.gguf",
+                    "cstr/cohere-transcribe-2.0-nano-GGUF",
+                    504_498_240,
+                    "190d17c4cc5eb57cea55d4b8dae41ec1c033c6f7e8a7bd1efcd526d0cc4e9037",
+                    isRecommended: false),
+                CreateCrispAsrModel(
+                    "cohere-transcribe-2-q8",
+                    "Cohere Transcribe 2 (2B) Q8",
+                    "cohere-transcribe-2-q8_0.gguf",
+                    "cstr/cohere-transcribe-2.0-GGUF",
+                    2_313_732_064,
+                    "4f9e7fa9b5af1f4f993d6984f2218ffa38502a8578dc821f99aecefbea561820",
+                    isRecommended: false),
+                CreateCrispAsrModel(
+                    "granite-speech-4.1-2b-q4k",
+                    "IBM Granite Speech 4.1 (2B) Q4_K",
+                    "granite-speech-4.1-2b-q4_k-f16enc.gguf",
+                    "cstr/granite-speech-4.1-2b-GGUF",
+                    2_268_201_440,
+                    "077f5afeb5519c7b73aee163be422ecfa934fa56e16804d970630b44cc4c32cf",
+                    isRecommended: false),
                 CreateOpenVinoWhisperBaseModel()
             ]);
     }
@@ -59,6 +104,50 @@ public static class RecommendedModelCatalog
             new ModelIntegrity(ModelHashAlgorithm.Sha1, sha1),
             [ComputeBackend.Cpu, ComputeBackend.Gpu],
             IsRecommended: true);
+    }
+
+    private static ModelCatalogEntry CreateMultilingualWhisperTurboModel(
+        string id,
+        string displayName,
+        string fileName,
+        long sizeBytes,
+        string sha256)
+    {
+        return new ModelCatalogEntry(
+            id,
+            displayName,
+            ProviderId: "whisper.cpp",
+            LocalFileName: fileName,
+            ModelFileFormat.Ggml,
+            LanguageHint: "en",
+            sizeBytes,
+            new Uri($"https://huggingface.co/ggerganov/whisper.cpp/resolve/main/{fileName}"),
+            new ModelIntegrity(ModelHashAlgorithm.Sha256, sha256),
+            [ComputeBackend.Cpu, ComputeBackend.Gpu],
+            IsRecommended: true);
+    }
+
+    private static ModelCatalogEntry CreateCrispAsrModel(
+        string id,
+        string displayName,
+        string fileName,
+        string repository,
+        long sizeBytes,
+        string sha256,
+        bool isRecommended)
+    {
+        return new ModelCatalogEntry(
+            id,
+            displayName,
+            ProviderId: "crispasr",
+            LocalFileName: fileName,
+            ModelFileFormat.Gguf,
+            LanguageHint: "en",
+            sizeBytes,
+            new Uri($"https://huggingface.co/{repository}/resolve/main/{fileName}"),
+            new ModelIntegrity(ModelHashAlgorithm.Sha256, sha256),
+            [ComputeBackend.Gpu, ComputeBackend.Cpu],
+            IsRecommended: isRecommended);
     }
 
     private static ModelCatalogEntry CreateOpenVinoWhisperBaseModel()

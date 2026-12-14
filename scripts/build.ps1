@@ -16,6 +16,11 @@ if ($LASTEXITCODE -ne 0) {
     throw "The default CPU/GPU/NPU transcription runtime build failed with exit code $LASTEXITCODE."
 }
 
+& "$PSScriptRoot\prepare-crispasr-runtime.ps1"
+if ($LASTEXITCODE -ne 0) {
+    throw "The CrispASR transcription runtime preparation failed with exit code $LASTEXITCODE."
+}
+
 function Invoke-DotnetCommand {
     param([string[]] $Arguments)
 
