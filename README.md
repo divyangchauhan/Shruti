@@ -86,7 +86,7 @@ npx nx run windows:build
 npx nx run windows:package
 ```
 
-Run `npx nx run training-worker:test` on Windows or Linux to test the Cloudflare Worker. To see which projects a change affects, run `npx nx show projects --affected --base=origin/main -t test`. GitHub Actions uses that selection to run Windows, Android, and Worker checks independently. The [Android scaffold](apps/android/README.md) and [LAN speech-server scaffold](services/speech-server/README.md) have separate build configuration.
+Run `npx nx run training-worker:test` on Windows or Linux to test the Cloudflare Worker. To see which projects a change affects, run `npx nx show projects --affected --base=origin/main -t test`. GitHub Actions uses that selection to run Windows, Android, and Worker checks independently. The [Android dictation app](apps/android/README.md) and [LAN speech-server scaffold](services/speech-server/README.md) have separate build configuration.
 
 ## Run A Local Transcription Smoke Test
 
