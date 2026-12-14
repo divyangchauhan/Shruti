@@ -1,6 +1,13 @@
 # Shruti speech server
 
-This directory holds the Python package setup for the self-hosted speech server. The build produces a wheel for packaging validation. The CLI, endpoints, and inference backends are future implementation work.
+This directory holds the Python package setup and design documentation for the self-hosted speech server. The build produces a wheel for packaging validation. The CLI, endpoints, and inference backends are upcoming implementation work.
+
+## Documentation
+
+- [Architecture & Protocol (v1)](docs/architecture-and-protocol.md) — pairing flow, HTTP/WebSocket protocol, backends, disk storage, client integration (Windows & Android), and implementation roadmap.
+- [Hardware for a local dictation server](../../docs/research/local-dictation-server-hardware.md) — Raspberry Pi 5 + AI HAT+ 2 vs. dedicated NVIDIA GPU PC analysis, model candidates, and benchmarking plan.
+
+## Build
 
 With Python 3.11 or later and pip installed, run these commands from the repository root:
 
