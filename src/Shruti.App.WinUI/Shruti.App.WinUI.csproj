@@ -40,6 +40,7 @@
         <ProjectReference Include="..\Shruti.Transcription.Abstractions\Shruti.Transcription.Abstractions.csproj" />
         <ProjectReference Include="..\Shruti.Transcription.WhisperCpp\Shruti.Transcription.WhisperCpp.csproj" />
         <ProjectReference Include="..\Shruti.Transcription.OpenVino\Shruti.Transcription.OpenVino.csproj" />
+        <ProjectReference Include="..\Shruti.Transcription.CrispAsr\Shruti.Transcription.CrispAsr.csproj" />
         <ProjectReference Include="..\Shruti.Models\Shruti.Models.csproj" />
         <ProjectReference Include="..\Shruti.Storage\Shruti.Storage.csproj" />
         <ProjectReference Include="..\Shruti.Workflow\Shruti.Workflow.csproj" />

@@ -1659,7 +1659,13 @@ public sealed partial class MainWindow : Window
         string format = model.Id switch
         {
             "openvino-whisper-base-int8" => "8-bit OpenVINO bundle",
-            "whisper-large-v3-turbo-q5" => "5-bit Whisper weights",
+            "whisper-large-v3-turbo-q5" => "5-bit multilingual Whisper weights (English forced)",
+            "whisper-large-v3-turbo-q8" => "8-bit multilingual Whisper weights (English forced)",
+            "qwen3-asr-0.6b-q8" => "8-bit Qwen3-ASR GGUF via CrispASR (multilingual)",
+            "qwen3-asr-1.7b-q4k" => "4-bit Qwen3-ASR imatrix GGUF via CrispASR (strong non-native English)",
+            "cohere-transcribe-2-nano-q8" => "8-bit Cohere Transcribe 2 Nano GGUF via CrispASR",
+            "cohere-transcribe-2-q8" => "8-bit Cohere Transcribe 2 GGUF via CrispASR",
+            "granite-speech-4.1-2b-q4k" => "4-bit IBM Granite Speech 4.1 GGUF via CrispASR (FP16 encoder)",
             _ when model.SizeBytes == _modelCatalog.Models.Min(entry => entry.SizeBytes) => "Smallest download",
             _ => string.Empty
         };
@@ -1677,6 +1683,12 @@ public sealed partial class MainWindow : Window
 
     private static string FormatBytes(long bytes)
     {
+        if (bytes >= 1_000_000_000L)
+        {
+            double gigabytes = bytes / 1_000_000_000d;
+            return $"{gigabytes:0.##} GB";
+        }
+
         double megabytes = bytes / 1_000_000d;
         return $"{megabytes:0.#} MB";
     }

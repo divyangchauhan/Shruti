@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <RootNamespace>Shruti.Transcription.CrispAsr</RootNamespace>
+        <CrispAsrRuntimeDirectory>$(MSBuildThisFileDirectory)..\..\artifacts\crispasr-runtime\Vulkan</CrispAsrRuntimeDirectory>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Shruti.Transcription.Abstractions\Shruti.Transcription.Abstractions.csproj" />
+        <Content Include="$(CrispAsrRuntimeDirectory)\*.exe"
+                 Link="CrispAsrRuntime\%(Filename)%(Extension)"
+                 CopyToOutputDirectory="PreserveNewest"
+                 Condition="Exists('$(CrispAsrRuntimeDirectory)')" />
+        <Content Include="$(CrispAsrRuntimeDirectory)\*.dll"
+                 Link="CrispAsrRuntime\%(Filename)%(Extension)"
+                 CopyToOutputDirectory="PreserveNewest"
+                 Condition="Exists('$(CrispAsrRuntimeDirectory)')" />
+        <Content Include="$(CrispAsrRuntimeDirectory)\LICENSE"
+                 Link="CrispAsrRuntime\LICENSE"
+                 CopyToOutputDirectory="PreserveNewest"
+                 Condition="Exists('$(CrispAsrRuntimeDirectory)\LICENSE')" />
+        <Content Include="$(CrispAsrRuntimeDirectory)\THIRD_PARTY_NOTICES.txt"
+                 Link="CrispAsrRuntime\THIRD_PARTY_NOTICES.txt"
+                 CopyToOutputDirectory="PreserveNewest"
+                 Condition="Exists('$(CrispAsrRuntimeDirectory)\THIRD_PARTY_NOTICES.txt')" />
+    </ItemGroup>
+</Project>
