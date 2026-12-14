@@ -10,6 +10,7 @@ using Shruti.Storage;
 using Shruti.Transcription.Abstractions;
 using Shruti.Transcription.WhisperCpp;
 using Shruti.Transcription.OpenVino;
+using Shruti.Transcription.CrispAsr;
 using Shruti.TranscriptQuality;
 
 namespace Shruti.App.WinUI;
@@ -28,6 +29,7 @@ public sealed class AppComposition
     private readonly WhisperCppTranscriptionProvider whisperCppProvider = new(
         new WhisperCppTranscriptionEngine(new WhisperCppNativeApi()));
     private readonly OpenVinoTranscriptionProvider openVinoProvider = new();
+    private readonly CrispAsrTranscriptionProvider crispAsrProvider = new();
     private readonly TranscriptionOptionsProvider transcriptionOptionsProvider;
     private readonly WindowsTargetFocusService targetFocusService;
     private readonly ITextInsertionService textInsertionService;
@@ -42,7 +44,7 @@ public sealed class AppComposition
         targetFocusService = platformModule.CreateTargetFocusService();
         textInsertionService = platformModule.CreateTextInsertionService();
         ITranscriptionProviderRegistry transcriptionProviderRegistry = new TranscriptionProviderRegistry(
-            [whisperCppProvider, openVinoProvider]);
+            [whisperCppProvider, openVinoProvider, crispAsrProvider]);
         transcriptionOptionsProvider = new TranscriptionOptionsProvider(
             modelCatalog,
             defaultModel,
@@ -60,7 +62,7 @@ public sealed class AppComposition
             audioCaptureService,
             textInsertionService,
             new RoutingTranscriptionProvider(
-                new TranscriptionProviderRegistry([whisperCppProvider, openVinoProvider])),
+                new TranscriptionProviderRegistry([whisperCppProvider, openVinoProvider, crispAsrProvider])),
             qualityPipeline,
             new WhisperCppSpeechActivityDetector(Path.Combine(AppContext.BaseDirectory, "SpeechDetection", "ggml-silero-v6.2.0.bin")));
         var assembly = typeof(AppComposition).Assembly;
@@ -96,6 +98,7 @@ public sealed class AppComposition
             analytics.SetEnabled(false);
             analyticsClient.Dispose();
             qualityPipeline.Dispose();
+            crispAsrProvider.DisposeAsync().AsTask().GetAwaiter().GetResult();
         };
         return window;
     }

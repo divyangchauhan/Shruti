@@ -26,6 +26,7 @@ $nativeLibraryPath = Join-Path $nativeBuildDirectory "$Configuration\shruti_whis
 $openVinoNativeDirectory = Join-Path $root "artifacts\openvino-genai\$Configuration"
 $openVinoGenAiLibraryPath = Join-Path $openVinoNativeDirectory "openvino_genai_c.dll"
 $cleanupRuntimeDirectory = Join-Path $root 'artifacts\local-cleanup\Vulkan'
+$crispAsrRuntimeDirectory = Join-Path $root 'artifacts\crispasr-runtime\Vulkan'
 $packagePath = Join-Path $outputDirectory "Shruti-$Version-$Platform.msix"
 
 function Invoke-CheckedCommand {
@@ -283,6 +284,7 @@ if (-not (Test-Path $openVinoGenAiLibraryPath)) {
 }
 
 & (Join-Path $root 'scripts\prepare-local-cleanup-runtime.ps1')
+& (Join-Path $root 'scripts\prepare-crispasr-runtime.ps1')
 # Resolve generated directories before recursively replacing them.
 foreach ($generatedDirectory in @($publishDirectory, $stageDirectory)) {
     $resolvedGeneratedDirectory = [IO.Path]::GetFullPath($generatedDirectory)
@@ -326,8 +328,12 @@ New-Item -ItemType Directory -Force -Path $appDirectory, $assetDirectory | Out-N
 Copy-Item -Path (Join-Path $publishDirectory "*") -Destination $appDirectory -Recurse -Force
 Copy-Item -LiteralPath $appResourceIndex.FullName -Destination $appDirectory -Force
 Copy-Item -LiteralPath $cleanupRuntimeDirectory -Destination (Join-Path $appDirectory 'CleanupRuntime') -Recurse -Force
+$packagedCrispAsrDirectory = Join-Path $appDirectory 'CrispAsrRuntime'
+New-Item -ItemType Directory -Force -Path $packagedCrispAsrDirectory | Out-Null
+Copy-Item -Path (Join-Path $crispAsrRuntimeDirectory '*') -Destination $packagedCrispAsrDirectory -Recurse -Force
 foreach ($runtimeDependency in @('msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll', 'vcomp140.dll', 'vulkan-1.dll')) {
     Copy-Item -LiteralPath (Join-Path $appDirectory $runtimeDependency) -Destination (Join-Path $appDirectory 'CleanupRuntime') -Force
+    Copy-Item -LiteralPath (Join-Path $appDirectory $runtimeDependency) -Destination $packagedCrispAsrDirectory -Force
 }
 Get-ChildItem $appDirectory -Recurse -Filter "*.pdb" | Remove-Item -Force
 

@@ -100,7 +100,14 @@ try {
         "VFS/ProgramFilesX64/Shruti/CleanupRuntime/vulkan-1.dll",
         "VFS/ProgramFilesX64/Shruti/CleanupRuntime/vcruntime140.dll",
         "VFS/ProgramFilesX64/Shruti/CleanupRuntime/msvcp140.dll",
-        "VFS/ProgramFilesX64/Shruti/CleanupRuntime/llama-LICENSE.txt"
+        "VFS/ProgramFilesX64/Shruti/CleanupRuntime/llama-LICENSE.txt",
+        "VFS/ProgramFilesX64/Shruti/CrispAsrRuntime/crispasr.exe",
+        "VFS/ProgramFilesX64/Shruti/CrispAsrRuntime/ggml-vulkan.dll",
+        "VFS/ProgramFilesX64/Shruti/CrispAsrRuntime/ggml-cpu.dll",
+        "VFS/ProgramFilesX64/Shruti/CrispAsrRuntime/vulkan-1.dll",
+        "VFS/ProgramFilesX64/Shruti/CrispAsrRuntime/vcruntime140.dll",
+        "VFS/ProgramFilesX64/Shruti/CrispAsrRuntime/msvcp140.dll",
+        "VFS/ProgramFilesX64/Shruti/CrispAsrRuntime/LICENSE"
     )
     foreach ($requiredEntry in $requiredEntries) {
         if ($entryNames -notcontains $requiredEntry) {

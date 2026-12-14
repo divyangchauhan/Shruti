@@ -12,28 +12,53 @@ public sealed class ModelCatalogTests : IDisposable
     private readonly string _rootPath = Path.Combine(Path.GetTempPath(), "Shruti.Tests", Guid.NewGuid().ToString("N"));
 
     [Fact]
-    public void RecommendedCatalog_ContainsVerifiedWhisperCppAndOpenVinoModels()
+    public void RecommendedCatalog_ContainsVerifiedWhisperCppOpenVinoAndCrispAsrModels()
     {
         ModelCatalog catalog = RecommendedModelCatalog.Create();
 
         Assert.Equal(1, catalog.SchemaVersion);
-        Assert.Equal(5, catalog.Models.Count);
-        Assert.All(catalog.Models.Where(model => model.ProviderId == "whisper.cpp" && model.IsRecommended), model =>
+        Assert.Equal(11, catalog.Models.Count);
+        Assert.All(catalog.Models.Where(model => model.ProviderId == "whisper.cpp"), model =>
         {
             Assert.True(model.IsRecommended);
             Assert.Equal("whisper.cpp", model.ProviderId);
             Assert.Equal(ModelFileFormat.Ggml, model.FileFormat);
-            Assert.Equal(ModelHashAlgorithm.Sha1, model.Integrity?.Algorithm);
+            Assert.NotNull(model.Integrity);
             Assert.Equal("huggingface.co", model.DownloadUri?.Host);
             Assert.Contains(ComputeBackend.Cpu, model.SupportedBackends);
             Assert.Contains(ComputeBackend.Gpu, model.SupportedBackends);
             Assert.DoesNotContain(ComputeBackend.Npu, model.SupportedBackends);
         });
 
-        ModelCatalogEntry turbo = catalog.GetRequiredModel("whisper-large-v3-turbo-q5");
-        Assert.False(turbo.IsRecommended);
-        Assert.Equal(574_041_195, turbo.SizeBytes);
-        Assert.Equal(ModelHashAlgorithm.Sha256, turbo.Integrity?.Algorithm);
+        ModelCatalogEntry turboQ5 = catalog.GetRequiredModel("whisper-large-v3-turbo-q5");
+        Assert.True(turboQ5.IsRecommended);
+        Assert.Equal(574_041_195, turboQ5.SizeBytes);
+        Assert.Equal(ModelHashAlgorithm.Sha256, turboQ5.Integrity?.Algorithm);
+
+        ModelCatalogEntry turboQ8 = catalog.GetRequiredModel("whisper-large-v3-turbo-q8");
+        Assert.True(turboQ8.IsRecommended);
+        Assert.Equal(874_188_075, turboQ8.SizeBytes);
+        Assert.Equal(ModelHashAlgorithm.Sha256, turboQ8.Integrity?.Algorithm);
+
+        string[] crispAsrModelIds =
+        [
+            "qwen3-asr-0.6b-q8",
+            "qwen3-asr-1.7b-q4k",
+            "cohere-transcribe-2-nano-q8",
+            "cohere-transcribe-2-q8",
+            "granite-speech-4.1-2b-q4k"
+        ];
+        foreach (string modelId in crispAsrModelIds)
+        {
+            ModelCatalogEntry model = catalog.GetRequiredModel(modelId);
+            Assert.Equal("crispasr", model.ProviderId);
+            Assert.Equal(ModelFileFormat.Gguf, model.FileFormat);
+            Assert.Equal(ModelHashAlgorithm.Sha256, model.Integrity?.Algorithm);
+            Assert.Equal("huggingface.co", model.DownloadUri?.Host);
+            Assert.Contains(ComputeBackend.Gpu, model.SupportedBackends);
+            Assert.Contains(ComputeBackend.Cpu, model.SupportedBackends);
+            Assert.DoesNotContain(ComputeBackend.Npu, model.SupportedBackends);
+        }
 
         ModelCatalogEntry openVino = catalog.GetRequiredModel("openvino-whisper-base-int8");
         Assert.Equal("openvino-genai", openVino.ProviderId);

@@ -30,5 +30,6 @@
         <ProjectReference Include="..\..\src\Shruti.Storage\Shruti.Storage.csproj" />
         <ProjectReference Include="..\..\src\Shruti.Transcription.Abstractions\Shruti.Transcription.Abstractions.csproj" />
         <ProjectReference Include="..\..\src\Shruti.Transcription.WhisperCpp\Shruti.Transcription.WhisperCpp.csproj" />
+        <ProjectReference Include="..\..\src\Shruti.Transcription.CrispAsr\Shruti.Transcription.CrispAsr.csproj" />
     </ItemGroup>
 </Project>
