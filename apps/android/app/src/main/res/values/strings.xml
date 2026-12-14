@@ -1,4 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Shruti</string>
+    <string name="keyboard_name">Shruti voice typing</string>
+    <string name="app_intro">Dictate into another app with the Shruti keyboard.</string>
+    <string name="keyboard_setup">Keyboard setup</string>
+    <string name="allow_microphone">Allow microphone</string>
+    <string name="microphone_allowed">Microphone allowed</string>
+    <string name="enable_keyboard">Enable Shruti keyboard</string>
+    <string name="choose_keyboard">Choose keyboard</string>
+    <string name="try_dictation">Try dictation</string>
+    <string name="preview_hint">Your dictation appears here</string>
+    <string name="on_device_note">Speech recognition runs on this device using Android’s speech service.</string>
+    <string name="preview_ready">Start dictation and say a short phrase.</string>
+    <string name="keyboard_ready">Start dictation to type into this field.</string>
+    <string name="start_dictation">Start dictation</string>
+    <string name="stop_dictation">Stop dictation</string>
+    <string name="switch_keyboard">Switch keyboard</string>
+    <string name="dictation_starting">Starting microphone…</string>
+    <string name="dictation_listening">Listening…</string>
+    <string name="dictation_processing">Finishing dictation…</string>
+    <string name="dictation_inserted">Text inserted.</string>
+    <string name="microphone_needed">Allow microphone access to dictate.</string>
+    <string name="keyboard_permission_needed">Allow microphone access in Shruti first.</string>
+    <string name="open_shruti">Open Shruti</string>
+    <string name="recognizer_unavailable">Android’s on-device speech service is unavailable on this device.</string>
+    <string name="offline_language_unavailable">This language isn’t available offline. Check your device’s speech language settings.</string>
+    <string name="recognizer_busy">Android’s speech service is busy. Try again.</string>
+    <string name="no_speech">No speech detected. Try again.</string>
+    <string name="dictation_failed">Android couldn’t finish this dictation. Try again.</string>
+    <string name="dictation_target_changed">The text field changed or closed. Dictation was discarded.</string>
+    <string name="use_another_keyboard">Switch keyboards to type in this field.</string>
 </resources>
