@@ -16,6 +16,7 @@ using Shruti.Models;
 using Shruti.Platform.Windows;
 using Shruti.Storage;
 using Shruti.Transcription.Abstractions;
+using Shruti.Transcription.CloudApi;
 using Shruti.TranscriptQuality;
 using Windows.Storage.Pickers;
 using WinRT.Interop;
@@ -43,6 +44,8 @@ public sealed partial class MainWindow : Window
     private readonly WindowsGlobalTriggerService _triggerService;
     private readonly WindowsTrayIconService _trayIconService;
     private readonly IWindowsWindowVisibility _windowVisibility;
+    private readonly CloudTranscriptionAdapterRegistry? _cloudAdapterRegistry;
+    private readonly ICloudApiKeyStore? _cloudApiKeyStore;
     private readonly WindowsWindowMessageHost _windowMessageHost;
     private readonly DictationTriggerDispatcher _triggerDispatcher;
     private readonly CancellationTokenSource _triggerDispatchCancellation = new();
@@ -70,6 +73,7 @@ public sealed partial class MainWindow : Window
     private IReadOnlyList<InstalledModel> _installedModels = [];
     private IReadOnlyDictionary<string, IReadOnlySet<ComputeBackend>> _availableBackendsByModel =
         new Dictionary<string, IReadOnlySet<ComputeBackend>>(StringComparer.Ordinal);
+    private HashSet<string> _readyRemoteModelIds = new(StringComparer.Ordinal);
     private ComputeBackend _modelBackendFilter = ComputeBackend.Auto;
     private ShrutiSettings _settings = ShrutiSettings.Default;
     private Guid? _observedRun;
@@ -86,7 +90,9 @@ public sealed partial class MainWindow : Window
         WindowsTargetFocusService targetFocusService,
         WindowsGlobalTriggerService triggerService,
         WindowsTrayIconService trayIconService,
-        IWindowsWindowVisibility windowVisibility)
+        IWindowsWindowVisibility windowVisibility,
+        CloudTranscriptionAdapterRegistry? cloudAdapterRegistry = null,
+        ICloudApiKeyStore? cloudApiKeyStore = null)
     {
         InitializeComponent();
         ReplaceSelectionMenuItem.RegisterPropertyChangedCallback(ToggleMenuFlyoutItem.IsCheckedProperty, (_, _) =>
@@ -113,6 +119,8 @@ public sealed partial class MainWindow : Window
         _trayIconService = trayIconService ?? throw new ArgumentNullException(nameof(trayIconService));
         _trayIconService.SetDarkTheme(Root.ActualTheme == ElementTheme.Dark);
         _windowVisibility = windowVisibility ?? throw new ArgumentNullException(nameof(windowVisibility));
+        _cloudAdapterRegistry = cloudAdapterRegistry;
+        _cloudApiKeyStore = cloudApiKeyStore;
         _floatingBars = new FloatingBarManager(_windowVisibility);
         _floatingBars.TriggerRequested += async (_, _) =>
             await RaiseTriggerAsync(DictationTriggerKind.FloatingButton, "floating-pill");
@@ -1236,7 +1244,8 @@ public sealed partial class MainWindow : Window
                 _modelBackendFilter,
                 GetAvailableBackends(model)))
             .OrderByDescending(model => model.Id == _settings.SelectedModelId)
-            .ThenByDescending(model => FindInstalledModel(model.Id) is not null)
+            .ThenBy(model => model.IsRemoteApi)
+            .ThenByDescending(model => IsModelReadyForUse(model))
             .ThenBy(model => model.SizeBytes)
             .ToArray();
         if (!_isModelOperationRunning)
@@ -1294,14 +1303,47 @@ public sealed partial class MainWindow : Window
 
     private ModelCatalogRow CreateModelCard(ModelCatalogEntry model)
     {
-        bool isInstalled = FindInstalledModel(model.Id) is not null;
+        bool isInstalled = IsModelReadyForUse(model);
         bool isSelected = string.Equals(_settings.SelectedModelId, model.Id, StringComparison.Ordinal);
         string language = model.LanguageHint == "en" ? "English" : model.LanguageHint.ToUpperInvariant();
-        string metadata = $"{FormatBytes(model.SizeBytes)} · {language}";
+        string metadata = model.IsRemoteApi
+            ? (isInstalled ? $"Cloud API · {language}" : $"Cloud API · {language} · API key required")
+            : $"{FormatBytes(model.SizeBytes)} · {language}";
         if (!isInstalled && model.IsBundle) metadata += " · Download only";
         var row = new ModelCatalogRow(model.DisplayName, metadata, ModelListPanel.Children.Count > 0);
         SetModelDetails(row, model);
         row.SetState(isInstalled, isInstalled && isSelected);
+        if (model.IsRemoteApi)
+        {
+            if (!isInstalled)
+            {
+                var configure = new Button
+                {
+                    Content = "Configure",
+                    IsEnabled = !_isModelOperationRunning
+                };
+                AutomationProperties.SetName(configure, $"Configure {model.DisplayName}");
+                ToolTipService.SetToolTip(configure, "Configure API key and endpoint below.");
+                configure.Click += (_, _) =>
+                    CloudApiControl.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0 });
+                row.AddAction(configure);
+            }
+            else if (!isSelected)
+            {
+                var select = new Button
+                {
+                    Tag = model.Id,
+                    Content = "Set active",
+                    IsEnabled = !_isModelOperationRunning
+                };
+                AutomationProperties.SetName(select, $"Use {model.DisplayName}");
+                ToolTipService.SetToolTip(select, $"Use {model.DisplayName} for dictation.");
+                select.Click += SelectModelButton_Click;
+                row.AddAction(select);
+            }
+
+            return row;
+        }
         if (!isInstalled)
         {
             if (!model.IsBundle)
@@ -1367,9 +1409,15 @@ public sealed partial class MainWindow : Window
             ComputeBackend.Npu => ("ShrutiNpuBrush", "ShrutiNpuSoftBrush"),
             ComputeBackend.Gpu => ("ShrutiGpuBrush", "ShrutiGpuSoftBrush"),
             ComputeBackend.Cpu => ("ShrutiCpuBrush", "ShrutiCpuSoftBrush"),
+            ComputeBackend.Cloud => ("ShrutiAccentBrush", "ShrutiGpuSoftBrush"),
             _ => ("ShrutiTextSecondaryBrush", "ShrutiSunkenBrush")
         };
     }
+
+    private bool IsModelReadyForUse(ModelCatalogEntry model) =>
+        model.IsRemoteApi
+            ? _readyRemoteModelIds.Contains(model.Id)
+            : FindInstalledModel(model.Id) is not null;
 
     private InstalledModel? FindInstalledModel(string modelId)
     {
@@ -1428,7 +1476,7 @@ public sealed partial class MainWindow : Window
     private async void SelectModelButton_Click(object sender, RoutedEventArgs e)
     {
         if (TryGetModelFromSender(sender, out ModelCatalogEntry model) &&
-            FindInstalledModel(model.Id) is not null)
+            IsModelReadyForUse(model))
         {
             if (await SetSelectedModelAsync(model.Id))
             {
@@ -1644,12 +1692,15 @@ public sealed partial class MainWindow : Window
     private void UpdateSelectedModelStatus()
     {
         ModelCatalogEntry selected = _transcriptionOptionsProvider.GetSelectedModelEntry(_settings);
-        InstalledModel? installed = FindInstalledModel(selected.Id);
-        SelectedModelStatusText.Text = installed is null ? $"{selected.DisplayName} · not installed" : selected.DisplayName;
+        bool ready = IsModelReadyForUse(selected);
+        SelectedModelStatusText.Text = ready
+            ? selected.DisplayName
+            : selected.IsRemoteApi ? $"{selected.DisplayName} · API key required" : $"{selected.DisplayName} · not installed";
         string? resolved = _resolvedBackend?.ToString().ToUpperInvariant();
-        ProcessorResolutionText.Text = installed is null
-            ? "Install this model first. Auto chooses a compatible processor."
+        ProcessorResolutionText.Text = !ready
+            ? (selected.IsRemoteApi ? "Configure this provider's API key below." : "Install this model first. Auto chooses a compatible processor.")
             : resolved is null ? "No processor ready for this model."
+            : selected.IsRemoteApi ? "Audio will be sent to this Cloud API provider."
             : _settings.BackendPreference == ComputeBackend.Auto ? $"Auto will use {resolved} on this PC."
             : $"Set to use {resolved} on this PC.";
     }
@@ -1825,6 +1876,23 @@ public sealed partial class MainWindow : Window
                 _transcriptionOptionsProvider.ApplySettings(_settings);
                 QualityControl.Configure(_settingsRepository, _settings.TranscriptQuality, _modelManager.ModelsDirectory);
                 QualityControl.SettingsChanged += (_, _) => _settings = _settings with { TranscriptQuality = QualityControl.Settings };
+                if (_cloudAdapterRegistry is not null && _cloudApiKeyStore is not null)
+                {
+                    CloudApiControl.Configure(
+                        _cloudAdapterRegistry,
+                        _cloudApiKeyStore,
+                        () => _settings.CloudApiProviders,
+                        SaveCloudProviderPreferenceAsync);
+                    CloudApiControl.ConfigurationChanged += async (_, _) =>
+                    {
+                        await RefreshComputeAvailabilityAsync();
+                        await RefreshTranscriptionReadinessAsync();
+                    };
+                }
+                else
+                {
+                    CloudApiControl.Visibility = Visibility.Collapsed;
+                }
                 ApplySettingsToControls(_settings);
                 _controller.SetInsertionMode(_settings.InsertionMode);
                 _controller.SetAudioInputDevice(_settings.AudioInputDeviceId);
@@ -2221,7 +2289,8 @@ public sealed partial class MainWindow : Window
             _resolvedBackend = readiness.CanProceed ? readiness.SelectedBackend : null;
 
             _sidebarModelName = model.DisplayName;
-            bool installed = FindInstalledModel(model.Id) is not null;
+            ModelCatalogEntry selectedEntry = _transcriptionOptionsProvider.GetSelectedModelEntry(_settings);
+            bool installed = IsModelReadyForUse(selectedEntry);
             SetModelAvailability(installed);
             HistoryPage.SetModelInstalled(installed);
             ActiveBackendText.Text = readiness.CanProceed
@@ -2247,15 +2316,33 @@ public sealed partial class MainWindow : Window
     private async Task RefreshComputeAvailabilityAsync()
     {
         var availability = new Dictionary<string, IReadOnlySet<ComputeBackend>>(StringComparer.Ordinal);
+        var readyRemote = new HashSet<string>(StringComparer.Ordinal);
         foreach (ModelCatalogEntry model in _modelCatalog.Models)
         {
             availability[model.Id] = await _transcriptionOptionsProvider
                 .GetAvailableBackendsAsync(model, CancellationToken.None);
+            if (model.IsRemoteApi &&
+                await _transcriptionOptionsProvider.CanRunModelAsync(model, ComputeBackend.Cloud, CancellationToken.None))
+            {
+                readyRemote.Add(model.Id);
+            }
         }
 
         _availableBackendsByModel = availability;
+        _readyRemoteModelIds = readyRemote;
         UpdateComputeButtons();
         RenderModelCatalog();
+    }
+
+    private async Task SaveCloudProviderPreferenceAsync(string providerId, CloudProviderPreference preference)
+    {
+        var updated = new CloudProviderPreferenceMap(_settings.CloudApiProviders)
+        {
+            [providerId] = preference
+        };
+        _settings = _settings with { CloudApiProviders = updated };
+        _transcriptionOptionsProvider.ApplySettings(_settings);
+        await _settingsRepository.SaveAsync(_settings, CancellationToken.None);
     }
 
     private async Task NormalizeActiveBackendPreferenceAsync()

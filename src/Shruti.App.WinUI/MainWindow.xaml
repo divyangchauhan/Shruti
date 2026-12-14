@@ -323,6 +323,7 @@
                                     <RadioMenuFlyoutItem Text="Works with NPU" Tag="Npu" Click="CatalogFilter_Click" />
                                     <RadioMenuFlyoutItem Text="Works with GPU" Tag="Gpu" Click="CatalogFilter_Click" />
                                     <RadioMenuFlyoutItem Text="Works with CPU" Tag="Cpu" Click="CatalogFilter_Click" />
+                                    <RadioMenuFlyoutItem Text="Cloud API" Tag="Cloud" Click="CatalogFilter_Click" />
                                 </MenuFlyout>
                             </DropDownButton.Flyout>
                         </DropDownButton>
@@ -347,6 +348,7 @@
                             <ComboBoxItem Content="NPU" Tag="Npu" />
                             <ComboBoxItem Content="GPU" Tag="Gpu" />
                             <ComboBoxItem Content="CPU" Tag="Cpu" />
+                            <ComboBoxItem Content="Cloud" Tag="Cloud" />
                         </ComboBox>
                         <TextBlock x:Name="ActiveBackendText" Text="Checking readiness" />
                         <TextBlock x:Name="BackendReadinessText" AutomationProperties.LiveSetting="Polite" Text="Backend readiness has not been checked yet." />
@@ -375,6 +377,7 @@
                             </Grid>
                         </StackPanel>
                     </Border>
+                    <local:CloudApiProvidersControl x:Name="CloudApiControl" Margin="0,28,0,0" />
                     <local:TranscriptQualityControl x:Name="QualityControl" Margin="0,28,0,0" />
                 </StackPanel>
             </ScrollViewer>

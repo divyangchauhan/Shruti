@@ -155,6 +155,7 @@ jobs:
           - WhisperCppTranscriptionEngineTests
           - WhisperCppTranscriptionProviderTests
           - CrispAsrTranscriptionProviderTests
+          - CloudApiTranscriptionProviderTests
           - ModelCatalogTests
           - TranscriptionReadinessServiceTests
           - WasapiAudioCaptureSourceTests

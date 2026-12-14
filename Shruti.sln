@@ -37,6 +37,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shruti.TranscriptQuality", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shruti.Transcription.CrispAsr", "src\Shruti.Transcription.CrispAsr\Shruti.Transcription.CrispAsr.csproj", "{52848C48-1F64-4C8C-866F-9996E8F1ECC7}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shruti.Transcription.CloudApi", "src\Shruti.Transcription.CloudApi\Shruti.Transcription.CloudApi.csproj", "{C4BC6D8E-7254-469B-B7E7-5813C9389139}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -227,6 +229,18 @@ Global
 		{52848C48-1F64-4C8C-866F-9996E8F1ECC7}.Release|Any CPU.Build.0 = Release|x64
 		{52848C48-1F64-4C8C-866F-9996E8F1ECC7}.Release|x86.ActiveCfg = Release|x64
 		{52848C48-1F64-4C8C-866F-9996E8F1ECC7}.Release|x86.Build.0 = Release|x64
+		{C4BC6D8E-7254-469B-B7E7-5813C9389139}.Debug|x64.ActiveCfg = Debug|x64
+		{C4BC6D8E-7254-469B-B7E7-5813C9389139}.Debug|x64.Build.0 = Debug|x64
+		{C4BC6D8E-7254-469B-B7E7-5813C9389139}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{C4BC6D8E-7254-469B-B7E7-5813C9389139}.Debug|Any CPU.Build.0 = Debug|x64
+		{C4BC6D8E-7254-469B-B7E7-5813C9389139}.Debug|x86.ActiveCfg = Debug|x64
+		{C4BC6D8E-7254-469B-B7E7-5813C9389139}.Debug|x86.Build.0 = Debug|x64
+		{C4BC6D8E-7254-469B-B7E7-5813C9389139}.Release|x64.ActiveCfg = Release|x64
+		{C4BC6D8E-7254-469B-B7E7-5813C9389139}.Release|x64.Build.0 = Release|x64
+		{C4BC6D8E-7254-469B-B7E7-5813C9389139}.Release|Any CPU.ActiveCfg = Release|x64
+		{C4BC6D8E-7254-469B-B7E7-5813C9389139}.Release|Any CPU.Build.0 = Release|x64
+		{C4BC6D8E-7254-469B-B7E7-5813C9389139}.Release|x86.ActiveCfg = Release|x64
+		{C4BC6D8E-7254-469B-B7E7-5813C9389139}.Release|x86.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -236,5 +250,6 @@ Global
 		{BF7B75BA-37BD-49E1-B570-57BB0D34CB75} = {07C2787E-EAC7-C090-1BA3-A61EC2A24D84}
 		{DF6DDDD3-1098-40D4-9427-2CEB1EE68787} = {2AF46C1A-224C-44E5-860D-2490B15842F0}
 		{52848C48-1F64-4C8C-866F-9996E8F1ECC7} = {2AF46C1A-224C-44E5-860D-2490B15842F0}
+		{C4BC6D8E-7254-469B-B7E7-5813C9389139} = {2AF46C1A-224C-44E5-860D-2490B15842F0}
 	EndGlobalSection
 EndGlobal

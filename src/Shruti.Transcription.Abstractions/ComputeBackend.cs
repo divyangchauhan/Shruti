@@ -5,5 +5,6 @@ public enum ComputeBackend
     Auto,
     Npu,
     Gpu,
-    Cpu
+    Cpu,
+    Cloud
 }

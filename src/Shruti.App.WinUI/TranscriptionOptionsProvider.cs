@@ -1,6 +1,7 @@
 using Shruti.Models;
 using Shruti.Storage;
 using Shruti.Transcription.Abstractions;
+using Shruti.Transcription.CloudApi;
 
 namespace Shruti.App.WinUI;
 
@@ -133,6 +134,23 @@ public sealed class TranscriptionOptionsProvider
             model.LanguageHint,
             model.SizeBytes,
             model.SupportedBackends.ToHashSet());
+    }
+
+    public CloudProviderEndpointConfig? GetCloudProviderEndpointConfig(string providerId)
+    {
+        ShrutiSettings settings;
+        lock (_settingsSync)
+        {
+            settings = _settings;
+        }
+
+        if (settings.CloudApiProviders is not null &&
+            settings.CloudApiProviders.TryGetValue(providerId, out CloudProviderPreference? pref))
+        {
+            return new CloudProviderEndpointConfig(pref.BaseUrlOverride, pref.CustomModelId);
+        }
+
+        return null;
     }
 
     public async Task<IReadOnlySet<ComputeBackend>> GetAvailableBackendsAsync(

@@ -17,6 +17,8 @@ public sealed record ModelCatalogEntry(
     IReadOnlyList<ModelArtifact>? Artifacts = null)
 {
     public bool IsBundle => Artifacts is { Count: > 0 };
+
+    public bool IsRemoteApi => FileFormat == ModelFileFormat.RemoteApi;
 }
 
 public sealed record ModelArtifact(

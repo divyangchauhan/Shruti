@@ -35,6 +35,8 @@ public sealed class AppDataPaths
 
     public string DatabaseFilePath => Path.Combine(RootPath, "shruti.db");
 
+    public string CloudApiKeyStorePath => Path.Combine(SettingsDirectory, "cloud-api-keys.dat");
+
     public static AppDataPaths CreateDefault()
     {
         string localApplicationData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
