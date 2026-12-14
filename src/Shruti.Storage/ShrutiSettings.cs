@@ -40,6 +40,8 @@ public sealed record ShrutiSettings
 
     public string? FloatingBarMonitorId { get; init; }
 
+    public CloudProviderPreferenceMap CloudApiProviders { get; init; } = new();
+
     public TriggerConfiguration TriggerConfiguration { get; init; } = new(
         EnableGlobalHotkey: false,
         EnablePushToTalk: true,

@@ -1,0 +1,54 @@
+<UserControl x:Class="Shruti.App.WinUI.CloudApiProvidersControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="10">
+        <TextBlock Text="Cloud API providers (optional)" FontSize="19" FontWeight="SemiBold" />
+        <TextBlock Text="Connect an external speech-to-text API such as ElevenLabs, OpenAI, Deepgram, AssemblyAI, or any OpenAI-compatible server. Audio is only sent externally when a Cloud API model is selected."
+                   Foreground="{ThemeResource ShrutiTextSecondaryBrush}"
+                   TextWrapping="Wrap" />
+        <Border Background="{ThemeResource ShrutiCardBrush}"
+                BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="18,14">
+            <StackPanel Spacing="12">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ComboBox x:Name="ProviderComboBox"
+                              Header="Provider"
+                              HorizontalAlignment="Stretch"
+                              SelectionChanged="ProviderComboBox_SelectionChanged" />
+                    <TextBlock x:Name="KeyStatusText"
+                               Grid.Column="1"
+                               VerticalAlignment="Bottom"
+                               Margin="0,0,0,6"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="{ThemeResource ShrutiTextSecondaryBrush}"
+                               Text="Not configured" />
+                </Grid>
+                <PasswordBox x:Name="ApiKeyBox"
+                             Header="API key (stored encrypted with Windows DPAPI)"
+                             PlaceholderText="Enter API key" />
+                <TextBox x:Name="BaseUrlBox"
+                         Header="Base URL override (optional)"
+                         PlaceholderText="Default provider endpoint" />
+                <TextBox x:Name="CustomModelIdBox"
+                         Header="Custom model ID override (optional)"
+                         PlaceholderText="Leave blank to use the selected model's default ID" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="SaveButton" Content="Save provider" Click="SaveButton_Click" />
+                    <Button x:Name="ClearKeyButton" Content="Clear saved key" Click="ClearKeyButton_Click" />
+                </StackPanel>
+                <TextBlock x:Name="StatusText"
+                           FontSize="13"
+                           Foreground="{ThemeResource ShrutiTextSecondaryBrush}"
+                           AutomationProperties.LiveSetting="Polite"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

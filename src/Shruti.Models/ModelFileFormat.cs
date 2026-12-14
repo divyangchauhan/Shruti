@@ -4,5 +4,6 @@ public enum ModelFileFormat
 {
     Ggml,
     Gguf,
-    OpenVinoIr
+    OpenVinoIr,
+    RemoteApi
 }

@@ -10,6 +10,7 @@ using Shruti.Storage;
 using Shruti.Transcription.Abstractions;
 using Shruti.Transcription.WhisperCpp;
 using Shruti.Transcription.OpenVino;
+using Shruti.Transcription.CloudApi;
 using Shruti.TranscriptQuality;
 
 namespace Shruti.App.WinUI;
@@ -21,19 +22,29 @@ public sealed class AppComposition
     private readonly WindowsPlatformModule platformModule = new();
     private readonly ISettingsRepository settingsRepository = new StorageModule().CreateSettingsRepository();
     private readonly AppDataPaths appDataPaths = AppDataPaths.CreateDefault();
-    private readonly ModelCatalog modelCatalog = RecommendedModelCatalog.Create();
+    private readonly CloudTranscriptionAdapterRegistry cloudAdapterRegistry = CloudTranscriptionAdapterRegistry.CreateDefault();
+    private readonly ICloudApiKeyStore cloudApiKeyStore;
+    private readonly ModelCatalog modelCatalog;
     private readonly HttpClient modelHttpClient = new();
+    private readonly HttpClient cloudApiHttpClient = new() { Timeout = TimeSpan.FromMinutes(2) };
     private readonly IModelManager modelManager;
     private readonly ModelCatalogEntry defaultModel;
     private readonly WhisperCppTranscriptionProvider whisperCppProvider = new(
         new WhisperCppTranscriptionEngine(new WhisperCppNativeApi()));
     private readonly OpenVinoTranscriptionProvider openVinoProvider = new();
+    private readonly CloudApiTranscriptionProvider cloudApiProvider;
     private readonly TranscriptionOptionsProvider transcriptionOptionsProvider;
     private readonly WindowsTargetFocusService targetFocusService;
     private readonly ITextInsertionService textInsertionService;
 
     public AppComposition()
     {
+        cloudApiKeyStore = new DpapiCloudApiKeyStore(appDataPaths.CloudApiKeyStorePath);
+        ModelCatalog localCatalog = RecommendedModelCatalog.Create();
+        modelCatalog = new ModelCatalog(
+            localCatalog.SchemaVersion,
+            localCatalog.Revision,
+            [.. localCatalog.Models, .. cloudAdapterRegistry.CreateModelCatalogEntries()]);
         defaultModel = modelCatalog.GetRequiredModel(ShrutiSettings.DefaultModelId);
         modelManager = new ModelManager(
             appDataPaths.ModelsDirectory,
@@ -41,8 +52,13 @@ public sealed class AppComposition
             new ModelIntegrityVerifier());
         targetFocusService = platformModule.CreateTargetFocusService();
         textInsertionService = platformModule.CreateTextInsertionService();
+        cloudApiProvider = new CloudApiTranscriptionProvider(
+            cloudAdapterRegistry,
+            cloudApiKeyStore,
+            providerId => transcriptionOptionsProvider?.GetCloudProviderEndpointConfig(providerId),
+            cloudApiHttpClient);
         ITranscriptionProviderRegistry transcriptionProviderRegistry = new TranscriptionProviderRegistry(
-            [whisperCppProvider, openVinoProvider]);
+            [whisperCppProvider, openVinoProvider, cloudApiProvider]);
         transcriptionOptionsProvider = new TranscriptionOptionsProvider(
             modelCatalog,
             defaultModel,
@@ -60,7 +76,7 @@ public sealed class AppComposition
             audioCaptureService,
             textInsertionService,
             new RoutingTranscriptionProvider(
-                new TranscriptionProviderRegistry([whisperCppProvider, openVinoProvider])),
+                new TranscriptionProviderRegistry([whisperCppProvider, openVinoProvider, cloudApiProvider])),
             qualityPipeline,
             new WhisperCppSpeechActivityDetector(Path.Combine(AppContext.BaseDirectory, "SpeechDetection", "ggml-silero-v6.2.0.bin")));
         var assembly = typeof(AppComposition).Assembly;
@@ -90,11 +106,14 @@ public sealed class AppComposition
             targetFocusService,
             platformModule.CreateGlobalTriggerService(),
             platformModule.CreateTrayIconService(targetFocusService),
-            platformModule.CreateWindowVisibility());
+            platformModule.CreateWindowVisibility(),
+            cloudAdapterRegistry,
+            cloudApiKeyStore);
         window.Closed += (_, _) =>
         {
             analytics.SetEnabled(false);
             analyticsClient.Dispose();
+            cloudApiHttpClient.Dispose();
             qualityPipeline.Dispose();
         };
         return window;

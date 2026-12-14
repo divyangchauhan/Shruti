@@ -31,7 +31,7 @@
         "displayName": { "type": "string", "minLength": 1 },
         "providerId": { "type": "string", "minLength": 1 },
         "localFileName": { "type": "string", "pattern": "^[^\\\\/]+$" },
-        "fileFormat": { "enum": ["Ggml", "Gguf", "OpenVinoIr"] },
+        "fileFormat": { "enum": ["Ggml", "Gguf", "OpenVinoIr", "RemoteApi"] },
         "languageHint": { "type": "string", "minLength": 1 },
         "sizeBytes": { "type": "integer", "minimum": 0 },
         "downloadUri": { "type": ["string", "null"], "format": "uri" },
@@ -46,7 +46,7 @@
         "supportedBackends": {
           "type": "array",
           "minItems": 1,
-          "items": { "enum": ["Auto", "Npu", "Gpu", "Cpu"] }
+          "items": { "enum": ["Auto", "Npu", "Gpu", "Cpu", "Cloud"] }
         },
         "isRecommended": { "type": "boolean" },
         "isBundle": { "type": "boolean" },

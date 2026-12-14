@@ -154,6 +154,7 @@ jobs:
           - TranscriptExportServiceTests
           - WhisperCppTranscriptionEngineTests
           - WhisperCppTranscriptionProviderTests
+          - CloudApiTranscriptionProviderTests
           - WasapiAudioCaptureSourceTests
           - WindowsAudioCaptureServiceTests
           - WindowsGlobalTriggerServiceTests
