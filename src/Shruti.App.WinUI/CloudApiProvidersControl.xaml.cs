@@ -54,6 +54,24 @@ public sealed partial class CloudApiProvidersControl : UserControl
         LoadSelectedProviderFields();
     }
 
+    internal void SelectProvider(string providerId)
+    {
+        if (string.IsNullOrWhiteSpace(providerId))
+        {
+            return;
+        }
+
+        for (int index = 0; index < ProviderComboBox.Items.Count; index++)
+        {
+            if (ProviderComboBox.Items[index] is ComboBoxItem { Tag: string tag } &&
+                string.Equals(tag, providerId, StringComparison.OrdinalIgnoreCase))
+            {
+                ProviderComboBox.SelectedIndex = index;
+                return;
+            }
+        }
+    }
+
     private void ProviderComboBox_SelectionChanged(object sender, SelectionChangedEventArgs args)
     {
         if (!_isPopulating)

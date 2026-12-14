@@ -26,7 +26,7 @@ public sealed class AppComposition
     private readonly CloudTranscriptionAdapterRegistry cloudAdapterRegistry = CloudTranscriptionAdapterRegistry.CreateDefault();
     private readonly ICloudApiKeyStore cloudApiKeyStore;
     private readonly ModelCatalog modelCatalog;
-    private readonly HttpClient modelHttpClient = new();
+    private readonly HttpClient modelHttpClient = new() { Timeout = Timeout.InfiniteTimeSpan };
     private readonly HttpClient cloudApiHttpClient = new() { Timeout = TimeSpan.FromMinutes(2) };
     private readonly IModelManager modelManager;
     private readonly ModelCatalogEntry defaultModel;

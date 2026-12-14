@@ -399,14 +399,26 @@ public sealed partial class MainWindow : Window
         OnboardingMicrophoneButton.Content = "Retry microphone check";
     }
 
+    private void OnboardingSkipModelButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isOnboardingModelOperation) return;
+        SetOnboardingStep(3);
+    }
+
     private async void OnboardingModelActionButton_Click(object sender, RoutedEventArgs e)
     {
         if (_isOnboardingModelOperation || SetupSpeechModels.SelectedItem is not ListViewItem { Tag: ModelCatalogEntry model })
             return;
 
+        if (model.IsRemoteApi)
+        {
+            SetOnboardingStep(3);
+            return;
+        }
+
         _isOnboardingModelOperation = true;
         ModelInstallError.IsOpen = false;
-        SetupSpeechModels.IsEnabled = OnboardingModelActionButton.IsEnabled = false;
+        SetupSpeechModels.IsEnabled = OnboardingModelActionButton.IsEnabled = OnboardingSkipModelButton.IsEnabled = false;
         try
         {
             bool selected;
@@ -431,7 +443,7 @@ public sealed partial class MainWindow : Window
         finally
         {
             _isOnboardingModelOperation = false;
-            SetupSpeechModels.IsEnabled = true;
+            SetupSpeechModels.IsEnabled = OnboardingSkipModelButton.IsEnabled = true;
             OnboardingModelProgressBar.Visibility = Visibility.Collapsed;
             UpdateOnboardingModelState();
         }
@@ -1259,6 +1271,13 @@ public sealed partial class MainWindow : Window
                     _ => $"{installedCount} speech models installed"
                 };
             }
+            else if (_modelBackendFilter == ComputeBackend.Cloud)
+            {
+                int compatibleCount = visibleModels.Count;
+                int configuredMatches = visibleModels.Count(IsModelReadyForUse);
+                string matches = compatibleCount == 1 ? "1 Cloud API model" : $"{compatibleCount} Cloud API models";
+                ModelsStatusText.Text = $"{matches} · {configuredMatches} configured";
+            }
             else
             {
                 int compatibleCount = visibleModels.Count;
@@ -1325,7 +1344,15 @@ public sealed partial class MainWindow : Window
                 AutomationProperties.SetName(configure, $"Configure {model.DisplayName}");
                 ToolTipService.SetToolTip(configure, "Configure API key and endpoint below.");
                 configure.Click += (_, _) =>
+                {
+                    if (_cloudAdapterRegistry is not null &&
+                        _cloudAdapterRegistry.TryResolveModel(model.Id, out ICloudTranscriptionAdapter adapter, out _))
+                    {
+                        CloudApiControl.SelectProvider(adapter.Definition.Id);
+                    }
+
                     CloudApiControl.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0 });
+                };
                 row.AddAction(configure);
             }
             else if (!isSelected)
@@ -1621,12 +1648,22 @@ public sealed partial class MainWindow : Window
                 ModelTransferPercent.Text = $"{ModelDownloadProgressBar.Value:F0}%";
                 OnboardingModelProgressBar.IsIndeterminate = false;
                 OnboardingModelProgressBar.Value = Math.Clamp(fraction * 100, 0, 100);
+                if (_isOnboardingModelOperation && SetupSpeechModels.SelectedItem is ListViewItem { Tag: ModelCatalogEntry activeDownload })
+                {
+                    OnboardingModelStatusText.Text = progress.TotalBytes is long total
+                        ? $"Downloading {activeDownload.DisplayName} · {OnboardingModelProgressBar.Value:F0}% ({FormatBytes(progress.BytesReceived)} / {FormatBytes(total)})"
+                        : $"Downloading {activeDownload.DisplayName} · {OnboardingModelProgressBar.Value:F0}%";
+                }
             }
             else
             {
                 ModelDownloadProgressBar.IsIndeterminate = true;
                 ModelTransferPercent.Text = FormatBytes(progress.BytesReceived);
                 OnboardingModelProgressBar.IsIndeterminate = true;
+                if (_isOnboardingModelOperation && SetupSpeechModels.SelectedItem is ListViewItem { Tag: ModelCatalogEntry activeDownload })
+                {
+                    OnboardingModelStatusText.Text = $"Downloading {activeDownload.DisplayName} · {FormatBytes(progress.BytesReceived)}";
+                }
             }
         });
     }
@@ -2060,7 +2097,7 @@ public sealed partial class MainWindow : Window
             selected,
             GetAvailableBackends(_transcriptionOptionsProvider.GetSelectedModelEntry(_settings)));
 
-        UpdateActiveComputeBadge(selected);
+        UpdateActiveComputeBadge(_resolvedBackend ?? selected);
     }
 
     private void UpdateComputeButtonGroup(
@@ -2227,11 +2264,16 @@ public sealed partial class MainWindow : Window
     private void PopulateSetupSpeechModels()
     {
         SetupSpeechModels.Items.Clear();
-        foreach (var model in _modelCatalog.Models.OrderBy(model => model.SizeBytes))
+        foreach (var model in _modelCatalog.Models.Where(model => !model.IsRemoteApi).OrderBy(model => model.SizeBytes))
         {
             var item = new ListViewItem { Tag = model };
             SetupSpeechModels.Items.Add(item);
             if (model.Id == _settings.SelectedModelId) SetupSpeechModels.SelectedItem = item;
+        }
+
+        if (SetupSpeechModels.SelectedItem is null && SetupSpeechModels.Items.Count > 0)
+        {
+            SetupSpeechModels.SelectedIndex = 0;
         }
     }
 
