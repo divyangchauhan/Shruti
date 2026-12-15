@@ -309,24 +309,34 @@
                     <Grid Margin="0,0,0,10" ColumnSpacing="12">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <TextBlock VerticalAlignment="Center" FontSize="19" FontWeight="SemiBold" Text="Speech models" />
-                        <DropDownButton x:Name="CatalogFilterButton" Grid.Column="1" ToolTipService.ToolTip="Filter the catalog by processor compatibility"
-                                        AutomationProperties.Name="Filter speech models by processor">
-                            <DropDownButton.Content>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Button x:Name="HelpMeChooseModelButton" Click="HelpMeChooseModelButton_Click"
+                                    ToolTipService.ToolTip="Answer two quick questions to find the best speech model for your voice and PC"
+                                    AutomationProperties.Name="Help me choose a speech model">
                                 <StackPanel Orientation="Horizontal" Spacing="7">
-                                    <FontIcon FontFamily="Segoe Fluent Icons" FontSize="13" Glyph="&#xE71C;" />
-                                    <TextBlock x:Name="CatalogFilterLabel" Text="All speech models" />
+                                    <FontIcon FontFamily="Segoe Fluent Icons" FontSize="13" Glyph="&#xEA80;" />
+                                    <TextBlock Text="Help me choose" />
                                 </StackPanel>
-                            </DropDownButton.Content>
-                            <DropDownButton.Flyout>
-                                <MenuFlyout MenuFlyoutPresenterStyle="{StaticResource OpaqueMenuFlyoutPresenterStyle}">
-                                    <RadioMenuFlyoutItem Text="All speech models" Tag="Auto" IsChecked="True" Click="CatalogFilter_Click" />
-                                    <RadioMenuFlyoutItem Text="Works with NPU" Tag="Npu" Click="CatalogFilter_Click" />
-                                    <RadioMenuFlyoutItem Text="Works with GPU" Tag="Gpu" Click="CatalogFilter_Click" />
-                                    <RadioMenuFlyoutItem Text="Works with CPU" Tag="Cpu" Click="CatalogFilter_Click" />
-                                    <RadioMenuFlyoutItem Text="Cloud API" Tag="Cloud" Click="CatalogFilter_Click" />
-                                </MenuFlyout>
-                            </DropDownButton.Flyout>
-                        </DropDownButton>
+                            </Button>
+                            <DropDownButton x:Name="CatalogFilterButton" ToolTipService.ToolTip="Filter the catalog by processor compatibility"
+                                            AutomationProperties.Name="Filter speech models by processor">
+                                <DropDownButton.Content>
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <FontIcon FontFamily="Segoe Fluent Icons" FontSize="13" Glyph="&#xE71C;" />
+                                        <TextBlock x:Name="CatalogFilterLabel" Text="All speech models" />
+                                    </StackPanel>
+                                </DropDownButton.Content>
+                                <DropDownButton.Flyout>
+                                    <MenuFlyout MenuFlyoutPresenterStyle="{StaticResource OpaqueMenuFlyoutPresenterStyle}">
+                                        <RadioMenuFlyoutItem Text="All speech models" Tag="Auto" IsChecked="True" Click="CatalogFilter_Click" />
+                                        <RadioMenuFlyoutItem Text="Works with NPU" Tag="Npu" Click="CatalogFilter_Click" />
+                                        <RadioMenuFlyoutItem Text="Works with GPU" Tag="Gpu" Click="CatalogFilter_Click" />
+                                        <RadioMenuFlyoutItem Text="Works with CPU" Tag="Cpu" Click="CatalogFilter_Click" />
+                                        <RadioMenuFlyoutItem Text="Cloud API" Tag="Cloud" Click="CatalogFilter_Click" />
+                                    </MenuFlyout>
+                                </DropDownButton.Flyout>
+                            </DropDownButton>
+                        </StackPanel>
                     </Grid>
                     <Grid Margin="0,0,0,8" ColumnSpacing="10">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
@@ -852,6 +862,7 @@
                             <ProgressBar x:Name="OnboardingModelProgressBar" Maximum="100" Minimum="0" Visibility="Collapsed" />
                             <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                                 <Button x:Name="OnboardingModelActionButton" Style="{StaticResource SetupAction}" Click="OnboardingModelActionButton_Click">Download and use</Button>
+                                <Button x:Name="OnboardingCancelPickerButton" Height="40" Padding="16,0" Visibility="Collapsed" Click="OnboardingCancelPickerButton_Click">Back to Models</Button>
                                 <HyperlinkButton x:Name="OnboardingToggleAllModelsButton" Foreground="{ThemeResource ShrutiLinkBrush}" Content="Show all models" Click="OnboardingToggleAllModels_Click" />
                             </StackPanel>
                             <TextBlock x:Name="OnboardingModelStatusText" AutomationProperties.LiveSetting="Polite" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />

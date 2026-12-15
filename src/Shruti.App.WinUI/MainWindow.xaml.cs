@@ -66,6 +66,7 @@ public sealed partial class MainWindow : Window
     private bool _isApplyingModelSelection;
     private bool _isModelOperationRunning;
     private bool _isOnboardingModelOperation;
+    private bool _isStandaloneModelPicker;
     private int _onboardingStep;
     private OnboardingEnglishProfile _onboardingEnglishProfile = OnboardingEnglishProfile.Native;
     private OnboardingNativeRegion _onboardingNativeRegion = OnboardingNativeRegion.UsCanada;
@@ -193,8 +194,7 @@ public sealed partial class MainWindow : Window
         double width = compact ? 96 : 232;
         SettingsHeader.Padding = compact ? new Thickness(32, 6, 32, 0) : new Thickness(32, 14, 32, 0);
         SettingsSections.Margin = compact ? new Thickness(0, 4, 0, 4) : new Thickness(0, 8, 0, 8);
-        SetupNavColumn.Width = new GridLength(compact ? 160 : 232);
-        SetupNavRail.Padding = compact ? new Thickness(8, 24, 8, 16) : new Thickness(20, 42, 18, 24);
+        UpdateSetupNavLayout(compact);
         SetupBody.Padding = compact ? new Thickness(24, 20, 24, 20) : new Thickness(40, 32, 40, 32);
         if (NavigationColumn.Width.Value == width) return;
 
@@ -354,6 +354,32 @@ public sealed partial class MainWindow : Window
         _ = ReplayOnboardingAsync();
     }
 
+    private void HelpMeChooseModelButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isModelOperationRunning)
+        {
+            return;
+        }
+
+        if (_controller.State.IsRunning)
+        {
+            ModelsStatusText.Text = "Finish dictation before changing your speech model.";
+            return;
+        }
+
+        ShowStandaloneModelPicker();
+    }
+
+    private void OnboardingCancelPickerButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isOnboardingModelOperation)
+        {
+            return;
+        }
+
+        CloseStandaloneModelPicker();
+    }
+
     private void OnboardingNextButton_Click(object sender, RoutedEventArgs e)
     {
         SetOnboardingStep(_onboardingStep + 1);
@@ -418,7 +444,7 @@ public sealed partial class MainWindow : Window
 
         _isOnboardingModelOperation = true;
         ModelInstallError.IsOpen = false;
-        SetupSpeechModels.IsEnabled = OnboardingModelActionButton.IsEnabled = OnboardingToggleAllModelsButton.IsEnabled = false;
+        SetupSpeechModels.IsEnabled = OnboardingModelActionButton.IsEnabled = OnboardingToggleAllModelsButton.IsEnabled = OnboardingCancelPickerButton.IsEnabled = false;
         SetOnboardingChoiceButtonsEnabled(false);
         try
         {
@@ -434,8 +460,21 @@ public sealed partial class MainWindow : Window
             {
                 selected = await SetSelectedModelAsync(model.Id);
             }
-            if (selected) SetOnboardingStep(3);
-            else OnboardingModelStatusText.Text = ModelInstallError.IsOpen ? ModelInstallError.Message : ModelsStatusText.Text;
+            if (selected)
+            {
+                if (_isStandaloneModelPicker)
+                {
+                    CloseStandaloneModelPicker();
+                }
+                else
+                {
+                    SetOnboardingStep(3);
+                }
+            }
+            else
+            {
+                OnboardingModelStatusText.Text = ModelInstallError.IsOpen ? ModelInstallError.Message : ModelsStatusText.Text;
+            }
         }
         catch (Exception ex)
         {
@@ -444,7 +483,7 @@ public sealed partial class MainWindow : Window
         finally
         {
             _isOnboardingModelOperation = false;
-            SetupSpeechModels.IsEnabled = OnboardingToggleAllModelsButton.IsEnabled = true;
+            SetupSpeechModels.IsEnabled = OnboardingToggleAllModelsButton.IsEnabled = OnboardingCancelPickerButton.IsEnabled = true;
             SetOnboardingChoiceButtonsEnabled(true);
             OnboardingModelProgressBar.Visibility = Visibility.Collapsed;
             UpdateOnboardingModelState();
@@ -1307,6 +1346,7 @@ public sealed partial class MainWindow : Window
 
     private void RenderModelCatalog()
     {
+        HelpMeChooseModelButton.IsEnabled = !_isModelOperationRunning;
         ModelListPanel.Children.Clear();
         int installedCount = _modelCatalog.Models.Count(model => FindInstalledModel(model.Id) is not null);
         IReadOnlyList<ModelCatalogEntry> visibleModels = _modelCatalog.Models
@@ -2204,12 +2244,45 @@ public sealed partial class MainWindow : Window
         UpdateSidebarModel();
     }
 
+    private void UpdateSetupNavLayout(bool? compactOverride = null)
+    {
+        bool compact = compactOverride ?? (Root.ActualWidth > 0 && Root.ActualWidth < 900);
+        SetupNavRail.Visibility = _isStandaloneModelPicker ? Visibility.Collapsed : Visibility.Visible;
+        SetupNavColumn.Width = _isStandaloneModelPicker ? new GridLength(0) : new GridLength(compact ? 160 : 232);
+        SetupNavRail.Padding = compact ? new Thickness(8, 24, 8, 16) : new Thickness(20, 42, 18, 24);
+    }
+
     private void ShowOnboarding()
     {
+        _isStandaloneModelPicker = false;
         AppNavigation.Visibility = Visibility.Collapsed;
         AppPages.Visibility = Visibility.Collapsed;
         OnboardingLayer.Visibility = Visibility.Visible;
+        UpdateSetupNavLayout();
         SetOnboardingStep(0);
+    }
+
+    private void ShowStandaloneModelPicker()
+    {
+        _isStandaloneModelPicker = true;
+        _onboardingShowAllModels = false;
+        OnboardingModelStatusText.Text = string.Empty;
+        AppNavigation.Visibility = Visibility.Collapsed;
+        AppPages.Visibility = Visibility.Collapsed;
+        OnboardingLayer.Visibility = Visibility.Visible;
+        UpdateSetupNavLayout();
+        SetOnboardingStep(2);
+    }
+
+    private void CloseStandaloneModelPicker()
+    {
+        _isStandaloneModelPicker = false;
+        OnboardingLayer.Visibility = Visibility.Collapsed;
+        AppNavigation.Visibility = Visibility.Visible;
+        AppPages.Visibility = Visibility.Visible;
+        UpdateSetupNavLayout();
+        ShowPage("Models");
+        HelpMeChooseModelButton.Focus(FocusState.Programmatic);
     }
 
     private async Task ReplayOnboardingAsync()
@@ -2513,11 +2586,16 @@ public sealed partial class MainWindow : Window
                 item.Content = SetupOption(model.DisplayName, $"{FormatBytes(model.SizeBytes)} · {language}{(installed ? " · Installed" : "")}");
             }
         }
+        OnboardingCancelPickerButton.Visibility = _isStandaloneModelPicker ? Visibility.Visible : Visibility.Collapsed;
+        OnboardingCancelPickerButton.IsEnabled = !_isOnboardingModelOperation;
+        OnboardingToggleAllModelsButton.Visibility = _isStandaloneModelPicker ? Visibility.Collapsed : Visibility.Visible;
         OnboardingModelActionButton.IsEnabled = !_isOnboardingModelOperation && SetupSpeechModels.SelectedItem is not null;
         if (SetupSpeechModels.SelectedItem is ListViewItem selectedItem &&
             UnwrapOnboardingModel(selectedItem.Tag) is ModelCatalogEntry selected)
         {
-            OnboardingModelActionButton.Content = FindInstalledModel(selected.Id) is null ? "Download and use" : "Continue";
+            OnboardingModelActionButton.Content = FindInstalledModel(selected.Id) is null
+                ? "Download and use"
+                : _isStandaloneModelPicker ? "Use model" : "Continue";
         }
         var active = _transcriptionOptionsProvider.GetSelectedModelEntry(_settings);
         OnboardingDoneText.Text = $"{active.DisplayName} is ready. Read and copy your dictations in History.";
