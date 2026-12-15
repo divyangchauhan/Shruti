@@ -399,12 +399,6 @@ public sealed partial class MainWindow : Window
         OnboardingMicrophoneButton.Content = "Retry microphone check";
     }
 
-    private void OnboardingSkipModelButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (_isOnboardingModelOperation) return;
-        SetOnboardingStep(3);
-    }
-
     private async void OnboardingModelActionButton_Click(object sender, RoutedEventArgs e)
     {
         if (_isOnboardingModelOperation || SetupSpeechModels.SelectedItem is not ListViewItem { Tag: ModelCatalogEntry model })
@@ -418,7 +412,7 @@ public sealed partial class MainWindow : Window
 
         _isOnboardingModelOperation = true;
         ModelInstallError.IsOpen = false;
-        SetupSpeechModels.IsEnabled = OnboardingModelActionButton.IsEnabled = OnboardingSkipModelButton.IsEnabled = false;
+        SetupSpeechModels.IsEnabled = OnboardingModelActionButton.IsEnabled = false;
         try
         {
             bool selected;
@@ -443,7 +437,7 @@ public sealed partial class MainWindow : Window
         finally
         {
             _isOnboardingModelOperation = false;
-            SetupSpeechModels.IsEnabled = OnboardingSkipModelButton.IsEnabled = true;
+            SetupSpeechModels.IsEnabled = true;
             OnboardingModelProgressBar.Visibility = Visibility.Collapsed;
             UpdateOnboardingModelState();
         }
