@@ -157,6 +157,7 @@ jobs:
           - CrispAsrTranscriptionProviderTests
           - CloudApiTranscriptionProviderTests
           - ModelCatalogTests
+          - OnboardingModelRecommenderTests
           - TranscriptionReadinessServiceTests
           - WasapiAudioCaptureSourceTests
           - WindowsAudioCaptureServiceTests

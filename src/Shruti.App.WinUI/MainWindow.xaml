@@ -804,15 +804,40 @@
                             <Button x:Name="OnboardingMicrophoneButton" Margin="0,10,0,0" Style="{StaticResource SetupAction}" Click="OnboardingMicrophoneButton_Click">Check microphone</Button>
                             <TextBlock x:Name="OnboardingMicStatusText" AutomationProperties.LiveSetting="Polite" Style="{StaticResource MutedTextStyle}" />
                         </StackPanel>
-                        <StackPanel x:Name="OnboardingModelStep" Spacing="12" Visibility="Collapsed">
+                        <StackPanel x:Name="OnboardingModelStep" Spacing="14" Visibility="Collapsed">
                             <TextBlock Style="{StaticResource SetupHeading}" Text="Choose a speech model" />
-                            <TextBlock Style="{StaticResource SetupBody}" Text="Whisper tiny.en is the smallest download. You can switch later." />
-                            <ListView x:Name="SetupSpeechModels" MaxHeight="280" SelectionMode="Single"
-                                      ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                      AutomationProperties.Name="Speech models"
-                                      SelectionChanged="SetupSpeechModels_SelectionChanged" />
+                            <TextBlock Style="{StaticResource SetupBody}" Text="Tell us how you speak English and Shruti will recommend the best fit for your voice and PC." />
+                            <StackPanel Spacing="6">
+                                <TextBlock FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="Are you a native English speaker?" />
+                                <Border HorizontalAlignment="Left" Background="{ThemeResource ShrutiSunkenBrush}" Padding="3" CornerRadius="9">
+                                    <StackPanel Orientation="Horizontal" Spacing="2">
+                                        <Button x:Name="OnboardingNativeYesButton" Style="{StaticResource ComputeButtonStyle}" Tag="Native" Click="OnboardingEnglishProfile_Click" Content="Yes, native speaker" />
+                                        <Button x:Name="OnboardingNativeNoButton" Style="{StaticResource ComputeButtonStyle}" Tag="NonNative" Click="OnboardingEnglishProfile_Click" Content="No, non-native / accented" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel x:Name="OnboardingRegionSection" Spacing="6">
+                                <TextBlock FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="Which region is closest to your accent?" />
+                                <Border HorizontalAlignment="Left" Background="{ThemeResource ShrutiSunkenBrush}" Padding="3" CornerRadius="9">
+                                    <StackPanel Orientation="Horizontal" Spacing="2">
+                                        <Button x:Name="OnboardingRegionUsButton" Style="{StaticResource ComputeButtonStyle}" Tag="UsCanada" Click="OnboardingNativeRegion_Click" Content="US / Canada" />
+                                        <Button x:Name="OnboardingRegionUkButton" Style="{StaticResource ComputeButtonStyle}" Tag="UkCommonwealth" Click="OnboardingNativeRegion_Click" Content="UK / Australia" />
+                                        <Button x:Name="OnboardingRegionEuropeButton" Style="{StaticResource ComputeButtonStyle}" Tag="EuropeOther" Click="OnboardingNativeRegion_Click" Content="Europe / Other" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Spacing="6">
+                                <TextBlock x:Name="OnboardingRecommendationsHeading" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="Recommended for you" />
+                                <ListView x:Name="SetupSpeechModels" MaxHeight="240" SelectionMode="Single"
+                                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                          AutomationProperties.Name="Speech models"
+                                          SelectionChanged="SetupSpeechModels_SelectionChanged" />
+                            </StackPanel>
                             <ProgressBar x:Name="OnboardingModelProgressBar" Maximum="100" Minimum="0" Visibility="Collapsed" />
-                            <Button x:Name="OnboardingModelActionButton" Style="{StaticResource SetupAction}" Click="OnboardingModelActionButton_Click">Download and use</Button>
+                            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                <Button x:Name="OnboardingModelActionButton" Style="{StaticResource SetupAction}" Click="OnboardingModelActionButton_Click">Download and use</Button>
+                                <HyperlinkButton x:Name="OnboardingToggleAllModelsButton" Foreground="{ThemeResource ShrutiLinkBrush}" Content="Show all models" Click="OnboardingToggleAllModels_Click" />
+                            </StackPanel>
                             <TextBlock x:Name="OnboardingModelStatusText" AutomationProperties.LiveSetting="Polite" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
                         </StackPanel>
                         <StackPanel x:Name="OnboardingCleanupStep" Spacing="12" Visibility="Collapsed">
