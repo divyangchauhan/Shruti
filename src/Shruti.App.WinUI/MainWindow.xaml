@@ -807,7 +807,9 @@
                         <StackPanel x:Name="OnboardingModelStep" Spacing="12" Visibility="Collapsed">
                             <TextBlock Style="{StaticResource SetupHeading}" Text="Choose a speech model" />
                             <TextBlock Style="{StaticResource SetupBody}" Text="Whisper tiny.en is the smallest download. You can switch later or connect a Cloud API in Models." />
-                            <ListView x:Name="SetupSpeechModels" SelectionMode="Single" AutomationProperties.Name="Speech models"
+                            <ListView x:Name="SetupSpeechModels" MaxHeight="280" SelectionMode="Single"
+                                      ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                      AutomationProperties.Name="Speech models"
                                       SelectionChanged="SetupSpeechModels_SelectionChanged" />
                             <ProgressBar x:Name="OnboardingModelProgressBar" Maximum="100" Minimum="0" Visibility="Collapsed" />
                             <StackPanel Orientation="Horizontal" Spacing="10">
