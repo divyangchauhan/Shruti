@@ -6,7 +6,8 @@ namespace Shruti.App.WinUI;
 public partial class App : Application
 {
     private readonly AppComposition composition = new();
-    private readonly WindowsSingleInstanceCoordinator singleInstanceCoordinator = new();
+    private readonly WindowsSingleInstanceCoordinator singleInstanceCoordinator =
+        WindowsSingleInstanceCoordinator.CreateForCurrentEnvironment();
     private MainWindow? window;
 
     public App()

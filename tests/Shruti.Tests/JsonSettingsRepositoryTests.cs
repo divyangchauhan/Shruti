@@ -283,6 +283,27 @@ public sealed class JsonSettingsRepositoryTests : IDisposable
         Assert.False(File.Exists(paths.SettingsFilePath));
     }
 
+    [Fact]
+    public void CreateDefault_UsesDataDirectoryEnvironmentVariableWhenProvided()
+    {
+        AppDataPaths paths = AppDataPaths.CreateDefault(
+            name => name == AppDataPaths.DataDirectoryEnvironmentVariable ? _rootPath : null);
+
+        Assert.Equal(Path.GetFullPath(_rootPath), paths.RootPath);
+        Assert.Equal(Path.Combine(Path.GetFullPath(_rootPath), "Settings", "settings.json"), paths.SettingsFilePath);
+    }
+
+    [Fact]
+    public void CreateDefault_FallsBackToLocalApplicationDataWhenOverrideIsBlank()
+    {
+        AppDataPaths paths = AppDataPaths.CreateDefault(_ => "   ");
+
+        string expectedRoot = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Shruti");
+        Assert.Equal(Path.GetFullPath(expectedRoot), paths.RootPath);
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_rootPath))
