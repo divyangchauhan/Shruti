@@ -35,6 +35,32 @@ public sealed class WindowsSingleInstanceCoordinatorTests
         Assert.True(await replacement.TryStartAsync());
     }
 
+    [Fact]
+    public async Task CreateForInstanceId_IsolatesDistinctInstances()
+    {
+        string firstId = $"verify-a-{Guid.NewGuid():N}";
+        string secondId = $"verify-b-{Guid.NewGuid():N}";
+        using var first = WindowsSingleInstanceCoordinator.CreateForInstanceId(firstId);
+        using var second = WindowsSingleInstanceCoordinator.CreateForInstanceId(secondId);
+
+        Assert.True(await first.TryStartAsync());
+        Assert.True(await second.TryStartAsync());
+    }
+
+    [Fact]
+    public async Task CreateForInstanceId_SignalsSameInstanceId()
+    {
+        string instanceId = $"verify-same-{Guid.NewGuid():N}";
+        using var primary = WindowsSingleInstanceCoordinator.CreateForInstanceId(instanceId);
+        using var secondary = WindowsSingleInstanceCoordinator.CreateForInstanceId(instanceId);
+        var activation = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        primary.ActivationRequested += (_, _) => activation.TrySetResult();
+
+        Assert.True(await primary.TryStartAsync());
+        Assert.False(await secondary.TryStartAsync());
+        await activation.Task.WaitAsync(TimeSpan.FromSeconds(3));
+    }
+
     private static (string MutexName, string PipeName) CreateUniqueNames()
     {
         string suffix = Guid.NewGuid().ToString("N");

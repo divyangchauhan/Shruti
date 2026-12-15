@@ -2,6 +2,8 @@ namespace Shruti.Storage;
 
 public sealed class AppDataPaths
 {
+    public const string DataDirectoryEnvironmentVariable = "SHRUTI_DATA_DIR";
+
     public AppDataPaths(string rootPath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(rootPath);
@@ -39,6 +41,19 @@ public sealed class AppDataPaths
 
     public static AppDataPaths CreateDefault()
     {
+        return CreateDefault(Environment.GetEnvironmentVariable);
+    }
+
+    public static AppDataPaths CreateDefault(Func<string, string?> getEnvironmentVariable)
+    {
+        ArgumentNullException.ThrowIfNull(getEnvironmentVariable);
+
+        string? overrideRoot = getEnvironmentVariable(DataDirectoryEnvironmentVariable);
+        if (!string.IsNullOrWhiteSpace(overrideRoot))
+        {
+            return new AppDataPaths(overrideRoot.Trim());
+        }
+
         string localApplicationData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         if (string.IsNullOrWhiteSpace(localApplicationData))
         {

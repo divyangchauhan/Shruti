@@ -7,6 +7,7 @@ public sealed class WindowsSingleInstanceCoordinator : IDisposable
 {
     public const string DefaultMutexName = "Local\\Shruti.WinUI.SingleInstance";
     public const string DefaultPipeName = "Shruti.WinUI.SingleInstance";
+    public const string InstanceIdEnvironmentVariable = "SHRUTI_INSTANCE_ID";
 
     private static readonly TimeSpan SignalTimeout = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan SignalRetryDelay = TimeSpan.FromMilliseconds(50);
@@ -39,6 +40,40 @@ public sealed class WindowsSingleInstanceCoordinator : IDisposable
 
         _mutexName = mutexName;
         _pipeName = pipeName;
+    }
+
+    public static WindowsSingleInstanceCoordinator CreateForCurrentEnvironment()
+    {
+        return CreateForInstanceId(Environment.GetEnvironmentVariable(InstanceIdEnvironmentVariable));
+    }
+
+    public static WindowsSingleInstanceCoordinator CreateForInstanceId(string? instanceId)
+    {
+        if (string.IsNullOrWhiteSpace(instanceId))
+        {
+            return new WindowsSingleInstanceCoordinator(DefaultMutexName, DefaultPipeName);
+        }
+
+        string sanitized = SanitizeInstanceId(instanceId);
+        return new WindowsSingleInstanceCoordinator(
+            $"{DefaultMutexName}.{sanitized}",
+            $"{DefaultPipeName}.{sanitized}");
+    }
+
+    private static string SanitizeInstanceId(string instanceId)
+    {
+        char[] allowed = instanceId.Trim()
+            .Where(ch => char.IsLetterOrDigit(ch) || ch is '-' or '_' or '.')
+            .Take(64)
+            .ToArray();
+        if (allowed.Length == 0)
+        {
+            throw new ArgumentException(
+                "Instance ID must contain at least one letter, digit, hyphen, underscore, or dot.",
+                nameof(instanceId));
+        }
+
+        return new string(allowed);
     }
 
     public event EventHandler? ActivationRequested;
