@@ -13,6 +13,15 @@ public enum OnboardingNativeRegion
     EuropeOther
 }
 
+public enum OnboardingNonNativeRegion
+{
+    SouthAsian,
+    EastAsian,
+    European,
+    LatinAmerican,
+    GlobalOther
+}
+
 public sealed record OnboardingModelOption(
     ModelCatalogEntry Model,
     string FriendlyTitle,
@@ -30,7 +39,8 @@ public static class OnboardingModelRecommender
         OnboardingEnglishProfile profile,
         OnboardingNativeRegion region,
         bool hasGpu,
-        bool hasNpu)
+        bool hasNpu,
+        OnboardingNonNativeRegion nonNativeRegion = OnboardingNonNativeRegion.SouthAsian)
     {
         ArgumentNullException.ThrowIfNull(catalog);
 
@@ -49,39 +59,7 @@ public static class OnboardingModelRecommender
 
         if (profile == OnboardingEnglishProfile.NonNative)
         {
-            if (hasGpu)
-            {
-                TryAdd(
-                    "qwen3-asr-1.7b-q4k",
-                    "Best for accents",
-                    "Top accuracy for non-native and regional English accents",
-                    isTopPick: true);
-                TryAdd(
-                    "whisper-large-v3-turbo-q5",
-                    "Fast & accurate",
-                    "Smaller download with strong global accent handling");
-                TryAdd(
-                    "whisper-large-v3-turbo-q8",
-                    "Balanced precision",
-                    "Higher-precision multilingual model for tricky words");
-            }
-            else
-            {
-                TryAdd(
-                    "whisper-large-v3-turbo-q5",
-                    "Fast & accurate",
-                    "Best balance of speed and global accent accuracy on CPU",
-                    isTopPick: true);
-                TryAdd(
-                    "cohere-transcribe-2-nano-q8",
-                    "Compact & fast",
-                    "Lighter download for everyday non-native English");
-                TryAdd(
-                    "qwen3-asr-0.6b-q8",
-                    "High accent accuracy",
-                    "Strong multilingual model for heavier regional accents");
-            }
-
+            AddNonNativeRecommendations(TryAdd, nonNativeRegion, hasGpu);
             return picks;
         }
 
@@ -149,5 +127,215 @@ public static class OnboardingModelRecommender
         }
 
         return picks;
+    }
+
+    private static void AddNonNativeRecommendations(
+        Action<string, string, string, bool> tryAdd,
+        OnboardingNonNativeRegion nonNativeRegion,
+        bool hasGpu)
+    {
+        switch (nonNativeRegion)
+        {
+            case OnboardingNonNativeRegion.SouthAsian:
+                if (hasGpu)
+                {
+                    tryAdd(
+                        "qwen3-asr-1.7b-q4k",
+                        "Best for Indian accents",
+                        "Strong recognition of Indian & South Asian English cadence and names",
+                        true);
+                    tryAdd(
+                        "whisper-large-v3-turbo-q8",
+                        "Fast & accurate",
+                        "Proven accuracy across South Asian accents in a smaller download",
+                        false);
+                    tryAdd(
+                        "granite-speech-4.1-2b-q4k",
+                        "Workplace & technical",
+                        "Great for engineering, business terms, and longer dictation",
+                        false);
+                }
+                else
+                {
+                    tryAdd(
+                        "whisper-large-v3-turbo-q5",
+                        "Best balance on CPU",
+                        "Fast, reliable accuracy for Indian & South Asian English",
+                        true);
+                    tryAdd(
+                        "whisper-large-v3-turbo-q8",
+                        "Higher accuracy",
+                        "Extra precision for regional names and fast speech",
+                        false);
+                    tryAdd(
+                        "qwen3-asr-0.6b-q8",
+                        "Compact accent specialist",
+                        "Strong multilingual accuracy in a mid-sized download",
+                        false);
+                }
+
+                break;
+
+            case OnboardingNonNativeRegion.EastAsian:
+                if (hasGpu)
+                {
+                    tryAdd(
+                        "qwen3-asr-1.7b-q4k",
+                        "Best for Chinese & East Asian accents",
+                        "Leading accuracy for Mandarin, Cantonese, Japanese & Korean English",
+                        true);
+                    tryAdd(
+                        "qwen3-asr-0.6b-q8",
+                        "Faster & lighter",
+                        "Same model family in a smaller download with quick startup",
+                        false);
+                    tryAdd(
+                        "cohere-transcribe-2-q8",
+                        "High-accuracy alternative",
+                        "Strong multilingual model covering Chinese, Japanese, Korean & English",
+                        false);
+                }
+                else
+                {
+                    tryAdd(
+                        "qwen3-asr-0.6b-q8",
+                        "Best for East Asian accents",
+                        "Built for Chinese & East Asian speech patterns on CPU",
+                        true);
+                    tryAdd(
+                        "whisper-large-v3-turbo-q5",
+                        "Fast all-rounder",
+                        "Quick CPU transcription with solid global accent support",
+                        false);
+                    tryAdd(
+                        "cohere-transcribe-2-nano-q8",
+                        "Compact & fast",
+                        "Smallest download with strong East Asian & English coverage",
+                        false);
+                }
+
+                break;
+
+            case OnboardingNonNativeRegion.European:
+                if (hasGpu)
+                {
+                    tryAdd(
+                        "cohere-transcribe-2-q8",
+                        "Best for European accents",
+                        "Top accuracy for French, German, Spanish, Italian, Dutch & Polish English",
+                        true);
+                    tryAdd(
+                        "whisper-large-v3-turbo-q5",
+                        "Fast & compact",
+                        "Smaller download with reliable accuracy across all European accents",
+                        false);
+                    tryAdd(
+                        "granite-speech-4.1-2b-q4k",
+                        "Workplace & technical",
+                        "Strong on European English in meetings, docs, and technical dictation",
+                        false);
+                }
+                else
+                {
+                    tryAdd(
+                        "cohere-transcribe-2-nano-q8",
+                        "Fast & compact",
+                        "Lightweight model tuned for European languages and English",
+                        true);
+                    tryAdd(
+                        "whisper-large-v3-turbo-q5",
+                        "Broadest coverage",
+                        "Strong accuracy across Western, Central & Eastern European accents",
+                        false);
+                    tryAdd(
+                        "whisper-large-v3-turbo-q8",
+                        "Higher precision",
+                        "Extra precision for names and technical vocabulary",
+                        false);
+                }
+
+                break;
+
+            case OnboardingNonNativeRegion.LatinAmerican:
+                if (hasGpu)
+                {
+                    tryAdd(
+                        "cohere-transcribe-2-q8",
+                        "Best for Spanish & Portuguese accents",
+                        "High accuracy for Latin American Spanish & Brazilian Portuguese English",
+                        true);
+                    tryAdd(
+                        "whisper-large-v3-turbo-q5",
+                        "Fast & accurate",
+                        "Smaller download with strong Spanish & Portuguese accent handling",
+                        false);
+                    tryAdd(
+                        "qwen3-asr-1.7b-q4k",
+                        "Strong all-rounder",
+                        "Handles natural speaking pace and mixed phrasing cleanly",
+                        false);
+                }
+                else
+                {
+                    tryAdd(
+                        "whisper-large-v3-turbo-q5",
+                        "Best balance on CPU",
+                        "Fast and accurate for Latin American & Spanish-accented English",
+                        true);
+                    tryAdd(
+                        "cohere-transcribe-2-nano-q8",
+                        "Compact & fast",
+                        "Lighter download trained on Spanish, Portuguese & English",
+                        false);
+                    tryAdd(
+                        "whisper-large-v3-turbo-q8",
+                        "Higher precision",
+                        "Extra accuracy for names and longer dictation",
+                        false);
+                }
+
+                break;
+
+            case OnboardingNonNativeRegion.GlobalOther:
+            default:
+                if (hasGpu)
+                {
+                    tryAdd(
+                        "qwen3-asr-1.7b-q4k",
+                        "Best for global accents",
+                        "Top accuracy across Middle Eastern, African & international English",
+                        true);
+                    tryAdd(
+                        "whisper-large-v3-turbo-q8",
+                        "Broadest language coverage",
+                        "Trained on 99 languages with strong Arabic & African English support",
+                        false);
+                    tryAdd(
+                        "cohere-transcribe-2-q8",
+                        "High-accuracy alternative",
+                        "Strong multilingual accuracy including Arabic & European-influenced English",
+                        false);
+                }
+                else
+                {
+                    tryAdd(
+                        "whisper-large-v3-turbo-q5",
+                        "Best balance on CPU",
+                        "Broad 99-language coverage that stays fast on CPU",
+                        true);
+                    tryAdd(
+                        "whisper-large-v3-turbo-q8",
+                        "Higher precision",
+                        "Extra accuracy for regional pronunciation and names",
+                        false);
+                    tryAdd(
+                        "cohere-transcribe-2-nano-q8",
+                        "Compact & fast",
+                        "Smallest multilingual download with Arabic & European coverage",
+                        false);
+                }
+
+                break;
+        }
     }
 }

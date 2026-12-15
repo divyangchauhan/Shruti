@@ -69,6 +69,7 @@ public sealed partial class MainWindow : Window
     private int _onboardingStep;
     private OnboardingEnglishProfile _onboardingEnglishProfile = OnboardingEnglishProfile.Native;
     private OnboardingNativeRegion _onboardingNativeRegion = OnboardingNativeRegion.UsCanada;
+    private OnboardingNonNativeRegion _onboardingNonNativeRegion = OnboardingNonNativeRegion.SouthAsian;
     private bool _onboardingShowAllModels;
     private ComputeBackend? _resolvedBackend;
     private string _currentPage = "History";
@@ -418,8 +419,7 @@ public sealed partial class MainWindow : Window
         _isOnboardingModelOperation = true;
         ModelInstallError.IsOpen = false;
         SetupSpeechModels.IsEnabled = OnboardingModelActionButton.IsEnabled = OnboardingToggleAllModelsButton.IsEnabled = false;
-        OnboardingNativeYesButton.IsEnabled = OnboardingNativeNoButton.IsEnabled = false;
-        OnboardingRegionUsButton.IsEnabled = OnboardingRegionUkButton.IsEnabled = OnboardingRegionEuropeButton.IsEnabled = false;
+        SetOnboardingChoiceButtonsEnabled(false);
         try
         {
             bool selected;
@@ -445,8 +445,7 @@ public sealed partial class MainWindow : Window
         {
             _isOnboardingModelOperation = false;
             SetupSpeechModels.IsEnabled = OnboardingToggleAllModelsButton.IsEnabled = true;
-            OnboardingNativeYesButton.IsEnabled = OnboardingNativeNoButton.IsEnabled = true;
-            OnboardingRegionUsButton.IsEnabled = OnboardingRegionUkButton.IsEnabled = OnboardingRegionEuropeButton.IsEnabled = true;
+            SetOnboardingChoiceButtonsEnabled(true);
             OnboardingModelProgressBar.Visibility = Visibility.Collapsed;
             UpdateOnboardingModelState();
         }
@@ -484,6 +483,22 @@ public sealed partial class MainWindow : Window
         }
 
         _onboardingNativeRegion = region;
+        _onboardingShowAllModels = false;
+        OnboardingModelStatusText.Text = string.Empty;
+        PopulateSetupSpeechModels();
+        UpdateOnboardingModelState();
+    }
+
+    private void OnboardingNonNativeRegion_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isOnboardingModelOperation ||
+            sender is not Button { Tag: string tag } ||
+            !Enum.TryParse(tag, out OnboardingNonNativeRegion region))
+        {
+            return;
+        }
+
+        _onboardingNonNativeRegion = region;
         _onboardingShowAllModels = false;
         OnboardingModelStatusText.Text = string.Empty;
         PopulateSetupSpeechModels();
@@ -2335,7 +2350,8 @@ public sealed partial class MainWindow : Window
                 _onboardingEnglishProfile,
                 _onboardingNativeRegion,
                 hasGpu: available.Contains(ComputeBackend.Gpu),
-                hasNpu: available.Contains(ComputeBackend.Npu));
+                hasNpu: available.Contains(ComputeBackend.Npu),
+                nonNativeRegion: _onboardingNonNativeRegion);
 
             ListViewItem? topPickItem = null;
             ListViewItem? installedActiveItem = null;
@@ -2359,6 +2375,20 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    private void SetOnboardingChoiceButtonsEnabled(bool enabled)
+    {
+        OnboardingNativeYesButton.IsEnabled = enabled;
+        OnboardingNativeNoButton.IsEnabled = enabled;
+        OnboardingRegionUsButton.IsEnabled = enabled;
+        OnboardingRegionUkButton.IsEnabled = enabled;
+        OnboardingRegionEuropeButton.IsEnabled = enabled;
+        OnboardingAccentSouthAsianButton.IsEnabled = enabled;
+        OnboardingAccentEastAsianButton.IsEnabled = enabled;
+        OnboardingAccentEuropeanButton.IsEnabled = enabled;
+        OnboardingAccentLatinButton.IsEnabled = enabled;
+        OnboardingAccentGlobalButton.IsEnabled = enabled;
+    }
+
     private void UpdateOnboardingChoiceButtons()
     {
         void StyleChoice(Button button, bool active)
@@ -2369,15 +2399,20 @@ public sealed partial class MainWindow : Window
 
         StyleChoice(OnboardingNativeYesButton, _onboardingEnglishProfile == OnboardingEnglishProfile.Native);
         StyleChoice(OnboardingNativeNoButton, _onboardingEnglishProfile == OnboardingEnglishProfile.NonNative);
-        OnboardingRegionSection.Visibility = _onboardingEnglishProfile == OnboardingEnglishProfile.Native
-            ? Visibility.Visible
-            : Visibility.Collapsed;
+        bool isNative = _onboardingEnglishProfile == OnboardingEnglishProfile.Native;
+        OnboardingRegionSection.Visibility = isNative ? Visibility.Visible : Visibility.Collapsed;
+        OnboardingNonNativeRegionSection.Visibility = isNative ? Visibility.Collapsed : Visibility.Visible;
         StyleChoice(OnboardingRegionUsButton, _onboardingNativeRegion == OnboardingNativeRegion.UsCanada);
         StyleChoice(OnboardingRegionUkButton, _onboardingNativeRegion == OnboardingNativeRegion.UkCommonwealth);
         StyleChoice(OnboardingRegionEuropeButton, _onboardingNativeRegion == OnboardingNativeRegion.EuropeOther);
+        StyleChoice(OnboardingAccentSouthAsianButton, _onboardingNonNativeRegion == OnboardingNonNativeRegion.SouthAsian);
+        StyleChoice(OnboardingAccentEastAsianButton, _onboardingNonNativeRegion == OnboardingNonNativeRegion.EastAsian);
+        StyleChoice(OnboardingAccentEuropeanButton, _onboardingNonNativeRegion == OnboardingNonNativeRegion.European);
+        StyleChoice(OnboardingAccentLatinButton, _onboardingNonNativeRegion == OnboardingNonNativeRegion.LatinAmerican);
+        StyleChoice(OnboardingAccentGlobalButton, _onboardingNonNativeRegion == OnboardingNonNativeRegion.GlobalOther);
     }
 
-    private StackPanel SetupRecommendedOption(string title, bool isTopPick, string detail, bool installed)
+    private StackPanel SetupRecommendedOption(string title, bool isTopPick, string detail, string modelMeta, bool installed)
     {
         var panel = new StackPanel { Spacing = 2, Padding = new Thickness(0, 4, 0, 4) };
         var heading = new TextBlock { TextWrapping = TextWrapping.Wrap };
@@ -2414,9 +2449,17 @@ public sealed partial class MainWindow : Window
             Foreground = GetBrush("ShrutiTextSecondaryBrush"),
             TextWrapping = TextWrapping.Wrap
         };
+        var technicalDetail = new TextBlock
+        {
+            Text = modelMeta,
+            FontSize = 12,
+            Foreground = GetBrush("ShrutiTextTertiaryBrush"),
+            TextWrapping = TextWrapping.Wrap
+        };
         panel.Children.Add(heading);
         panel.Children.Add(subtitle);
-        string accessible = $"{title}{(isTopPick ? ", Recommended" : "")}{(installed ? ", Installed" : "")}. {detail}";
+        panel.Children.Add(technicalDetail);
+        string accessible = $"{title}{(isTopPick ? ", Recommended" : "")}{(installed ? ", Installed" : "")}. {detail}. {modelMeta}";
         AutomationProperties.SetName(panel, accessible);
         return panel;
     }
@@ -2460,8 +2503,8 @@ public sealed partial class MainWindow : Window
             if (item.Tag is OnboardingModelOption option)
             {
                 bool installed = FindInstalledModel(option.Model.Id) is not null;
-                string detail = $"{option.FriendlySubtitle} · {FormatBytes(option.Model.SizeBytes)}";
-                item.Content = SetupRecommendedOption(option.FriendlyTitle, option.IsTopPick, detail, installed);
+                string modelMeta = $"{option.Model.DisplayName} · {FormatBytes(option.Model.SizeBytes)}";
+                item.Content = SetupRecommendedOption(option.FriendlyTitle, option.IsTopPick, option.FriendlySubtitle, modelMeta, installed);
             }
             else if (item.Tag is ModelCatalogEntry model)
             {

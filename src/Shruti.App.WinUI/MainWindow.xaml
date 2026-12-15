@@ -826,9 +826,25 @@
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
+                            <StackPanel x:Name="OnboardingNonNativeRegionSection" Spacing="6" Visibility="Collapsed">
+                                <TextBlock FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="Which accent or language background is closest to yours?" />
+                                <Border HorizontalAlignment="Left" Background="{ThemeResource ShrutiSunkenBrush}" Padding="3" CornerRadius="9">
+                                    <StackPanel Spacing="2">
+                                        <StackPanel Orientation="Horizontal" Spacing="2">
+                                            <Button x:Name="OnboardingAccentSouthAsianButton" Style="{StaticResource ComputeButtonStyle}" Tag="SouthAsian" Click="OnboardingNonNativeRegion_Click" Content="Indian / South Asian" />
+                                            <Button x:Name="OnboardingAccentEastAsianButton" Style="{StaticResource ComputeButtonStyle}" Tag="EastAsian" Click="OnboardingNonNativeRegion_Click" Content="Chinese / East Asian" />
+                                            <Button x:Name="OnboardingAccentEuropeanButton" Style="{StaticResource ComputeButtonStyle}" Tag="European" Click="OnboardingNonNativeRegion_Click" Content="European" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Spacing="2">
+                                            <Button x:Name="OnboardingAccentLatinButton" Style="{StaticResource ComputeButtonStyle}" Tag="LatinAmerican" Click="OnboardingNonNativeRegion_Click" Content="Latin American" />
+                                            <Button x:Name="OnboardingAccentGlobalButton" Style="{StaticResource ComputeButtonStyle}" Tag="GlobalOther" Click="OnboardingNonNativeRegion_Click" Content="Middle East / Africa / Other" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
                             <StackPanel Spacing="6">
                                 <TextBlock x:Name="OnboardingRecommendationsHeading" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="Recommended for you" />
-                                <ListView x:Name="SetupSpeechModels" MaxHeight="240" SelectionMode="Single"
+                                <ListView x:Name="SetupSpeechModels" MaxHeight="268" SelectionMode="Single"
                                           ScrollViewer.VerticalScrollBarVisibility="Auto"
                                           AutomationProperties.Name="Speech models"
                                           SelectionChanged="SetupSpeechModels_SelectionChanged" />

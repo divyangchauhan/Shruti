@@ -8,16 +8,25 @@ public sealed class OnboardingModelRecommenderTests
     private readonly ModelCatalog _catalog = RecommendedModelCatalog.Create();
 
     [Theory]
-    [InlineData(OnboardingEnglishProfile.Native, OnboardingNativeRegion.UsCanada, true, false)]
-    [InlineData(OnboardingEnglishProfile.Native, OnboardingNativeRegion.UsCanada, false, true)]
-    [InlineData(OnboardingEnglishProfile.Native, OnboardingNativeRegion.UkCommonwealth, true, false)]
-    [InlineData(OnboardingEnglishProfile.Native, OnboardingNativeRegion.EuropeOther, true, false)]
-    [InlineData(OnboardingEnglishProfile.Native, OnboardingNativeRegion.EuropeOther, false, false)]
-    [InlineData(OnboardingEnglishProfile.NonNative, OnboardingNativeRegion.UsCanada, true, false)]
-    [InlineData(OnboardingEnglishProfile.NonNative, OnboardingNativeRegion.UsCanada, false, false)]
+    [InlineData(OnboardingEnglishProfile.Native, OnboardingNativeRegion.UsCanada, OnboardingNonNativeRegion.SouthAsian, true, false)]
+    [InlineData(OnboardingEnglishProfile.Native, OnboardingNativeRegion.UsCanada, OnboardingNonNativeRegion.SouthAsian, false, true)]
+    [InlineData(OnboardingEnglishProfile.Native, OnboardingNativeRegion.UkCommonwealth, OnboardingNonNativeRegion.SouthAsian, true, false)]
+    [InlineData(OnboardingEnglishProfile.Native, OnboardingNativeRegion.EuropeOther, OnboardingNonNativeRegion.SouthAsian, true, false)]
+    [InlineData(OnboardingEnglishProfile.Native, OnboardingNativeRegion.EuropeOther, OnboardingNonNativeRegion.SouthAsian, false, false)]
+    [InlineData(OnboardingEnglishProfile.NonNative, OnboardingNativeRegion.UsCanada, OnboardingNonNativeRegion.SouthAsian, true, false)]
+    [InlineData(OnboardingEnglishProfile.NonNative, OnboardingNativeRegion.UsCanada, OnboardingNonNativeRegion.SouthAsian, false, false)]
+    [InlineData(OnboardingEnglishProfile.NonNative, OnboardingNativeRegion.UsCanada, OnboardingNonNativeRegion.EastAsian, true, false)]
+    [InlineData(OnboardingEnglishProfile.NonNative, OnboardingNativeRegion.UsCanada, OnboardingNonNativeRegion.EastAsian, false, false)]
+    [InlineData(OnboardingEnglishProfile.NonNative, OnboardingNativeRegion.UsCanada, OnboardingNonNativeRegion.European, true, false)]
+    [InlineData(OnboardingEnglishProfile.NonNative, OnboardingNativeRegion.UsCanada, OnboardingNonNativeRegion.European, false, false)]
+    [InlineData(OnboardingEnglishProfile.NonNative, OnboardingNativeRegion.UsCanada, OnboardingNonNativeRegion.LatinAmerican, true, false)]
+    [InlineData(OnboardingEnglishProfile.NonNative, OnboardingNativeRegion.UsCanada, OnboardingNonNativeRegion.LatinAmerican, false, false)]
+    [InlineData(OnboardingEnglishProfile.NonNative, OnboardingNativeRegion.UsCanada, OnboardingNonNativeRegion.GlobalOther, true, false)]
+    [InlineData(OnboardingEnglishProfile.NonNative, OnboardingNativeRegion.UsCanada, OnboardingNonNativeRegion.GlobalOther, false, false)]
     public void Recommend_ReturnsThreeSimpleOptionsWithSingleTopPick(
         OnboardingEnglishProfile profile,
         OnboardingNativeRegion region,
+        OnboardingNonNativeRegion nonNativeRegion,
         bool hasGpu,
         bool hasNpu)
     {
@@ -26,7 +35,8 @@ public sealed class OnboardingModelRecommenderTests
             profile,
             region,
             hasGpu,
-            hasNpu);
+            hasNpu,
+            nonNativeRegion);
 
         Assert.Equal(3, options.Count);
         Assert.Single(options, option => option.IsTopPick);
@@ -35,25 +45,37 @@ public sealed class OnboardingModelRecommenderTests
         {
             Assert.False(string.IsNullOrWhiteSpace(option.FriendlyTitle));
             Assert.False(string.IsNullOrWhiteSpace(option.FriendlySubtitle));
+            Assert.False(string.IsNullOrWhiteSpace(option.Model.DisplayName));
             Assert.False(option.Model.IsRemoteApi);
         });
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void Recommend_NonNativeNeverSuggestsEnglishOnlyWhisperModels(bool hasGpu)
+    [InlineData(OnboardingNonNativeRegion.SouthAsian, true, "qwen3-asr-1.7b-q4k")]
+    [InlineData(OnboardingNonNativeRegion.SouthAsian, false, "whisper-large-v3-turbo-q5")]
+    [InlineData(OnboardingNonNativeRegion.EastAsian, true, "qwen3-asr-1.7b-q4k")]
+    [InlineData(OnboardingNonNativeRegion.EastAsian, false, "qwen3-asr-0.6b-q8")]
+    [InlineData(OnboardingNonNativeRegion.European, true, "cohere-transcribe-2-q8")]
+    [InlineData(OnboardingNonNativeRegion.European, false, "cohere-transcribe-2-nano-q8")]
+    [InlineData(OnboardingNonNativeRegion.LatinAmerican, true, "cohere-transcribe-2-q8")]
+    [InlineData(OnboardingNonNativeRegion.LatinAmerican, false, "whisper-large-v3-turbo-q5")]
+    [InlineData(OnboardingNonNativeRegion.GlobalOther, true, "qwen3-asr-1.7b-q4k")]
+    [InlineData(OnboardingNonNativeRegion.GlobalOther, false, "whisper-large-v3-turbo-q5")]
+    public void Recommend_NonNativeNeverSuggestsEnglishOnlyWhisperModelsAndAdaptsByAccentRegion(
+        OnboardingNonNativeRegion nonNativeRegion,
+        bool hasGpu,
+        string expectedTopId)
     {
         IReadOnlyList<OnboardingModelOption> options = OnboardingModelRecommender.Recommend(
             _catalog,
             OnboardingEnglishProfile.NonNative,
             OnboardingNativeRegion.UsCanada,
             hasGpu,
-            hasNpu: false);
+            hasNpu: false,
+            nonNativeRegion: nonNativeRegion);
 
         Assert.All(options, option =>
             Assert.DoesNotContain(".en", option.Model.LocalFileName, StringComparison.OrdinalIgnoreCase));
-        string expectedTopId = hasGpu ? "qwen3-asr-1.7b-q4k" : "whisper-large-v3-turbo-q5";
         Assert.Equal(expectedTopId, options.Single(option => option.IsTopPick).Model.Id);
     }
 
