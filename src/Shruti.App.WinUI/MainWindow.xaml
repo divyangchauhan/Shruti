@@ -862,7 +862,6 @@
                             <ProgressBar x:Name="OnboardingModelProgressBar" Maximum="100" Minimum="0" Visibility="Collapsed" />
                             <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                                 <Button x:Name="OnboardingModelActionButton" Style="{StaticResource SetupAction}" Click="OnboardingModelActionButton_Click">Download and use</Button>
-                                <Button x:Name="OnboardingCancelPickerButton" Height="40" Padding="16,0" Visibility="Collapsed" Click="OnboardingCancelPickerButton_Click">Back to Models</Button>
                                 <HyperlinkButton x:Name="OnboardingToggleAllModelsButton" Foreground="{ThemeResource ShrutiLinkBrush}" Content="Show all models" Click="OnboardingToggleAllModels_Click" />
                             </StackPanel>
                             <TextBlock x:Name="OnboardingModelStatusText" AutomationProperties.LiveSetting="Polite" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
