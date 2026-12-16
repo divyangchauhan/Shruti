@@ -66,7 +66,12 @@ public sealed partial class MainWindow : Window
     private bool _isApplyingModelSelection;
     private bool _isModelOperationRunning;
     private bool _isOnboardingModelOperation;
+    private bool _isModelChooserDialogOpen;
     private int _onboardingStep;
+    private OnboardingEnglishProfile _onboardingEnglishProfile = OnboardingEnglishProfile.Native;
+    private OnboardingNativeRegion _onboardingNativeRegion = OnboardingNativeRegion.UsCanada;
+    private OnboardingNonNativeRegion _onboardingNonNativeRegion = OnboardingNonNativeRegion.SouthAsian;
+    private bool _onboardingShowAllModels;
     private ComputeBackend? _resolvedBackend;
     private string _currentPage = "History";
     private string _sidebarModelName = "Whisper tiny.en";
@@ -350,6 +355,43 @@ public sealed partial class MainWindow : Window
         _ = ReplayOnboardingAsync();
     }
 
+    private async void HelpMeChooseModelButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isModelOperationRunning || _isModelChooserDialogOpen)
+        {
+            return;
+        }
+
+        if (_controller.State.IsRunning)
+        {
+            ModelsStatusText.Text = "Finish dictation before changing your speech model.";
+            return;
+        }
+
+        _isModelChooserDialogOpen = true;
+        try
+        {
+            ModelCatalogEntry? chosen = await ShowModelChooserDialogAsync();
+            if (chosen is null)
+            {
+                return;
+            }
+
+            if (FindInstalledModel(chosen.Id) is null)
+            {
+                await DownloadModelAsync(chosen);
+            }
+            else
+            {
+                await SetSelectedModelAsync(chosen.Id);
+            }
+        }
+        finally
+        {
+            _isModelChooserDialogOpen = false;
+        }
+    }
+
     private void OnboardingNextButton_Click(object sender, RoutedEventArgs e)
     {
         SetOnboardingStep(_onboardingStep + 1);
@@ -401,12 +443,21 @@ public sealed partial class MainWindow : Window
 
     private async void OnboardingModelActionButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_isOnboardingModelOperation || SetupSpeechModels.SelectedItem is not ListViewItem { Tag: ModelCatalogEntry model })
+        if (_isOnboardingModelOperation ||
+            SetupSpeechModels.SelectedItem is not ListViewItem selectedItem ||
+            UnwrapOnboardingModel(selectedItem.Tag) is not ModelCatalogEntry model)
             return;
+
+        if (model.IsRemoteApi)
+        {
+            SetOnboardingStep(3);
+            return;
+        }
 
         _isOnboardingModelOperation = true;
         ModelInstallError.IsOpen = false;
-        SetupSpeechModels.IsEnabled = OnboardingModelActionButton.IsEnabled = false;
+        SetupSpeechModels.IsEnabled = OnboardingModelActionButton.IsEnabled = OnboardingToggleAllModelsButton.IsEnabled = false;
+        SetOnboardingChoiceButtonsEnabled(false);
         try
         {
             bool selected;
@@ -431,7 +482,8 @@ public sealed partial class MainWindow : Window
         finally
         {
             _isOnboardingModelOperation = false;
-            SetupSpeechModels.IsEnabled = true;
+            SetupSpeechModels.IsEnabled = OnboardingToggleAllModelsButton.IsEnabled = true;
+            SetOnboardingChoiceButtonsEnabled(true);
             OnboardingModelProgressBar.Visibility = Visibility.Collapsed;
             UpdateOnboardingModelState();
         }
@@ -440,6 +492,63 @@ public sealed partial class MainWindow : Window
     private void SetupSpeechModels_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         OnboardingModelStatusText.Text = string.Empty;
+        UpdateOnboardingModelState();
+    }
+
+    private void OnboardingEnglishProfile_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isOnboardingModelOperation ||
+            sender is not Button { Tag: string tag } ||
+            !Enum.TryParse(tag, out OnboardingEnglishProfile profile))
+        {
+            return;
+        }
+
+        _onboardingEnglishProfile = profile;
+        _onboardingShowAllModels = false;
+        OnboardingModelStatusText.Text = string.Empty;
+        PopulateSetupSpeechModels();
+        UpdateOnboardingModelState();
+    }
+
+    private void OnboardingNativeRegion_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isOnboardingModelOperation ||
+            sender is not Button { Tag: string tag } ||
+            !Enum.TryParse(tag, out OnboardingNativeRegion region))
+        {
+            return;
+        }
+
+        _onboardingNativeRegion = region;
+        _onboardingShowAllModels = false;
+        OnboardingModelStatusText.Text = string.Empty;
+        PopulateSetupSpeechModels();
+        UpdateOnboardingModelState();
+    }
+
+    private void OnboardingNonNativeRegion_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isOnboardingModelOperation ||
+            sender is not Button { Tag: string tag } ||
+            !Enum.TryParse(tag, out OnboardingNonNativeRegion region))
+        {
+            return;
+        }
+
+        _onboardingNonNativeRegion = region;
+        _onboardingShowAllModels = false;
+        OnboardingModelStatusText.Text = string.Empty;
+        PopulateSetupSpeechModels();
+        UpdateOnboardingModelState();
+    }
+
+    private void OnboardingToggleAllModels_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isOnboardingModelOperation) return;
+        _onboardingShowAllModels = !_onboardingShowAllModels;
+        OnboardingModelStatusText.Text = string.Empty;
+        PopulateSetupSpeechModels();
         UpdateOnboardingModelState();
     }
 
@@ -1236,6 +1345,7 @@ public sealed partial class MainWindow : Window
 
     private void RenderModelCatalog()
     {
+        HelpMeChooseModelButton.IsEnabled = !_isModelOperationRunning;
         ModelListPanel.Children.Clear();
         int installedCount = _modelCatalog.Models.Count(model => FindInstalledModel(model.Id) is not null);
         IReadOnlyList<ModelCatalogEntry> visibleModels = _modelCatalog.Models
@@ -1258,6 +1368,13 @@ public sealed partial class MainWindow : Window
                     1 => "1 speech model installed",
                     _ => $"{installedCount} speech models installed"
                 };
+            }
+            else if (_modelBackendFilter == ComputeBackend.Cloud)
+            {
+                int compatibleCount = visibleModels.Count;
+                int configuredMatches = visibleModels.Count(IsModelReadyForUse);
+                string matches = compatibleCount == 1 ? "1 Cloud API model" : $"{compatibleCount} Cloud API models";
+                ModelsStatusText.Text = $"{matches} · {configuredMatches} configured";
             }
             else
             {
@@ -1325,7 +1442,15 @@ public sealed partial class MainWindow : Window
                 AutomationProperties.SetName(configure, $"Configure {model.DisplayName}");
                 ToolTipService.SetToolTip(configure, "Configure API key and endpoint below.");
                 configure.Click += (_, _) =>
+                {
+                    if (_cloudAdapterRegistry is not null &&
+                        _cloudAdapterRegistry.TryResolveModel(model.Id, out ICloudTranscriptionAdapter adapter, out _))
+                    {
+                        CloudApiControl.SelectProvider(adapter.Definition.Id);
+                    }
+
                     CloudApiControl.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0 });
+                };
                 row.AddAction(configure);
             }
             else if (!isSelected)
@@ -1621,12 +1746,26 @@ public sealed partial class MainWindow : Window
                 ModelTransferPercent.Text = $"{ModelDownloadProgressBar.Value:F0}%";
                 OnboardingModelProgressBar.IsIndeterminate = false;
                 OnboardingModelProgressBar.Value = Math.Clamp(fraction * 100, 0, 100);
+                if (_isOnboardingModelOperation &&
+                    SetupSpeechModels.SelectedItem is ListViewItem activeItem &&
+                    UnwrapOnboardingModel(activeItem.Tag) is ModelCatalogEntry activeDownload)
+                {
+                    OnboardingModelStatusText.Text = progress.TotalBytes is long total
+                        ? $"Downloading {activeDownload.DisplayName} · {OnboardingModelProgressBar.Value:F0}% ({FormatBytes(progress.BytesReceived)} / {FormatBytes(total)})"
+                        : $"Downloading {activeDownload.DisplayName} · {OnboardingModelProgressBar.Value:F0}%";
+                }
             }
             else
             {
                 ModelDownloadProgressBar.IsIndeterminate = true;
                 ModelTransferPercent.Text = FormatBytes(progress.BytesReceived);
                 OnboardingModelProgressBar.IsIndeterminate = true;
+                if (_isOnboardingModelOperation &&
+                    SetupSpeechModels.SelectedItem is ListViewItem activeItem &&
+                    UnwrapOnboardingModel(activeItem.Tag) is ModelCatalogEntry activeDownload)
+                {
+                    OnboardingModelStatusText.Text = $"Downloading {activeDownload.DisplayName} · {FormatBytes(progress.BytesReceived)}";
+                }
             }
         });
     }
@@ -2060,7 +2199,7 @@ public sealed partial class MainWindow : Window
             selected,
             GetAvailableBackends(_transcriptionOptionsProvider.GetSelectedModelEntry(_settings)));
 
-        UpdateActiveComputeBadge(selected);
+        UpdateActiveComputeBadge(_resolvedBackend ?? selected);
     }
 
     private void UpdateComputeButtonGroup(
@@ -2110,6 +2249,234 @@ public sealed partial class MainWindow : Window
         AppPages.Visibility = Visibility.Collapsed;
         OnboardingLayer.Visibility = Visibility.Visible;
         SetOnboardingStep(0);
+    }
+
+    private async Task<ModelCatalogEntry?> ShowModelChooserDialogAsync()
+    {
+        if (Root.XamlRoot is null)
+        {
+            return null;
+        }
+
+        OnboardingEnglishProfile profile = _onboardingEnglishProfile;
+        OnboardingNativeRegion nativeRegion = _onboardingNativeRegion;
+        OnboardingNonNativeRegion nonNativeRegion = _onboardingNonNativeRegion;
+        IReadOnlySet<ComputeBackend> available = GetCatalogAvailableBackends();
+        bool hasGpu = available.Contains(ComputeBackend.Gpu);
+        bool hasNpu = available.Contains(ComputeBackend.Npu);
+        Style computeButtonStyle = (Style)Root.Resources["ComputeButtonStyle"];
+
+        Button CreateChoiceButton(string label) => new()
+        {
+            Content = label,
+            Style = computeButtonStyle
+        };
+
+        void StyleChoice(Button button, bool active)
+        {
+            button.Background = active ? GetBrush("ShrutiAccentBrush") : new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+            button.Foreground = active ? GetBrush("ShrutiAccentForegroundBrush") : GetBrush("ShrutiTextPrimaryBrush");
+        }
+
+        TextBlock SectionLabel(string text) => new()
+        {
+            Text = text,
+            FontSize = 13,
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+            Foreground = GetBrush("ShrutiTextSecondaryBrush")
+        };
+
+        Border PillGroup(UIElement child) => new()
+        {
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Background = GetBrush("ShrutiSunkenBrush"),
+            Padding = new Thickness(3),
+            CornerRadius = new CornerRadius(9),
+            Child = child
+        };
+
+        Button nativeYesButton = CreateChoiceButton("Yes, native speaker");
+        Button nativeNoButton = CreateChoiceButton("No, non-native / accented");
+        var profileRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
+        profileRow.Children.Add(nativeYesButton);
+        profileRow.Children.Add(nativeNoButton);
+
+        Button usButton = CreateChoiceButton("US / Canada");
+        Button ukButton = CreateChoiceButton("UK / Australia");
+        Button europeNativeButton = CreateChoiceButton("Europe / Other");
+        var nativeRegionRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
+        nativeRegionRow.Children.Add(usButton);
+        nativeRegionRow.Children.Add(ukButton);
+        nativeRegionRow.Children.Add(europeNativeButton);
+        var nativeRegionSection = new StackPanel { Spacing = 6 };
+        nativeRegionSection.Children.Add(SectionLabel("Which region is closest to your accent?"));
+        nativeRegionSection.Children.Add(PillGroup(nativeRegionRow));
+
+        Button southAsianButton = CreateChoiceButton("Indian / South Asian");
+        Button eastAsianButton = CreateChoiceButton("Chinese / East Asian");
+        Button europeanAccentButton = CreateChoiceButton("European");
+        Button latinButton = CreateChoiceButton("Latin American");
+        Button globalButton = CreateChoiceButton("Middle East / Africa / Other");
+        var nonNativeRow1 = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
+        nonNativeRow1.Children.Add(southAsianButton);
+        nonNativeRow1.Children.Add(eastAsianButton);
+        nonNativeRow1.Children.Add(europeanAccentButton);
+        var nonNativeRow2 = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
+        nonNativeRow2.Children.Add(latinButton);
+        nonNativeRow2.Children.Add(globalButton);
+        var nonNativeRows = new StackPanel { Spacing = 2 };
+        nonNativeRows.Children.Add(nonNativeRow1);
+        nonNativeRows.Children.Add(nonNativeRow2);
+        var nonNativeRegionSection = new StackPanel { Spacing = 6 };
+        nonNativeRegionSection.Children.Add(SectionLabel("Which accent or language background is closest to yours?"));
+        nonNativeRegionSection.Children.Add(PillGroup(nonNativeRows));
+
+        var listView = new ListView
+        {
+            SelectionMode = ListViewSelectionMode.Single,
+            MaxHeight = 260
+        };
+        AutomationProperties.SetName(listView, "Recommended speech models");
+        listView.Resources["ListViewItemSelectionIndicatorBrush"] = GetBrush("ShrutiAccentBrush");
+        listView.Resources["ListViewItemSelectionIndicatorPointerOverBrush"] = GetBrush("ShrutiAccentBrush");
+        listView.Resources["ListViewItemSelectionIndicatorPressedBrush"] = GetBrush("ShrutiAccentBrush");
+        listView.Resources["ListViewItemBackgroundSelected"] = GetBrush("ShrutiAccentSoftBrush");
+
+        var intro = new TextBlock
+        {
+            Text = "Tell us how you speak English and Shruti will recommend the best fit for your voice and PC.",
+            Foreground = GetBrush("ShrutiTextSecondaryBrush"),
+            TextWrapping = TextWrapping.Wrap
+        };
+
+        var profileSection = new StackPanel { Spacing = 6 };
+        profileSection.Children.Add(SectionLabel("Are you a native English speaker?"));
+        profileSection.Children.Add(PillGroup(profileRow));
+
+        var recommendationsSection = new StackPanel { Spacing = 6 };
+        recommendationsSection.Children.Add(SectionLabel("Recommended for you"));
+        recommendationsSection.Children.Add(listView);
+
+        var body = new StackPanel { Spacing = 14 };
+        body.Children.Add(intro);
+        body.Children.Add(profileSection);
+        body.Children.Add(nativeRegionSection);
+        body.Children.Add(nonNativeRegionSection);
+        body.Children.Add(recommendationsSection);
+
+        var scroller = new ScrollViewer
+        {
+            Content = body,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            MaxHeight = Math.Clamp(Root.XamlRoot.Size.Height - 210, 240, 520)
+        };
+
+        var dialog = new ContentDialog
+        {
+            XamlRoot = Root.XamlRoot,
+            RequestedTheme = Root.ActualTheme,
+            Title = "Choose a speech model",
+            Content = scroller,
+            PrimaryButtonText = "Download and use",
+            CloseButtonText = "Cancel",
+            DefaultButton = ContentDialogButton.Primary
+        };
+        LibraryPage.ApplyDialogAccent(dialog);
+        dialog.Resources["ContentDialogMinWidth"] = Math.Clamp(Root.XamlRoot.Size.Width - 64, 360, 560);
+        dialog.Resources["ContentDialogMaxWidth"] = 608d;
+
+        void UpdatePrimaryButton()
+        {
+            if (listView.SelectedItem is ListViewItem item &&
+                item.Tag is OnboardingModelOption option)
+            {
+                dialog.IsPrimaryButtonEnabled = true;
+                dialog.PrimaryButtonText = FindInstalledModel(option.Model.Id) is null
+                    ? "Download and use"
+                    : "Use model";
+            }
+            else
+            {
+                dialog.IsPrimaryButtonEnabled = false;
+            }
+        }
+
+        void RefreshChoices()
+        {
+            StyleChoice(nativeYesButton, profile == OnboardingEnglishProfile.Native);
+            StyleChoice(nativeNoButton, profile == OnboardingEnglishProfile.NonNative);
+            bool isNative = profile == OnboardingEnglishProfile.Native;
+            nativeRegionSection.Visibility = isNative ? Visibility.Visible : Visibility.Collapsed;
+            nonNativeRegionSection.Visibility = isNative ? Visibility.Collapsed : Visibility.Visible;
+
+            StyleChoice(usButton, nativeRegion == OnboardingNativeRegion.UsCanada);
+            StyleChoice(ukButton, nativeRegion == OnboardingNativeRegion.UkCommonwealth);
+            StyleChoice(europeNativeButton, nativeRegion == OnboardingNativeRegion.EuropeOther);
+            StyleChoice(southAsianButton, nonNativeRegion == OnboardingNonNativeRegion.SouthAsian);
+            StyleChoice(eastAsianButton, nonNativeRegion == OnboardingNonNativeRegion.EastAsian);
+            StyleChoice(europeanAccentButton, nonNativeRegion == OnboardingNonNativeRegion.European);
+            StyleChoice(latinButton, nonNativeRegion == OnboardingNonNativeRegion.LatinAmerican);
+            StyleChoice(globalButton, nonNativeRegion == OnboardingNonNativeRegion.GlobalOther);
+
+            listView.Items.Clear();
+            IReadOnlyList<OnboardingModelOption> options = OnboardingModelRecommender.Recommend(
+                _modelCatalog,
+                profile,
+                nativeRegion,
+                hasGpu,
+                hasNpu,
+                nonNativeRegion);
+
+            ListViewItem? topPickItem = null;
+            ListViewItem? installedActiveItem = null;
+            foreach (OnboardingModelOption option in options)
+            {
+                bool installed = FindInstalledModel(option.Model.Id) is not null;
+                string modelMeta = $"{option.Model.DisplayName} · {FormatBytes(option.Model.SizeBytes)}";
+                var item = new ListViewItem
+                {
+                    Tag = option,
+                    Content = SetupRecommendedOption(option.FriendlyTitle, option.IsTopPick, option.FriendlySubtitle, modelMeta, installed)
+                };
+                listView.Items.Add(item);
+                if (option.IsTopPick) topPickItem = item;
+                if (option.Model.Id == _settings.SelectedModelId && installed)
+                {
+                    installedActiveItem = item;
+                }
+            }
+
+            listView.SelectedItem = installedActiveItem ?? topPickItem ?? (listView.Items.Count > 0 ? listView.Items[0] : null);
+            UpdatePrimaryButton();
+        }
+
+        nativeYesButton.Click += (_, _) => { profile = OnboardingEnglishProfile.Native; RefreshChoices(); };
+        nativeNoButton.Click += (_, _) => { profile = OnboardingEnglishProfile.NonNative; RefreshChoices(); };
+        usButton.Click += (_, _) => { nativeRegion = OnboardingNativeRegion.UsCanada; RefreshChoices(); };
+        ukButton.Click += (_, _) => { nativeRegion = OnboardingNativeRegion.UkCommonwealth; RefreshChoices(); };
+        europeNativeButton.Click += (_, _) => { nativeRegion = OnboardingNativeRegion.EuropeOther; RefreshChoices(); };
+        southAsianButton.Click += (_, _) => { nonNativeRegion = OnboardingNonNativeRegion.SouthAsian; RefreshChoices(); };
+        eastAsianButton.Click += (_, _) => { nonNativeRegion = OnboardingNonNativeRegion.EastAsian; RefreshChoices(); };
+        europeanAccentButton.Click += (_, _) => { nonNativeRegion = OnboardingNonNativeRegion.European; RefreshChoices(); };
+        latinButton.Click += (_, _) => { nonNativeRegion = OnboardingNonNativeRegion.LatinAmerican; RefreshChoices(); };
+        globalButton.Click += (_, _) => { nonNativeRegion = OnboardingNonNativeRegion.GlobalOther; RefreshChoices(); };
+        listView.SelectionChanged += (_, _) => UpdatePrimaryButton();
+
+        RefreshChoices();
+        ContentDialogResult result = await dialog.ShowAsync();
+        _onboardingEnglishProfile = profile;
+        _onboardingNativeRegion = nativeRegion;
+        _onboardingNonNativeRegion = nonNativeRegion;
+
+        if (result == ContentDialogResult.Primary &&
+            listView.SelectedItem is ListViewItem selectedItem &&
+            selectedItem.Tag is OnboardingModelOption chosenOption)
+        {
+            return chosenOption.Model;
+        }
+
+        return null;
     }
 
     private async Task ReplayOnboardingAsync()
@@ -2226,14 +2593,150 @@ public sealed partial class MainWindow : Window
 
     private void PopulateSetupSpeechModels()
     {
+        UpdateOnboardingChoiceButtons();
         SetupSpeechModels.Items.Clear();
-        foreach (var model in _modelCatalog.Models.OrderBy(model => model.SizeBytes))
+
+        if (_onboardingShowAllModels)
         {
-            var item = new ListViewItem { Tag = model };
-            SetupSpeechModels.Items.Add(item);
-            if (model.Id == _settings.SelectedModelId) SetupSpeechModels.SelectedItem = item;
+            OnboardingRecommendationsHeading.Text = "All local speech models";
+            OnboardingToggleAllModelsButton.Content = "Show recommended";
+            foreach (ModelCatalogEntry model in _modelCatalog.Models.Where(model => !model.IsRemoteApi).OrderBy(model => model.SizeBytes))
+            {
+                var item = new ListViewItem { Tag = model };
+                SetupSpeechModels.Items.Add(item);
+                if (model.Id == _settings.SelectedModelId) SetupSpeechModels.SelectedItem = item;
+            }
+        }
+        else
+        {
+            OnboardingRecommendationsHeading.Text = "Recommended for you";
+            OnboardingToggleAllModelsButton.Content = "Show all models";
+            IReadOnlySet<ComputeBackend> available = GetCatalogAvailableBackends();
+            IReadOnlyList<OnboardingModelOption> options = OnboardingModelRecommender.Recommend(
+                _modelCatalog,
+                _onboardingEnglishProfile,
+                _onboardingNativeRegion,
+                hasGpu: available.Contains(ComputeBackend.Gpu),
+                hasNpu: available.Contains(ComputeBackend.Npu),
+                nonNativeRegion: _onboardingNonNativeRegion);
+
+            ListViewItem? topPickItem = null;
+            ListViewItem? installedActiveItem = null;
+            foreach (OnboardingModelOption option in options)
+            {
+                var item = new ListViewItem { Tag = option };
+                SetupSpeechModels.Items.Add(item);
+                if (option.IsTopPick) topPickItem = item;
+                if (option.Model.Id == _settings.SelectedModelId && FindInstalledModel(option.Model.Id) is not null)
+                {
+                    installedActiveItem = item;
+                }
+            }
+
+            SetupSpeechModels.SelectedItem = installedActiveItem ?? topPickItem;
+        }
+
+        if (SetupSpeechModels.SelectedItem is null && SetupSpeechModels.Items.Count > 0)
+        {
+            SetupSpeechModels.SelectedIndex = 0;
         }
     }
+
+    private void SetOnboardingChoiceButtonsEnabled(bool enabled)
+    {
+        OnboardingNativeYesButton.IsEnabled = enabled;
+        OnboardingNativeNoButton.IsEnabled = enabled;
+        OnboardingRegionUsButton.IsEnabled = enabled;
+        OnboardingRegionUkButton.IsEnabled = enabled;
+        OnboardingRegionEuropeButton.IsEnabled = enabled;
+        OnboardingAccentSouthAsianButton.IsEnabled = enabled;
+        OnboardingAccentEastAsianButton.IsEnabled = enabled;
+        OnboardingAccentEuropeanButton.IsEnabled = enabled;
+        OnboardingAccentLatinButton.IsEnabled = enabled;
+        OnboardingAccentGlobalButton.IsEnabled = enabled;
+    }
+
+    private void UpdateOnboardingChoiceButtons()
+    {
+        void StyleChoice(Button button, bool active)
+        {
+            button.Background = active ? GetBrush("ShrutiAccentBrush") : new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+            button.Foreground = active ? GetBrush("ShrutiAccentForegroundBrush") : GetBrush("ShrutiTextPrimaryBrush");
+        }
+
+        StyleChoice(OnboardingNativeYesButton, _onboardingEnglishProfile == OnboardingEnglishProfile.Native);
+        StyleChoice(OnboardingNativeNoButton, _onboardingEnglishProfile == OnboardingEnglishProfile.NonNative);
+        bool isNative = _onboardingEnglishProfile == OnboardingEnglishProfile.Native;
+        OnboardingRegionSection.Visibility = isNative ? Visibility.Visible : Visibility.Collapsed;
+        OnboardingNonNativeRegionSection.Visibility = isNative ? Visibility.Collapsed : Visibility.Visible;
+        StyleChoice(OnboardingRegionUsButton, _onboardingNativeRegion == OnboardingNativeRegion.UsCanada);
+        StyleChoice(OnboardingRegionUkButton, _onboardingNativeRegion == OnboardingNativeRegion.UkCommonwealth);
+        StyleChoice(OnboardingRegionEuropeButton, _onboardingNativeRegion == OnboardingNativeRegion.EuropeOther);
+        StyleChoice(OnboardingAccentSouthAsianButton, _onboardingNonNativeRegion == OnboardingNonNativeRegion.SouthAsian);
+        StyleChoice(OnboardingAccentEastAsianButton, _onboardingNonNativeRegion == OnboardingNonNativeRegion.EastAsian);
+        StyleChoice(OnboardingAccentEuropeanButton, _onboardingNonNativeRegion == OnboardingNonNativeRegion.European);
+        StyleChoice(OnboardingAccentLatinButton, _onboardingNonNativeRegion == OnboardingNonNativeRegion.LatinAmerican);
+        StyleChoice(OnboardingAccentGlobalButton, _onboardingNonNativeRegion == OnboardingNonNativeRegion.GlobalOther);
+    }
+
+    private StackPanel SetupRecommendedOption(string title, bool isTopPick, string detail, string modelMeta, bool installed)
+    {
+        var panel = new StackPanel { Spacing = 2, Padding = new Thickness(0, 4, 0, 4) };
+        var heading = new TextBlock { TextWrapping = TextWrapping.Wrap };
+        heading.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run
+        {
+            Text = title,
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold
+        });
+        if (isTopPick)
+        {
+            heading.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run
+            {
+                Text = "  ·  Recommended",
+                FontSize = 12,
+                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                Foreground = GetBrush("ShrutiAccentBrush")
+            });
+        }
+
+        if (installed)
+        {
+            heading.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run
+            {
+                Text = "  ·  Installed",
+                FontSize = 12,
+                Foreground = GetBrush("ShrutiTextSecondaryBrush")
+            });
+        }
+
+        var subtitle = new TextBlock
+        {
+            Text = detail,
+            FontSize = 12.5,
+            Foreground = GetBrush("ShrutiTextSecondaryBrush"),
+            TextWrapping = TextWrapping.Wrap
+        };
+        var technicalDetail = new TextBlock
+        {
+            Text = modelMeta,
+            FontSize = 12,
+            Foreground = GetBrush("ShrutiTextTertiaryBrush"),
+            TextWrapping = TextWrapping.Wrap
+        };
+        panel.Children.Add(heading);
+        panel.Children.Add(subtitle);
+        panel.Children.Add(technicalDetail);
+        string accessible = $"{title}{(isTopPick ? ", Recommended" : "")}{(installed ? ", Installed" : "")}. {detail}. {modelMeta}";
+        AutomationProperties.SetName(panel, accessible);
+        return panel;
+    }
+
+    private static ModelCatalogEntry? UnwrapOnboardingModel(object? tag) => tag switch
+    {
+        OnboardingModelOption option => option.Model,
+        ModelCatalogEntry entry => entry,
+        _ => null
+    };
 
     private void PopulateSetupCleanupOptions()
     {
@@ -2261,16 +2764,28 @@ public sealed partial class MainWindow : Window
 
     private void UpdateOnboardingModelState()
     {
+        UpdateOnboardingChoiceButtons();
         foreach (ListViewItem item in SetupSpeechModels.Items)
         {
-            var model = (ModelCatalogEntry)item.Tag;
-            bool installed = FindInstalledModel(model.Id) is not null;
-            string language = model.LanguageHint == "en" ? "English" : model.LanguageHint.ToUpperInvariant();
-            item.Content = SetupOption(model.DisplayName, $"{FormatBytes(model.SizeBytes)} · {language}{(installed ? " · Installed" : "")}");
+            if (item.Tag is OnboardingModelOption option)
+            {
+                bool installed = FindInstalledModel(option.Model.Id) is not null;
+                string modelMeta = $"{option.Model.DisplayName} · {FormatBytes(option.Model.SizeBytes)}";
+                item.Content = SetupRecommendedOption(option.FriendlyTitle, option.IsTopPick, option.FriendlySubtitle, modelMeta, installed);
+            }
+            else if (item.Tag is ModelCatalogEntry model)
+            {
+                bool installed = FindInstalledModel(model.Id) is not null;
+                string language = model.LanguageHint == "en" ? "English" : model.LanguageHint.ToUpperInvariant();
+                item.Content = SetupOption(model.DisplayName, $"{FormatBytes(model.SizeBytes)} · {language}{(installed ? " · Installed" : "")}");
+            }
         }
         OnboardingModelActionButton.IsEnabled = !_isOnboardingModelOperation && SetupSpeechModels.SelectedItem is not null;
-        if (SetupSpeechModels.SelectedItem is ListViewItem { Tag: ModelCatalogEntry selected })
+        if (SetupSpeechModels.SelectedItem is ListViewItem selectedItem &&
+            UnwrapOnboardingModel(selectedItem.Tag) is ModelCatalogEntry selected)
+        {
             OnboardingModelActionButton.Content = FindInstalledModel(selected.Id) is null ? "Download and use" : "Continue";
+        }
         var active = _transcriptionOptionsProvider.GetSelectedModelEntry(_settings);
         OnboardingDoneText.Text = $"{active.DisplayName} is ready. Read and copy your dictations in History.";
     }
@@ -2332,6 +2847,11 @@ public sealed partial class MainWindow : Window
         _readyRemoteModelIds = readyRemote;
         UpdateComputeButtons();
         RenderModelCatalog();
+        if (OnboardingLayer.Visibility == Visibility.Visible && !_isOnboardingModelOperation)
+        {
+            PopulateSetupSpeechModels();
+            UpdateOnboardingModelState();
+        }
     }
 
     private async Task SaveCloudProviderPreferenceAsync(string providerId, CloudProviderPreference preference)

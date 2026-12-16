@@ -18,6 +18,9 @@ namespace Shruti.App.WinUI;
 
 public sealed class AppComposition
 {
+    // Cloud API transcription support is deferred for now; set to true when ready to re-enable.
+    private static readonly bool EnableCloudApiProviders = false;
+
     private readonly WindowsAudioCaptureService audioCaptureService = new();
     private readonly WindowsTranscriptClipboard transcriptClipboard = new();
     private readonly WindowsPlatformModule platformModule = new();
@@ -26,7 +29,7 @@ public sealed class AppComposition
     private readonly CloudTranscriptionAdapterRegistry cloudAdapterRegistry = CloudTranscriptionAdapterRegistry.CreateDefault();
     private readonly ICloudApiKeyStore cloudApiKeyStore;
     private readonly ModelCatalog modelCatalog;
-    private readonly HttpClient modelHttpClient = new();
+    private readonly HttpClient modelHttpClient = new() { Timeout = Timeout.InfiniteTimeSpan };
     private readonly HttpClient cloudApiHttpClient = new() { Timeout = TimeSpan.FromMinutes(2) };
     private readonly IModelManager modelManager;
     private readonly ModelCatalogEntry defaultModel;
@@ -43,10 +46,12 @@ public sealed class AppComposition
     {
         cloudApiKeyStore = new DpapiCloudApiKeyStore(appDataPaths.CloudApiKeyStorePath);
         ModelCatalog localCatalog = RecommendedModelCatalog.Create();
-        modelCatalog = new ModelCatalog(
-            localCatalog.SchemaVersion,
-            localCatalog.Revision,
-            [.. localCatalog.Models, .. cloudAdapterRegistry.CreateModelCatalogEntries()]);
+        modelCatalog = EnableCloudApiProviders
+            ? new ModelCatalog(
+                localCatalog.SchemaVersion,
+                localCatalog.Revision,
+                [.. localCatalog.Models, .. cloudAdapterRegistry.CreateModelCatalogEntries()])
+            : localCatalog;
         defaultModel = modelCatalog.GetRequiredModel(ShrutiSettings.DefaultModelId);
         modelManager = new ModelManager(
             appDataPaths.ModelsDirectory,
@@ -59,8 +64,11 @@ public sealed class AppComposition
             cloudApiKeyStore,
             providerId => transcriptionOptionsProvider?.GetCloudProviderEndpointConfig(providerId),
             cloudApiHttpClient);
+        ITranscriptionProvider[] activeProviders = EnableCloudApiProviders
+            ? [whisperCppProvider, openVinoProvider, crispAsrProvider, cloudApiProvider]
+            : [whisperCppProvider, openVinoProvider, crispAsrProvider];
         ITranscriptionProviderRegistry transcriptionProviderRegistry = new TranscriptionProviderRegistry(
-            [whisperCppProvider, openVinoProvider, crispAsrProvider, cloudApiProvider]);
+            activeProviders);
         transcriptionOptionsProvider = new TranscriptionOptionsProvider(
             modelCatalog,
             defaultModel,
@@ -73,12 +81,15 @@ public sealed class AppComposition
     {
         appDataPaths.EnsureCreated();
         var qualityPipeline = new TranscriptQualityPipeline(new SqliteVocabularyRepository(appDataPaths), new WindowsTextContextReader(), new SqliteSnippetRepository(appDataPaths));
+        ITranscriptionProvider[] coordinatorProviders = EnableCloudApiProviders
+            ? [whisperCppProvider, openVinoProvider, crispAsrProvider, cloudApiProvider]
+            : [whisperCppProvider, openVinoProvider, crispAsrProvider];
         var coordinator = new DictationCoordinator(
             targetFocusService,
             audioCaptureService,
             textInsertionService,
             new RoutingTranscriptionProvider(
-                new TranscriptionProviderRegistry([whisperCppProvider, openVinoProvider, crispAsrProvider, cloudApiProvider])),
+                new TranscriptionProviderRegistry(coordinatorProviders)),
             qualityPipeline,
             new WhisperCppSpeechActivityDetector(Path.Combine(AppContext.BaseDirectory, "SpeechDetection", "ggml-silero-v6.2.0.bin")));
         var assembly = typeof(AppComposition).Assembly;
@@ -109,8 +120,8 @@ public sealed class AppComposition
             platformModule.CreateGlobalTriggerService(),
             platformModule.CreateTrayIconService(targetFocusService),
             platformModule.CreateWindowVisibility(),
-            cloudAdapterRegistry,
-            cloudApiKeyStore);
+            EnableCloudApiProviders ? cloudAdapterRegistry : null,
+            EnableCloudApiProviders ? cloudApiKeyStore : null);
         window.Closed += (_, _) =>
         {
             analytics.SetEnabled(false);
