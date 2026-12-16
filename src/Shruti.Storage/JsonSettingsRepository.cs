@@ -128,6 +128,7 @@ public sealed class JsonSettingsRepository : ISettingsRepository
             HasCompletedOnboarding = settings.HasCompletedOnboarding,
             DictateOnTrayLeftClick = settings.DictateOnTrayLeftClick,
             ShowFloatingBar = settings.ShowFloatingBar,
+            AnalyticsEnabled = settings.AnalyticsEnabled,
             ShowFloatingBarOnAllMonitors = settings.ShowFloatingBarOnAllMonitors,
             FloatingBarMonitorId = string.IsNullOrWhiteSpace(settings.FloatingBarMonitorId) ? null : settings.FloatingBarMonitorId,
             TriggerConfiguration = triggerConfiguration with

@@ -3,13 +3,22 @@ using Shruti.Core.Dictation;
 
 namespace Shruti.Workflow.Dictation;
 
-public sealed class PostHogAnalytics(HttpClient client, string? projectToken, Version appVersion)
+public sealed class PostHogAnalytics(
+    HttpClient client,
+    string? projectToken,
+    Version appVersion,
+    string? host = null)
 {
+    public const string DefaultHost = "https://t.divyang.dev";
+
+    private readonly string _captureUrl =
+        $"{(string.IsNullOrWhiteSpace(host) ? DefaultHost : host.Trim().TrimEnd('/'))}/i/v0/e/";
     private readonly object _sync = new();
     private CancellationTokenSource? _consent;
     private int _activeSends;
 
-    public bool IsConfigured { get; } = projectToken?.StartsWith("phc_", StringComparison.Ordinal) == true;
+    public bool IsConfigured { get; } = projectToken?.StartsWith("phc_", StringComparison.Ordinal) == true &&
+        projectToken.Length > 4;
 
     public void SetEnabled(bool enabled)
     {
@@ -61,13 +70,14 @@ public sealed class PostHogAnalytics(HttpClient client, string? projectToken, Ve
                 distinct_id = Guid.NewGuid().ToString("D"),
                 properties = new Dictionary<string, object>
                 {
+                    ["app"] = "shruti",
                     ["app_version"] = appVersion.ToString(),
                     ["outcome"] = label,
                     ["$process_person_profile"] = false,
                     ["$geoip_disable"] = true
                 }
             };
-            using var response = await client.PostAsJsonAsync("https://eu.i.posthog.com/i/v0/e/", payload, consent)
+            using var response = await client.PostAsJsonAsync(_captureUrl, payload, consent)
                 .ConfigureAwait(false);
             response.EnsureSuccessStatusCode();
         }

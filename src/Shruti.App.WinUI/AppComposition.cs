@@ -7,6 +7,7 @@ using Shruti.Core.TranscriptQuality;
 using Shruti.Models;
 using Shruti.Platform.Windows;
 using Shruti.Storage;
+using Shruti.Storage.Analytics;
 using Shruti.Transcription.Abstractions;
 using Shruti.Transcription.WhisperCpp;
 using Shruti.Transcription.OpenVino;
@@ -93,11 +94,23 @@ public sealed class AppComposition
             qualityPipeline,
             new WhisperCppSpeechActivityDetector(Path.Combine(AppContext.BaseDirectory, "SpeechDetection", "ggml-silero-v6.2.0.bin")));
         var assembly = typeof(AppComposition).Assembly;
-        var token = assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
-            .FirstOrDefault(attribute => attribute.Key == "PostHogProjectToken")?.Value;
+#if DEBUG
+        const bool allowRuntimeAnalyticsEnvironment = true;
+#else
+        const bool allowRuntimeAnalyticsEnvironment = false;
+#endif
+        AnalyticsEndpointConfig? analyticsEndpoint = AnalyticsEndpointConfig.ResolveFromAssembly(
+            assembly,
+            allowRuntimeAnalyticsEnvironment);
         var analyticsClient = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
-        { Timeout = TimeSpan.FromSeconds(5) };
-        var analytics = new PostHogAnalytics(analyticsClient, token, assembly.GetName().Version!);
+        { Timeout = PostHogAnalyticsClient.DefaultTimeout };
+        var analytics = new PostHogAnalytics(
+            analyticsClient,
+            analyticsEndpoint?.Token,
+            assembly.GetName().Version!,
+            analyticsEndpoint?.Host);
+        var dailyAnalyticsClient = new PostHogAnalyticsClient(analyticsClient);
+        var analyticsStateStore = new AnalyticsStateStore(appDataPaths.AnalyticsStateFilePath);
         var controller = new DictationShellController(
             coordinator,
             audioCaptureService,
@@ -121,10 +134,14 @@ public sealed class AppComposition
             platformModule.CreateTrayIconService(targetFocusService),
             platformModule.CreateWindowVisibility(),
             EnableCloudApiProviders ? cloudAdapterRegistry : null,
-            EnableCloudApiProviders ? cloudApiKeyStore : null);
+            EnableCloudApiProviders ? cloudApiKeyStore : null,
+            analyticsEndpoint,
+            analyticsStateStore,
+            dailyAnalyticsClient);
         window.Closed += (_, _) =>
         {
             analytics.SetEnabled(false);
+            dailyAnalyticsClient.Dispose();
             analyticsClient.Dispose();
             cloudApiHttpClient.Dispose();
             qualityPipeline.Dispose();

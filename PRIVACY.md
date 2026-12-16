@@ -1,6 +1,6 @@
 # Privacy policy
 
-Effective date: December 1, 2026
+Effective date: December 16, 2026
 
 This policy covers Shruti, the Windows dictation app developed by Divyang
 Chauhan.
@@ -87,9 +87,10 @@ privacy practices.
 ## Local files and diagnostics
 
 Shruti stores downloaded models, settings such as your microphone and shortcut
-choices, and transcription performance measurements on your computer. Its
-default data location is `%LOCALAPPDATA%\Shruti`. Windows packaging can redirect
-local application data into the app's package storage.
+choices, local calendar markers for anonymous daily usage pings in
+`Settings\analytics.json`, and transcription performance measurements on your
+computer. Its default data location is `%LOCALAPPDATA%\Shruti`. Windows
+packaging can redirect local application data into the app's package storage.
 
 Your Dictionary vocabulary, explicit correction rules, snippets, and transcript
 history are saved in a local SQLite database. You can remove entries on their
@@ -102,21 +103,55 @@ insertion results, and transcript length. The diagnostic summary omits
 transcript text and window titles. It is not automatically sent to the
 developer.
 
-## Optional usage analytics
+## Anonymous usage statistics
+
+Official builds of Shruti send at most one anonymous `app_active` event per UTC
+day to measure daily, weekly, and monthly active usage (DAU / WAU / MAU) across
+distribution channels.
+
+Each ping is sent over HTTPS through a Cloudflare Worker proxy at
+`t.divyang.dev` to PostHog in the EU (`eu.i.posthog.com`) and contains only:
+
+- App name (`shruti`), app version, and distribution channel (`store`, `msi`,
+  `winget`, `scoop`, or `portable`)
+- Coarse Windows release (`win11`, `win10`, or `windows`)
+- Selected built-in speech model ID and resolved compute processor (`auto`,
+  `cpu`, `gpu`, or `npu`)
+- Local calendar rollover flags (`daily`, `weekly`, `monthly`, `first_seen`, and
+  whole days since the previous active day)
+- A fresh random UUID generated only for that single request
+
+Shruti never sends microphone audio, transcripts, window titles, target app
+names, file paths, or a persistent device or user ID. It disables PostHog
+person profiles (`$process_person_profile: false`) and GeoIP lookup
+(`$geoip_disable: true`), strips client IP headers at the proxy, and enables IP
+discarding in PostHog. Failed requests when offline are dropped without storing
+a backlog.
+
+You can disable daily usage statistics at any time in **Settings -> Dictation**
+by turning off **Anonymous usage statistics**, or by setting
+`"analyticsEnabled": false` in `%LOCALAPPDATA%\Shruti\Settings\settings.json`.
+Source builds compiled without `SHRUTI_POSTHOG_TOKEN` /
+`SHRUTI_POSTHOG_PROJECT_TOKEN` never send analytics pings regardless of this
+setting.
+
+## Optional dictation outcome analytics
 
 "Share dictation outcomes" in Settings under Dictation is off by default,
 including after an upgrade. If you turn it on, Shruti sends one event per
-dictation to PostHog in the EU to help the developer measure failures by
-app version. The event contains the app version, the outcome and a new random
-ID for that report. Outcomes include insertion, preview by choice or fallback,
-copy only, no speech, cancellation, and failure.
+dictation through `t.divyang.dev` to PostHog in the EU to help the developer
+measure failures by app version. The event contains the app name (`shruti`),
+app version, the outcome, and a new random ID for that report. Outcomes include
+insertion, preview by choice or fallback, copy only, no speech, cancellation,
+and failure.
 
-Analytics reports contain no recordings, transcripts, corrections, window or process names,
-error messages, or persistent device IDs. PostHog receives the connection's
-IP address. The project discards it and has location enrichment disabled.
-Shruti requests no person profile. Turning the switch off stops future reports
-and cancels pending requests. Events already received by PostHog remain there.
-Shruti drops failed reports without storing them for later.
+Analytics reports contain no recordings, transcripts, corrections, window or
+process names, error messages, or persistent device IDs. The proxy strips
+client IP headers, the PostHog project discards IP data with location
+enrichment disabled, and Shruti requests no person profile. Turning the switch
+off stops future reports and cancels pending requests. Events already received
+by PostHog remain there. Shruti drops failed reports without storing them for
+later.
 
 ## Model downloads and other services
 

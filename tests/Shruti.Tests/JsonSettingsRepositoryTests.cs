@@ -28,6 +28,21 @@ public sealed class JsonSettingsRepositoryTests : IDisposable
     }
 
     [Fact]
+    public async Task AnalyticsEnabled_DefaultsOnPersistsOptOutAndDefaultsForLegacySettings()
+    {
+        var paths = new AppDataPaths(_rootPath);
+        var repository = new JsonSettingsRepository(paths);
+
+        Assert.True((await repository.LoadAsync(CancellationToken.None)).AnalyticsEnabled);
+
+        await repository.SaveAsync(ShrutiSettings.Default with { AnalyticsEnabled = false }, CancellationToken.None);
+        Assert.False((await repository.LoadAsync(CancellationToken.None)).AnalyticsEnabled);
+
+        await File.WriteAllTextAsync(paths.SettingsFilePath, "{\"selectedModelId\":\"whisper-tiny-en\"}");
+        Assert.True((await repository.LoadAsync(CancellationToken.None)).AnalyticsEnabled);
+    }
+
+    [Fact]
     public async Task CorrectionObservationUpgradesOffAndPersistsTheConfiguredWindow()
     {
         var paths = new AppDataPaths(_rootPath);

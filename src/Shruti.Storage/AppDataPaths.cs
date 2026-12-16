@@ -33,6 +33,8 @@ public sealed class AppDataPaths
 
     public string SettingsFilePath => Path.Combine(SettingsDirectory, "settings.json");
 
+    public string AnalyticsStateFilePath => Path.Combine(SettingsDirectory, "analytics.json");
+
     public string DiagnosticLogFilePath => Path.Combine(LogsDirectory, "diagnostics.jsonl");
 
     public string DatabaseFilePath => Path.Combine(RootPath, "shruti.db");

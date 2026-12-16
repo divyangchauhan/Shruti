@@ -36,6 +36,8 @@ public sealed record ShrutiSettings
 
     public bool ShowFloatingBar { get; init; } = true;
 
+    public bool AnalyticsEnabled { get; init; } = true;
+
     public bool ShowFloatingBarOnAllMonitors { get; init; }
 
     public string? FloatingBarMonitorId { get; init; }
