@@ -3,6 +3,9 @@ namespace Shruti.Storage;
 public sealed class AppDataPaths
 {
     public const string DataDirectoryEnvironmentVariable = "SHRUTI_DATA_DIR";
+    public const string PersistentDirectoryName = ".shruti";
+    public const string LegacyDirectoryName = "Shruti";
+    public const string PackageFamilyPrefix = "DivyangChauhan.Shruti_";
 
     public AppDataPaths(string rootPath)
     {
@@ -41,12 +44,20 @@ public sealed class AppDataPaths
 
     public static AppDataPaths CreateDefault()
     {
-        return CreateDefault(Environment.GetEnvironmentVariable);
+        return CreateDefault(Environment.GetEnvironmentVariable, Environment.GetFolderPath);
     }
 
     public static AppDataPaths CreateDefault(Func<string, string?> getEnvironmentVariable)
     {
+        return CreateDefault(getEnvironmentVariable, Environment.GetFolderPath);
+    }
+
+    public static AppDataPaths CreateDefault(
+        Func<string, string?> getEnvironmentVariable,
+        Func<Environment.SpecialFolder, string> getFolderPath)
+    {
         ArgumentNullException.ThrowIfNull(getEnvironmentVariable);
+        ArgumentNullException.ThrowIfNull(getFolderPath);
 
         string? overrideRoot = getEnvironmentVariable(DataDirectoryEnvironmentVariable);
         if (!string.IsNullOrWhiteSpace(overrideRoot))
@@ -54,13 +65,13 @@ public sealed class AppDataPaths
             return new AppDataPaths(overrideRoot.Trim());
         }
 
-        string localApplicationData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        if (string.IsNullOrWhiteSpace(localApplicationData))
+        string userProfile = getFolderPath(Environment.SpecialFolder.UserProfile);
+        if (string.IsNullOrWhiteSpace(userProfile))
         {
-            throw new InvalidOperationException("Windows local application data is unavailable.");
+            throw new InvalidOperationException("Windows user profile directory is unavailable.");
         }
 
-        return new AppDataPaths(Path.Combine(localApplicationData, "Shruti"));
+        return new AppDataPaths(Path.Combine(userProfile, PersistentDirectoryName));
     }
 
     public void EnsureCreated()
