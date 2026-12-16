@@ -64,7 +64,7 @@ if ($fileVersion -ne $Version) { throw "Executable version $fileVersion does not
     ConvertTo-Json | Set-Content -LiteralPath (Join-Path $output 'release-info.json') -Encoding utf8
 @'
 Shruti portable edition. Start Shruti.App.WinUI.exe, or use your package manager's shortcut.
-Settings and models use %LOCALAPPDATA%\Shruti. A model download is required before dictation.
+Settings, transcription history, and models use %USERPROFILE%\.shruti. A model download is required before dictation.
 Closing the window keeps Shruti in the tray. Choose Exit Shruti to stop it.
 This ZIP is not digitally signed. Microsoft Store installation uses Microsoft's signing and update system.
 Transcription history, dictionary entries, and snippets are saved locally. Manage or delete them in the app.

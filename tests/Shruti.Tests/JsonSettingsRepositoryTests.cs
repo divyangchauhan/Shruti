@@ -309,13 +309,13 @@ public sealed class JsonSettingsRepositoryTests : IDisposable
     }
 
     [Fact]
-    public void CreateDefault_FallsBackToLocalApplicationDataWhenOverrideIsBlank()
+    public void CreateDefault_FallsBackToUserProfileWhenOverrideIsBlank()
     {
         AppDataPaths paths = AppDataPaths.CreateDefault(_ => "   ");
 
         string expectedRoot = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Shruti");
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            AppDataPaths.PersistentDirectoryName);
         Assert.Equal(Path.GetFullPath(expectedRoot), paths.RootPath);
     }
 

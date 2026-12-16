@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Shruti.Platform.Windows;
+using Shruti.Storage;
 
 namespace Shruti.App.WinUI;
 
@@ -30,6 +31,7 @@ public partial class App : Application
         }
 
         singleInstanceCoordinator.ActivationRequested += SingleInstanceCoordinator_ActivationRequested;
+        LegacyAppDataMigrator.MigrateDefaultIfNeeded();
         window = composition.CreateMainWindow();
         window.Activate();
     }

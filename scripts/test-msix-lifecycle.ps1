@@ -2,7 +2,7 @@ param(
     [Parameter(Mandatory)]
     [string] $PackagePath,
     [string] $UpdatePackagePath,
-    [string] $LocalDataRoot = (Join-Path $env:LOCALAPPDATA "Shruti"),
+    [string] $LocalDataRoot = (Join-Path $env:USERPROFILE ".shruti"),
     [switch] $UninstallAfterTest,
     [switch] $ConfirmLifecycleTest
 )
@@ -93,6 +93,15 @@ function Get-LocalDataSnapshot {
     }
 
     $resolvedDataRoot = (Resolve-Path -LiteralPath $DataRoot).Path.TrimEnd("\")
+    $databaseFile = Join-Path $resolvedDataRoot "shruti.db"
+    if (Test-Path -LiteralPath $databaseFile) {
+        $dbItem = Get-Item -LiteralPath $databaseFile -Force
+        $snapshot["shruti.db"] = [pscustomobject]@{
+            Length = $dbItem.Length
+            Sha256 = (Get-FileHash -LiteralPath $dbItem.FullName -Algorithm SHA256).Hash
+        }
+    }
+
     $trackedDirectories = @("Models", "Settings", "Transcripts", "Recordings")
     foreach ($directoryName in $trackedDirectories) {
         $directoryPath = Join-Path $resolvedDataRoot $directoryName
