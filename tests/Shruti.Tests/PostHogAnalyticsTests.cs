@@ -16,7 +16,7 @@ public sealed class PostHogAnalyticsTests
         using var client = new HttpClient(new Handler(async (request, ct) =>
         {
             Assert.Equal(HttpMethod.Post, request.Method);
-            Assert.Equal("https://eu.i.posthog.com/i/v0/e/", request.RequestUri!.AbsoluteUri);
+            Assert.Equal("https://t.divyang.dev/i/v0/e/", request.RequestUri!.AbsoluteUri);
             received.Add(JsonSerializer.Deserialize<JsonElement>(await request.Content!.ReadAsStringAsync(ct)));
             return new HttpResponseMessage(HttpStatusCode.OK);
         }));
@@ -48,9 +48,10 @@ public sealed class PostHogAnalyticsTests
             Assert.Equal("dictation_finished", payload.GetProperty("event").GetString());
             Assert.True(Guid.TryParse(payload.GetProperty("distinct_id").GetString(), out _));
             var properties = payload.GetProperty("properties");
-            Assert.Equal(new[] { "$geoip_disable", "$process_person_profile", "app_version", "outcome" }, Keys(properties));
+            Assert.Equal(new[] { "$geoip_disable", "$process_person_profile", "app", "app_version", "outcome" }, Keys(properties));
             Assert.True(properties.GetProperty("$geoip_disable").GetBoolean());
             Assert.False(properties.GetProperty("$process_person_profile").GetBoolean());
+            Assert.Equal("shruti", properties.GetProperty("app").GetString());
             Assert.Equal("1.2.3.4", properties.GetProperty("app_version").GetString());
         }
     }

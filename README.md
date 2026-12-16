@@ -151,7 +151,12 @@ Keep changes focused, preserve the separation between the core workflow and Wind
 
 ## Privacy
 
-Read the [privacy policy](PRIVACY.md) for data handling, model downloads,
-clipboard use, deletion, and contact information.
+Read the [privacy policy](PRIVACY.md) for data handling, anonymous daily usage
+statistics, model downloads, clipboard use, deletion, and contact information.
 
-Dictation runs locally. In builds with training contributions enabled, open a saved recording's transcript options to listen, correct the transcript, and share that one sample. [Training service setup](services/training-worker/README.md)
+Dictation runs locally. Official releases send at most one anonymous daily
+`app_active` ping (no personal data or persistent IDs) through `t.divyang.dev`
+to PostHog EU, which can be turned off in **Settings -> Dictation -> Anonymous
+usage statistics**. In builds with training contributions enabled, open a saved
+recording's transcript options to listen, correct the transcript, and share
+that one sample. [Training service setup](services/training-worker/README.md)

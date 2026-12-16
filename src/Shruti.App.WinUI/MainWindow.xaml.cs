@@ -15,6 +15,7 @@ using Shruti.Core.TranscriptQuality;
 using Shruti.Models;
 using Shruti.Platform.Windows;
 using Shruti.Storage;
+using Shruti.Storage.Analytics;
 using Shruti.Transcription.Abstractions;
 using Shruti.Transcription.CloudApi;
 using Shruti.TranscriptQuality;
@@ -44,6 +45,7 @@ public sealed partial class MainWindow : Window
     private readonly WindowsGlobalTriggerService _triggerService;
     private readonly WindowsTrayIconService _trayIconService;
     private readonly IWindowsWindowVisibility _windowVisibility;
+    private readonly AnalyticsPingScheduler? _dailyAnalyticsScheduler;
     private readonly CloudTranscriptionAdapterRegistry? _cloudAdapterRegistry;
     private readonly ICloudApiKeyStore? _cloudApiKeyStore;
     private readonly WindowsWindowMessageHost _windowMessageHost;
@@ -97,7 +99,10 @@ public sealed partial class MainWindow : Window
         WindowsTrayIconService trayIconService,
         IWindowsWindowVisibility windowVisibility,
         CloudTranscriptionAdapterRegistry? cloudAdapterRegistry = null,
-        ICloudApiKeyStore? cloudApiKeyStore = null)
+        ICloudApiKeyStore? cloudApiKeyStore = null,
+        AnalyticsEndpointConfig? analyticsEndpoint = null,
+        AnalyticsStateStore? analyticsStateStore = null,
+        PostHogAnalyticsClient? dailyAnalyticsClient = null)
     {
         InitializeComponent();
         ReplaceSelectionMenuItem.RegisterPropertyChangedCallback(ToggleMenuFlyoutItem.IsCheckedProperty, (_, _) =>
@@ -124,6 +129,15 @@ public sealed partial class MainWindow : Window
         _trayIconService = trayIconService ?? throw new ArgumentNullException(nameof(trayIconService));
         _trayIconService.SetDarkTheme(Root.ActualTheme == ElementTheme.Dark);
         _windowVisibility = windowVisibility ?? throw new ArgumentNullException(nameof(windowVisibility));
+        if (analyticsStateStore is not null && dailyAnalyticsClient is not null)
+        {
+            _dailyAnalyticsScheduler = new AnalyticsPingScheduler(
+                analyticsEndpoint,
+                analyticsStateStore,
+                dailyAnalyticsClient,
+                isEnabled: () => _settings.AnalyticsEnabled,
+                collectMetadata: CollectDailyAnalyticsMetadata);
+        }
         _cloudAdapterRegistry = cloudAdapterRegistry;
         _cloudApiKeyStore = cloudApiKeyStore;
         _floatingBars = new FloatingBarManager(_windowVisibility);
@@ -176,6 +190,7 @@ public sealed partial class MainWindow : Window
         InsertionModeComboBox.SelectedIndex = 0;
         ThemeComboBox.SelectedIndex = 0;
         BackendPreferenceComboBox.SelectedIndex = 0;
+        UpdateDailyAnalyticsDescription();
         PopulateModelSelectionComboBox();
         ShowPage("History");
         ConfigureNativeTriggers();
@@ -1143,6 +1158,12 @@ public sealed partial class MainWindow : Window
         await PersistSettingsAsync();
     }
 
+    private async void AnalyticsEnabledSwitch_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (!_settingsLoaded || _isApplyingSettings) return;
+        await PersistSettingsAsync();
+    }
+
     private void UsageAnalyticsSwitch_Toggled(object sender, RoutedEventArgs e)
     {
         if (!_settingsLoaded || _isApplyingSettings || !UsageAnalyticsSwitch.IsEnabled ||
@@ -2039,6 +2060,7 @@ public sealed partial class MainWindow : Window
                 await RefreshInstalledModelsAsync();
                 await ApplyTriggerConfigurationAsync(persist: false);
                 await RefreshTranscriptionReadinessAsync();
+                _dailyAnalyticsScheduler?.Start();
             }
             catch (Exception ex)
             {
@@ -2075,6 +2097,7 @@ public sealed partial class MainWindow : Window
         TrayLeftClickComboBox.SelectedIndex = settings.DictateOnTrayLeftClick ? 1 : 0;
         _trayIconService.DictateOnLeftClick = settings.DictateOnTrayLeftClick;
         FloatingBarCheckBox.IsOn = settings.ShowFloatingBar;
+        AnalyticsEnabledSwitch.IsOn = settings.AnalyticsEnabled;
         RefreshFloatingMonitorControls();
         SelectComboBoxItem(InsertionModeComboBox, settings.InsertionMode.ToString());
         SelectComboBoxItem(ThemeComboBox, ToElementTheme(settings.ThemePreference).ToString());
@@ -2126,6 +2149,7 @@ public sealed partial class MainWindow : Window
                 HasCompletedOnboarding = _settings.HasCompletedOnboarding,
                 DictateOnTrayLeftClick = _trayIconService.DictateOnLeftClick,
                 ShowFloatingBar = FloatingBarCheckBox.IsOn,
+                AnalyticsEnabled = AnalyticsEnabledSwitch.IsOn,
                 ShowFloatingBarOnAllMonitors = FloatingBarDisplayModeComboBox.SelectedIndex == 1,
                 FloatingBarMonitorId = (FloatingBarMonitorComboBox.SelectedItem as ComboBoxItem)?.Tag is string monitorId && monitorId.Length > 0 ? monitorId : null,
                 TriggerConfiguration = GetTriggerConfigurationFromControls()
@@ -3170,6 +3194,7 @@ public sealed partial class MainWindow : Window
         }
 
         _isDisposed = true;
+        _dailyAnalyticsScheduler?.Dispose();
         _observation?.Cancel();
         _floatingBars.Dispose();
         _controller.AudioLevelChanged -= Controller_AudioLevelChanged;
@@ -3181,6 +3206,26 @@ public sealed partial class MainWindow : Window
         _windowMessageHost.Dispose();
         _triggerService.Dispose();
         _triggerDispatchCancellation.Dispose();
+    }
+
+    private void UpdateDailyAnalyticsDescription()
+    {
+        DailyAnalyticsDescription.Text = _dailyAnalyticsScheduler is { IsConfigured: true }
+            ? "Send one anonymous ping per day (version, channel, Windows release, model, and processor) to measure daily, weekly, and monthly active usage. No personal data or persistent IDs."
+            : "Disabled in this build (no analytics token configured). Official releases send one anonymous daily ping with no personal data or persistent IDs.";
+    }
+
+    private AnalyticsPingMetadata CollectDailyAnalyticsMetadata()
+    {
+        ShrutiSettings settings = _settings;
+        string? modelId = _transcriptionOptionsProvider.FindModel(settings.SelectedModelId)?.Id;
+        ComputeBackend backendValue = _resolvedBackend ?? settings.BackendPreference;
+        return new AnalyticsPingMetadata(
+            AppVersion: WindowsAnalyticsEnvironment.DetectAppVersion(typeof(AppComposition).Assembly),
+            Channel: WindowsAnalyticsEnvironment.DetectChannel(),
+            Os: WindowsAnalyticsEnvironment.DetectOs(),
+            ModelId: modelId,
+            Backend: backendValue.ToString().ToLowerInvariant());
     }
 
     private static string FormatState(DictationSessionState state)

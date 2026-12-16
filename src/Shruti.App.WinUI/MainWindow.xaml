@@ -591,6 +591,23 @@
                                         </StackPanel>
                                         <ToggleSwitch x:Name="SaveAudioSwitch" Grid.Column="2" VerticalAlignment="Center" MinWidth="0" OnContent="On" OffContent="Off" AutomationProperties.Name="Save dictation audio" Toggled="SaveAudioSwitch_Toggled" />
                                     </Grid>
+                                    <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
+                                    <Grid x:Name="DailyUsageAnalyticsRow" Padding="0,7" ColumnSpacing="10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon FontSize="18" Glyph="&#xE9D2;" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                                            <TextBlock FontWeight="SemiBold" Text="Anonymous usage statistics" />
+                                            <TextBlock x:Name="DailyAnalyticsDescription" Style="{StaticResource SettingDetail}"
+                                                       Text="Send one anonymous ping per day (version, channel, Windows release, model, and processor) to measure daily, weekly, and monthly active usage. No personal data or persistent IDs." />
+                                        </StackPanel>
+                                        <ToggleSwitch x:Name="AnalyticsEnabledSwitch" Grid.Column="2" VerticalAlignment="Center" MinWidth="0"
+                                                      OnContent="On" OffContent="Off" IsOn="True" AutomationProperties.Name="Anonymous usage statistics"
+                                                      AutomationProperties.HelpText="{Binding Text, ElementName=DailyAnalyticsDescription}" Toggled="AnalyticsEnabledSwitch_Toggled" />
+                                    </Grid>
                                     <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}"
                                             Visibility="{Binding Visibility, ElementName=UsageAnalyticsRow}" />
                                     <Grid x:Name="UsageAnalyticsRow" Padding="0,7" ColumnSpacing="10" Visibility="Collapsed">
