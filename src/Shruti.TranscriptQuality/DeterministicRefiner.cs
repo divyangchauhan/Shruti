@@ -41,7 +41,7 @@ public static class DeterministicRefiner
         text = TransformUnprotected(text, vocabulary, chunk => CorrectionMatcher.Apply(chunk, casingRules));
         text = SentenceCase(text, vocabulary);
         if (context?.AppCategory is TranscriptAppCategory.Document or TranscriptAppCategory.Email &&
-            string.IsNullOrWhiteSpace(context.BeforeCaret) && string.IsNullOrWhiteSpace(context.AfterCaret) &&
+            IsEffectivelyEmpty(context.BeforeCaret) && IsEffectivelyEmpty(context.AfterCaret) &&
             !text.Contains('\n') && Regex.Matches(text, @"\S+").Count >= 3 &&
             text.Length > 0 && char.IsLetterOrDigit(text[^1]))
             text += ".";
@@ -94,20 +94,60 @@ public static class DeterministicRefiner
     public static string Join(string text, TranscriptContext? context, IReadOnlyList<string> vocabulary)
     {
         if (context is null || string.IsNullOrWhiteSpace(text)) return text;
-        string before = context.BeforeCaret ?? "";
-        string after = context.AfterCaret ?? "";
-        string trimmedBefore = before.TrimEnd(' ', '\t');
-        bool continuation = trimmedBefore.Length > 0 && !".!?\r\n".Contains(trimmedBefore[^1]);
+        string before = StripInvisibleAnchors(context.BeforeCaret);
+        string after = StripInvisibleAnchors(context.AfterCaret);
+        string trimmedBefore = before.TrimEnd(' ', '\t', '\u00A0');
+        bool continuation = trimmedBefore.Length > 0 &&
+            !".!?\r\n".Contains(trimmedBefore[^1]) &&
+            !IsNonTextBoundary(trimmedBefore[^1]);
         bool proper = vocabulary.Any(term => text.StartsWith(term, StringComparison.Ordinal) &&
             (text.Length == term.Length || !char.IsLetterOrDigit(text[term.Length]))) ||
             Regex.IsMatch(text, @"^I(?:\b|['’])");
         if (continuation && !proper && char.IsUpper(text[0])) text = char.ToLowerInvariant(text[0]) + text[1..];
         if (after.Length > 0 && ".,!?;:".Contains(after[0]) && text.Length > 0 && ".,!?;:".Contains(text[^1])) text = text[..^1];
         if (text.Length == 0) return text;
-        if (before.Length > 0 && !char.IsWhiteSpace(before[^1]) && !"([{\"'".Contains(before[^1]) &&
+        if (before.Length > 0 && !char.IsWhiteSpace(before[^1]) && !IsNonTextBoundary(before[^1]) && !"([{\"'".Contains(before[^1]) &&
             !char.IsWhiteSpace(text[0]) && !".,!?;:)]}".Contains(text[0])) text = " " + text;
-        if (after.Length > 0 && !char.IsWhiteSpace(after[0]) && !".,!?;:)]}\"'".Contains(after[0]) &&
+        if (after.Length > 0 && !char.IsWhiteSpace(after[0]) && !IsNonTextBoundary(after[0]) && !".,!?;:)]}\"'".Contains(after[0]) &&
             !char.IsWhiteSpace(text[^1])) text += " ";
         return text;
+    }
+
+    private static bool IsInvisibleAnchor(char c)
+        => c is '\u200B' or '\uFEFF' or '\u2060' or '\0';
+
+    private static bool IsNonTextBoundary(char c)
+        => c == '\uFFFC' || char.IsControl(c);
+
+    private static string StripInvisibleAnchors(string? value)
+    {
+        if (string.IsNullOrEmpty(value)) return string.Empty;
+        bool hasInvisible = false;
+        foreach (char c in value)
+        {
+            if (IsInvisibleAnchor(c))
+            {
+                hasInvisible = true;
+                break;
+            }
+        }
+        if (!hasInvisible) return value;
+        var builder = new System.Text.StringBuilder(value.Length);
+        foreach (char c in value)
+        {
+            if (!IsInvisibleAnchor(c)) builder.Append(c);
+        }
+        return builder.ToString();
+    }
+
+    private static bool IsEffectivelyEmpty(string? value)
+    {
+        if (string.IsNullOrEmpty(value)) return true;
+        foreach (char c in value)
+        {
+            if (!char.IsWhiteSpace(c) && !IsInvisibleAnchor(c) && !IsNonTextBoundary(c))
+                return false;
+        }
+        return true;
     }
 }

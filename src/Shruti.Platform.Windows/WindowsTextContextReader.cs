@@ -67,6 +67,105 @@ public sealed class WindowsTextContextReader(IWindowsTextContextSource? source =
         return pattern;
     }
 
+    private const int MaxContextLength = 512;
+
+    internal interface ITextRangeAdapter
+    {
+        ITextRangeAdapter Clone();
+        int CompareEndpoints(TextPatternRangeEndpoint endpoint, ITextRangeAdapter targetRange, TextPatternRangeEndpoint targetEndpoint);
+        void MoveEndpointByRange(TextPatternRangeEndpoint endpoint, ITextRangeAdapter targetRange, TextPatternRangeEndpoint targetEndpoint);
+        int MoveEndpointByUnit(TextPatternRangeEndpoint endpoint, TextUnit unit, int count);
+        string GetText(int maxLength);
+    }
+
+    internal static TranscriptContext? ReadFromSelection(
+        ITextRangeAdapter document,
+        ITextRangeAdapter selection,
+        TranscriptAppCategory category)
+    {
+        if (selection.CompareEndpoints(TextPatternRangeEndpoint.End, document, TextPatternRangeEndpoint.Start) < 0)
+            return null;
+
+        string selected = selection.GetText(MaxContextLength + 1) ?? string.Empty;
+        if (selected.Length > MaxContextLength) return null;
+
+        // Clamp before/after ranges to the focused control's DocumentRange.
+        // Chromium/Electron UIA TextPatternRanges span the whole page tree, so
+        // unclamped MoveEndpointByUnit escapes an empty input into surrounding DOM chrome.
+        ITextRangeAdapter before = selection.Clone();
+        before.MoveEndpointByRange(TextPatternRangeEndpoint.End, selection, TextPatternRangeEndpoint.Start);
+        if (before.CompareEndpoints(TextPatternRangeEndpoint.End, document, TextPatternRangeEndpoint.End) > 0)
+            before.MoveEndpointByRange(TextPatternRangeEndpoint.End, document, TextPatternRangeEndpoint.End);
+
+        string beforeText;
+        if (before.CompareEndpoints(TextPatternRangeEndpoint.End, document, TextPatternRangeEndpoint.Start) <= 0)
+        {
+            beforeText = string.Empty;
+        }
+        else
+        {
+            before.MoveEndpointByRange(TextPatternRangeEndpoint.Start, before, TextPatternRangeEndpoint.End);
+            before.MoveEndpointByUnit(TextPatternRangeEndpoint.Start, TextUnit.Character, -MaxContextLength);
+            if (before.CompareEndpoints(TextPatternRangeEndpoint.Start, document, TextPatternRangeEndpoint.Start) < 0)
+                before.MoveEndpointByRange(TextPatternRangeEndpoint.Start, document, TextPatternRangeEndpoint.Start);
+            beforeText = TakeTail(before.GetText(MaxContextLength * 2) ?? string.Empty, MaxContextLength);
+        }
+
+        ITextRangeAdapter after = selection.Clone();
+        after.MoveEndpointByRange(TextPatternRangeEndpoint.Start, selection, TextPatternRangeEndpoint.End);
+        if (after.CompareEndpoints(TextPatternRangeEndpoint.Start, document, TextPatternRangeEndpoint.Start) < 0)
+            after.MoveEndpointByRange(TextPatternRangeEndpoint.Start, document, TextPatternRangeEndpoint.Start);
+
+        string afterText;
+        if (after.CompareEndpoints(TextPatternRangeEndpoint.Start, document, TextPatternRangeEndpoint.End) >= 0)
+        {
+            afterText = string.Empty;
+        }
+        else
+        {
+            after.MoveEndpointByRange(TextPatternRangeEndpoint.End, after, TextPatternRangeEndpoint.Start);
+            after.MoveEndpointByUnit(TextPatternRangeEndpoint.End, TextUnit.Character, MaxContextLength);
+            if (after.CompareEndpoints(TextPatternRangeEndpoint.End, document, TextPatternRangeEndpoint.End) > 0)
+                after.MoveEndpointByRange(TextPatternRangeEndpoint.End, document, TextPatternRangeEndpoint.End);
+            afterText = after.GetText(MaxContextLength) ?? string.Empty;
+        }
+
+        return new(beforeText, selected, afterText, category);
+    }
+
+    private static string TakeTail(string text, int maxLength)
+        => text.Length <= maxLength ? text : text[^maxLength..];
+
+    private static bool IsEmptyEditValue(AutomationElement element)
+    {
+        try
+        {
+            // Empty Chromium/Electron Edit controls with aria-label/placeholder can expose
+            // placeholder/label characters or U+FFFC in DocumentRange while ValuePattern is "".
+            return element.Current.ControlType == ControlType.Edit &&
+                element.TryGetCurrentPattern(ValuePattern.Pattern, out object valueObject) &&
+                valueObject is ValuePattern valuePattern &&
+                string.IsNullOrEmpty(valuePattern.Current.Value);
+        }
+        catch (Exception ex) when (ex is COMException or ElementNotAvailableException or InvalidOperationException or NotSupportedException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    private sealed class UiaTextRangeAdapter(TextPatternRange range) : ITextRangeAdapter
+    {
+        private readonly TextPatternRange _range = range;
+        public ITextRangeAdapter Clone() => new UiaTextRangeAdapter(_range.Clone());
+        public int CompareEndpoints(TextPatternRangeEndpoint endpoint, ITextRangeAdapter targetRange, TextPatternRangeEndpoint targetEndpoint)
+            => _range.CompareEndpoints(endpoint, ((UiaTextRangeAdapter)targetRange)._range, targetEndpoint);
+        public void MoveEndpointByRange(TextPatternRangeEndpoint endpoint, ITextRangeAdapter targetRange, TextPatternRangeEndpoint targetEndpoint)
+            => _range.MoveEndpointByRange(endpoint, ((UiaTextRangeAdapter)targetRange)._range, targetEndpoint);
+        public int MoveEndpointByUnit(TextPatternRangeEndpoint endpoint, TextUnit unit, int count)
+            => _range.MoveEndpointByUnit(endpoint, unit, count);
+        public string GetText(int maxLength) => _range.GetText(maxLength);
+    }
+
     private sealed class AutomationTextContextSource : IWindowsTextContextSource
     {
         public TranscriptContext? Read(FocusTarget target)
@@ -76,20 +175,16 @@ public sealed class WindowsTextContextReader(IWindowsTextContextSource? source =
                 AutomationElement element = AutomationElement.FocusedElement;
                 var pattern = GetSafeTextPattern(target, element);
                 if (pattern is null) return null;
+                if (IsEmptyEditValue(element))
+                    return new(string.Empty, string.Empty, string.Empty, Classify(target.ProcessName));
                 TextPatternRange[] selections = pattern.GetSelection();
                 if (selections.Length != 1) return null;
-                TextPatternRange selection = selections[0];
-                string selected = selection.GetText(513);
-                if (selected.Length > 512) return null;
-                TextPatternRange before = selection.Clone();
-                before.MoveEndpointByRange(TextPatternRangeEndpoint.End, selection, TextPatternRangeEndpoint.Start);
-                before.MoveEndpointByUnit(TextPatternRangeEndpoint.Start, TextUnit.Character, -512);
-                TextPatternRange after = selection.Clone();
-                after.MoveEndpointByRange(TextPatternRangeEndpoint.Start, selection, TextPatternRangeEndpoint.End);
-                after.MoveEndpointByUnit(TextPatternRangeEndpoint.End, TextUnit.Character, 512);
-                return new(before.GetText(512), selected, after.GetText(512), Classify(target.ProcessName));
+                return ReadFromSelection(
+                    new UiaTextRangeAdapter(pattern.DocumentRange),
+                    new UiaTextRangeAdapter(selections[0]),
+                    Classify(target.ProcessName));
             }
-            catch (Exception ex) when (ex is COMException or ElementNotAvailableException or InvalidOperationException or UnauthorizedAccessException)
+            catch (Exception ex) when (ex is COMException or ElementNotAvailableException or InvalidOperationException or NotSupportedException or UnauthorizedAccessException)
             { return null; }
         }
     }
