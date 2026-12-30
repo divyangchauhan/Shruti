@@ -470,7 +470,37 @@ public sealed class ModelManager : IModelManager
         }
 
         string json = await File.ReadAllTextAsync(metadataPath, cancellationToken).ConfigureAwait(false);
-        return JsonSerializer.Deserialize<InstalledModel>(json, JsonOptions);
+        InstalledModel? model = JsonSerializer.Deserialize<InstalledModel>(json, JsonOptions);
+        if (model is null || IsWithinModelsDirectory(model.LocalPath))
+        {
+            return model;
+        }
+
+        // Legacy MSIX installs stored an absolute path. Only trust the copy under this
+        // profile after verifying it, even if the old installation is still present.
+        ModelCatalogEntry entry = model.CatalogEntry;
+        if (!model.IntegrityVerified ||
+            !string.Equals(metadataPath, GetMetadataPath(entry.Id), StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(Path.GetFileName(model.LocalPath), entry.LocalFileName, StringComparison.Ordinal) ||
+            entry.LocalFileName is "." or ".." || string.IsNullOrWhiteSpace(entry.LocalFileName))
+        {
+            return null;
+        }
+
+        string destination = GetDestinationPath(entry);
+        bool verified = entry.IsBundle
+            ? await VerifyBundleAsync(destination, entry.Artifacts!, cancellationToken).ConfigureAwait(false)
+            : entry.Integrity is not null && File.Exists(destination) &&
+                (await _integrityVerifier.VerifyAsync(destination, entry.Integrity, cancellationToken).ConfigureAwait(false)).IsMatch;
+        if (!verified)
+        {
+            return null;
+        }
+
+        // Replace the metadata atomically. Migration can hard-link it to the old profile.
+        InstalledModel relocated = model with { LocalPath = destination };
+        await WriteMetadataAsync(relocated, cancellationToken).ConfigureAwait(false);
+        return relocated;
     }
 
     private async Task WriteMetadataAsync(InstalledModel installed, CancellationToken cancellationToken)
