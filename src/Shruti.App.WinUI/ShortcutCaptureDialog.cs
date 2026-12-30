@@ -1,6 +1,8 @@
+using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Shruti.Core.Diagnostics;
 using Shruti.Platform.Windows;
 
@@ -12,10 +14,11 @@ internal sealed class ShortcutCaptureDialog : ContentDialog
     private readonly IntPtr _handle;
     private readonly bool _allowSingleKey;
     private readonly Func<string, Task> _save;
-    private readonly StackPanel _keys = new() { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Left };
-    private readonly TextBlock _status = new() { FontSize = 13, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Left };
+    private readonly StackPanel _keys = new() { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly TextBlock _status = new() { FontSize = 13, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
     private readonly InfoBar _error = new() { Severity = InfoBarSeverity.Error, IsClosable = false };
     private readonly Button _record = new() { Content = "Record again", HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly Border _captureBorder;
     private WindowsShortcutCapture? _capture;
     private string? _gesture;
     private bool _isOpen;
@@ -34,42 +37,59 @@ internal sealed class ShortcutCaptureDialog : ContentDialog
         DefaultButton = ContentDialogButton.None;
         PrimaryButtonStyle = (Style)Application.Current.Resources["AccentButtonStyle"];
         LibraryPage.ApplyDialogAccent(this);
+        Resources["ContentDialogMinWidth"] = 440d;
         IsPrimaryButtonEnabled = false;
 
-        var body = new StackPanel { Spacing = 10, MinWidth = 280, MaxWidth = 420 };
+        var body = new StackPanel { Spacing = 8, MinWidth = 340, MaxWidth = 440 };
         var currentRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
-        currentRow.Children.Add(new TextBlock { Text = "Current shortcut", VerticalAlignment = VerticalAlignment.Center });
-        var currentKeys = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
+        currentRow.Children.Add(new TextBlock
+        {
+            Text = "Current",
+            FontSize = 13.5,
+            Style = (Style)Application.Current.Resources["LibraryMutedText"],
+            VerticalAlignment = VerticalAlignment.Center
+        });
+        var currentKeys = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5 };
         SetKeycaps(currentKeys, current);
         currentRow.Children.Add(currentKeys);
         body.Children.Add(currentRow);
-        var captureArea = new StackPanel { Spacing = 6 };
-        captureArea.Children.Add(new TextBlock { Text = "New shortcut", FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+
+        var captureArea = new StackPanel { Spacing = 8, HorizontalAlignment = HorizontalAlignment.Stretch };
         captureArea.Children.Add(_keys);
-        var statusRow = new Grid { ColumnSpacing = 12, MinHeight = 32 };
-        statusRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        statusRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var statusRow = new StackPanel { Spacing = 8, HorizontalAlignment = HorizontalAlignment.Center };
         _status.VerticalAlignment = VerticalAlignment.Center;
+        _status.Style = (Style)Application.Current.Resources["LibraryMutedText"];
         statusRow.Children.Add(_status);
-        Grid.SetColumn(_record, 1);
         statusRow.Children.Add(_record);
         captureArea.Children.Add(statusRow);
-        body.Children.Add(new Border
+
+        _captureBorder = new Border
         {
-            Style = (Style)Application.Current.Resources["LibraryCardStyle"],
-            Padding = new Thickness(12, 8, 12, 8),
-            CornerRadius = new CornerRadius(8),
+            Background = ResolveBrush("ShrutiSunkenBrush"),
+            BorderBrush = ResolveBrush("ShrutiBorderSubtleBrush"),
+            BorderThickness = new Thickness(1),
+            Padding = new Thickness(16, 14, 16, 14),
+            CornerRadius = new CornerRadius(10),
             Child = captureArea
-        });
+        };
+        AutomationProperties.SetName(_captureBorder, "Shortcut capture area");
+        AutomationProperties.SetLiveSetting(_captureBorder, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
+        body.Children.Add(_captureBorder);
         body.Children.Add(_error);
         body.Children.Add(new TextBlock
         {
             Text = holdToTalk
-                ? "Try Ctrl + Space or Right Ctrl. Esc cancels."
-                : "Use a modifier with another key, like Ctrl + Space. Esc cancels.",
+                ? "Press a modifier and a key, such as Ctrl\u00A0+\u00A0Shift\u00A0+\u00A0Space.\nYou can also hold Right\u00A0Ctrl by itself."
+                : "Press a modifier and a key, such as Ctrl\u00A0+\u00A0Shift\u00A0+\u00A0Space.",
             TextWrapping = TextWrapping.Wrap,
             FontSize = 13,
-            Opacity = 0.85
+            Style = (Style)Application.Current.Resources["LibraryMutedText"]
+        });
+        body.Children.Add(new TextBlock
+        {
+            Text = "Press Esc to cancel.",
+            FontSize = 12.5,
+            Foreground = ResolveBrush("ShrutiTextTertiaryBrush")
         });
         Content = new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         AutomationProperties.SetLiveSetting(_status, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
@@ -90,18 +110,52 @@ internal sealed class ShortcutCaptureDialog : ContentDialog
         PrimaryButtonClick += SaveClicked;
     }
 
-    internal static void SetKeycaps(StackPanel panel, string gesture, bool emphasize = false)
+    private Brush ResolveBrush(string key)
+    {
+        string themeKey = RequestedTheme == ElementTheme.Dark ? "Dark" : "Light";
+        if (Application.Current.Resources.ThemeDictionaries.TryGetValue(themeKey, out object? dict) &&
+            dict is ResourceDictionary themeDict &&
+            themeDict.TryGetValue(key, out object? value) &&
+            value is Brush brush)
+        {
+            return brush;
+        }
+        return (Brush)Application.Current.Resources[key];
+    }
+
+    private void SetCaptureHighlight(bool listening)
+    {
+        _captureBorder.BorderBrush = ResolveBrush(listening ? "ShrutiAccentBrush" : "ShrutiBorderSubtleBrush");
+        _captureBorder.BorderThickness = new Thickness(listening ? 1.5 : 1);
+    }
+
+    internal static void SetKeycaps(StackPanel panel, string gesture, bool emphasize = false, bool isError = false)
     {
         panel.Children.Clear();
+        string themeKey = panel.ActualTheme == ElementTheme.Light ? "Light" : "Dark";
+        ResourceDictionary? palette = Application.Current.Resources.ThemeDictionaries.TryGetValue(themeKey, out object? dict)
+            ? dict as ResourceDictionary
+            : null;
+        Brush bg = palette?["ShrutiSunkenBrush"] as Brush ?? (Brush)Application.Current.Resources["ShrutiSunkenBrush"];
+        Brush border = isError
+            ? (palette?["ShrutiDangerBrush"] as Brush ?? (Brush)Application.Current.Resources["ShrutiDangerBrush"])
+            : (palette?["ShrutiBorderStrongBrush"] as Brush ?? (Brush)Application.Current.Resources["ShrutiBorderStrongBrush"]);
+
         foreach (string key in gesture.Split('+', StringSplitOptions.RemoveEmptyEntries))
         {
             panel.Children.Add(new Border
             {
-                Style = (Style)Application.Current.Resources["LibraryCardStyle"],
-                Padding = emphasize ? new Thickness(9, 3, 9, 3) : new Thickness(8, 3, 8, 3),
-                CornerRadius = new CornerRadius(5),
+                Background = bg,
+                BorderBrush = border,
+                Padding = emphasize ? new Thickness(10, 4, 10, 4) : new Thickness(8, 3, 8, 3),
+                CornerRadius = new CornerRadius(6),
                 BorderThickness = new Thickness(1, 1, 1, 2),
-                Child = new TextBlock { Text = key == "RightControl" ? "Right Ctrl" : key, FontSize = emphasize ? 17 : 13 }
+                Child = new TextBlock
+                {
+                    Text = key == "RightControl" ? "Right Ctrl" : key,
+                    FontSize = emphasize ? 16 : 12.5,
+                    FontWeight = FontWeights.SemiBold
+                }
             });
         }
         AutomationProperties.SetName(panel, gesture.Replace("+", " + ", StringComparison.Ordinal));
@@ -114,10 +168,25 @@ internal sealed class ShortcutCaptureDialog : ContentDialog
         IsPrimaryButtonEnabled = false;
         _error.IsOpen = false;
         _keys.Children.Clear();
-        _keys.Children.Add(new TextBlock { Text = "Press your shortcut", FontSize = 20, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
-        _status.Text = "Listening for keys…";
+        var prompt = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 9, VerticalAlignment = VerticalAlignment.Center };
+        var keyIcon = new FontIcon
+        {
+            FontFamily = new FontFamily("Segoe Fluent Icons"),
+            Glyph = "\uE765",
+            FontSize = 19,
+            Foreground = ResolveBrush("ShrutiLinkBrush"),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        AutomationProperties.SetAccessibilityView(keyIcon, Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
+        prompt.Children.Add(keyIcon);
+        prompt.Children.Add(new TextBlock { Text = "Press and release your new shortcut", FontSize = 17, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+        _keys.Children.Add(prompt);
+        _status.Text = "Waiting for keys…";
+        _status.Foreground = ResolveBrush("ShrutiTextPrimaryBrush");
+        _status.Opacity = 0.82;
         _record.Visibility = Visibility.Collapsed;
         _record.IsEnabled = false;
+        SetCaptureHighlight(listening: true);
         try
         {
             _capture = new WindowsShortcutCapture(_handle, _allowSingleKey);
@@ -125,6 +194,7 @@ internal sealed class ShortcutCaptureDialog : ContentDialog
         }
         catch (Exception exception)
         {
+            SetCaptureHighlight(listening: false);
             ShowError(exception.Message);
             _record.Visibility = Visibility.Visible;
             _record.IsEnabled = true;
@@ -142,6 +212,7 @@ internal sealed class ShortcutCaptureDialog : ContentDialog
             _status.Text = "Release all keys to finish.";
             if (!recorder.IsComplete) return;
             StopCapture();
+            SetCaptureHighlight(listening: false);
             if (recorder.IsCancelled)
             {
                 Hide();
@@ -152,6 +223,7 @@ internal sealed class ShortcutCaptureDialog : ContentDialog
             _record.IsEnabled = true;
             IsPrimaryButtonEnabled = _gesture is not null;
             _status.Text = _gesture is null ? "Try another shortcut." : "Ready to save";
+            _status.Foreground = ResolveBrush("ShrutiTextSecondaryBrush");
             if (_gesture is not null) SetKeycaps(_keys, _gesture, emphasize: true);
             if (recorder.Error is not null) ShowError(recorder.Error);
         });
@@ -161,6 +233,7 @@ internal sealed class ShortcutCaptureDialog : ContentDialog
     {
         if (args.WindowActivationState != WindowActivationState.Deactivated || _capture is null) return;
         StopCapture();
+        SetCaptureHighlight(listening: false);
         _gesture = null;
         IsPrimaryButtonEnabled = false;
         _keys.Children.Clear();

@@ -9,6 +9,137 @@
         SizeChanged="Root_SizeChanged"
         Background="{ThemeResource ShrutiPageBrush}">
         <Grid.Resources>
+            <ResourceDictionary>
+                <ResourceDictionary.ThemeDictionaries>
+                    <ResourceDictionary x:Key="Default">
+                        <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#A95732" />
+                        <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#964B2A" />
+                        <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#834022" />
+                        <StaticResource x:Key="ToggleSwitchStrokeOn" ResourceKey="ToggleSwitchFillOn" />
+                        <StaticResource x:Key="ToggleSwitchStrokeOnPointerOver" ResourceKey="ToggleSwitchFillOnPointerOver" />
+                        <StaticResource x:Key="ToggleSwitchStrokeOnPressed" ResourceKey="ToggleSwitchFillOnPressed" />
+                        <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#A95732" />
+                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#964B2A" />
+                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#834022" />
+                        <StaticResource x:Key="CheckBoxCheckBackgroundStrokeChecked" ResourceKey="CheckBoxCheckBackgroundFillChecked" />
+                        <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" ResourceKey="CheckBoxCheckBackgroundFillCheckedPointerOver" />
+                        <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" ResourceKey="CheckBoxCheckBackgroundFillCheckedPressed" />
+                        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="SelectorBarItemPillFill" Color="#A95732" />
+                        <SolidColorBrush x:Key="ComboBoxItemPillFillBrush" Color="#A95732" />
+                        <SolidColorBrush x:Key="ComboBoxBackground" Color="#FAF9F7" />
+                        <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#968E83" />
+                        <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#A95732" />
+                        <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="ComboBoxBorderBrush" />
+                        <SolidColorBrush x:Key="ButtonBackground" Color="#F7F5F1" />
+                        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#EFECE6" />
+                        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#E6E1D9" />
+                        <SolidColorBrush x:Key="ButtonBorderBrush" Color="#ACA499" />
+                        <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#8F877C" />
+                        <SolidColorBrush x:Key="TextControlBackground" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#FAF9F7" />
+                        <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="TextControlBorderBrush" Color="#968E83" />
+                        <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#7D756A" />
+                        <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#A95732" />
+                        <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#A95732" />
+                        <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#984A26" />
+                        <SolidColorBrush x:Key="AccentTextFillColorSecondaryBrush" Color="#7E3C1D" />
+                        <SolidColorBrush x:Key="AccentTextFillColorTertiaryBrush" Color="#984A26" />
+                        <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#A95732" />
+                        <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#964B2A" />
+                        <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#834022" />
+                    </ResourceDictionary>
+                    <ResourceDictionary x:Key="Light">
+                        <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#A95732" />
+                        <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#964B2A" />
+                        <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#834022" />
+                        <StaticResource x:Key="ToggleSwitchStrokeOn" ResourceKey="ToggleSwitchFillOn" />
+                        <StaticResource x:Key="ToggleSwitchStrokeOnPointerOver" ResourceKey="ToggleSwitchFillOnPointerOver" />
+                        <StaticResource x:Key="ToggleSwitchStrokeOnPressed" ResourceKey="ToggleSwitchFillOnPressed" />
+                        <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#A95732" />
+                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#964B2A" />
+                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#834022" />
+                        <StaticResource x:Key="CheckBoxCheckBackgroundStrokeChecked" ResourceKey="CheckBoxCheckBackgroundFillChecked" />
+                        <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" ResourceKey="CheckBoxCheckBackgroundFillCheckedPointerOver" />
+                        <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" ResourceKey="CheckBoxCheckBackgroundFillCheckedPressed" />
+                        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="SelectorBarItemPillFill" Color="#A95732" />
+                        <SolidColorBrush x:Key="ComboBoxItemPillFillBrush" Color="#A95732" />
+                        <SolidColorBrush x:Key="ComboBoxBackground" Color="#FAF9F7" />
+                        <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#968E83" />
+                        <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#A95732" />
+                        <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="ComboBoxBorderBrush" />
+                        <SolidColorBrush x:Key="ButtonBackground" Color="#F7F5F1" />
+                        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#EFECE6" />
+                        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#E6E1D9" />
+                        <SolidColorBrush x:Key="ButtonBorderBrush" Color="#ACA499" />
+                        <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#8F877C" />
+                        <SolidColorBrush x:Key="TextControlBackground" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#FAF9F7" />
+                        <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="TextControlBorderBrush" Color="#968E83" />
+                        <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#7D756A" />
+                        <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#A95732" />
+                        <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#A95732" />
+                        <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#984A26" />
+                        <SolidColorBrush x:Key="AccentTextFillColorSecondaryBrush" Color="#7E3C1D" />
+                        <SolidColorBrush x:Key="AccentTextFillColorTertiaryBrush" Color="#984A26" />
+                        <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#A95732" />
+                        <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#964B2A" />
+                        <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#834022" />
+                    </ResourceDictionary>
+                    <ResourceDictionary x:Key="Dark">
+                        <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#CA7B51" />
+                        <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#D58960" />
+                        <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#B86B43" />
+                        <StaticResource x:Key="ToggleSwitchStrokeOn" ResourceKey="ToggleSwitchFillOn" />
+                        <StaticResource x:Key="ToggleSwitchStrokeOnPointerOver" ResourceKey="ToggleSwitchFillOnPointerOver" />
+                        <StaticResource x:Key="ToggleSwitchStrokeOnPressed" ResourceKey="ToggleSwitchFillOnPressed" />
+                        <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#17100B" />
+                        <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#17100B" />
+                        <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#17100B" />
+                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#CA7B51" />
+                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#D58960" />
+                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#B86B43" />
+                        <StaticResource x:Key="CheckBoxCheckBackgroundStrokeChecked" ResourceKey="CheckBoxCheckBackgroundFillChecked" />
+                        <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" ResourceKey="CheckBoxCheckBackgroundFillCheckedPointerOver" />
+                        <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" ResourceKey="CheckBoxCheckBackgroundFillCheckedPressed" />
+                        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#17100B" />
+                        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#17100B" />
+                        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#17100B" />
+                        <SolidColorBrush x:Key="SelectorBarItemPillFill" Color="#CA7B51" />
+                        <SolidColorBrush x:Key="ComboBoxItemPillFillBrush" Color="#CA7B51" />
+                        <SolidColorBrush x:Key="ComboBoxBackground" Color="#262320" />
+                        <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#7C756C" />
+                        <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#CA7B51" />
+                        <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="ComboBoxBorderBrush" />
+                        <SolidColorBrush x:Key="TextControlBackground" Color="#262320" />
+                        <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#2D2925" />
+                        <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#1E1C19" />
+                        <SolidColorBrush x:Key="TextControlBorderBrush" Color="#7C756C" />
+                        <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#938B81" />
+                        <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#CA7B51" />
+                        <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#CA7B51" />
+                        <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#DC9D77" />
+                        <SolidColorBrush x:Key="AccentTextFillColorSecondaryBrush" Color="#E8B08E" />
+                        <SolidColorBrush x:Key="AccentTextFillColorTertiaryBrush" Color="#DC9D77" />
+                        <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#CA7B51" />
+                        <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#D58960" />
+                        <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#B86B43" />
+                    </ResourceDictionary>
+                    <ResourceDictionary x:Key="HighContrast" />
+                </ResourceDictionary.ThemeDictionaries>
             <Style TargetType="TextBlock">
                 <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
                 <Setter Property="FontSize" Value="14" />
@@ -68,6 +199,17 @@
                 <Setter Property="FontSize" Value="13" />
                 <Setter Property="FontWeight" Value="SemiBold" />
             </Style>
+            <Style x:Key="ComputeToggleStyle" TargetType="ToggleButton">
+                <Setter Property="Height" Value="34" />
+                <Setter Property="Padding" Value="12,0" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{ThemeResource ShrutiTextSecondaryBrush}" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="6" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
             <Style x:Key="QuietIconButtonStyle" TargetType="Button">
                 <Setter Property="Width" Value="32" />
                 <Setter Property="Height" Value="32" />
@@ -77,6 +219,7 @@
                 <Setter Property="BorderThickness" Value="0" />
                 <Setter Property="CornerRadius" Value="10" />
             </Style>
+            </ResourceDictionary>
         </Grid.Resources>
 
         <Grid.RowDefinitions>
@@ -127,20 +270,25 @@
                     Text="Shruti" />
             </Grid>
             <Grid Grid.Column="1" Visibility="{Binding Visibility, ElementName=AppNavigation}">
-                <Button x:Name="CompactModelButton" Visibility="Collapsed" MaxWidth="260" Height="26" Margin="4,0,15,0" Padding="8,0" MinHeight="0"
-                        HorizontalContentAlignment="Stretch" Background="{ThemeResource ShrutiSunkenBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}"
-                        Tag="Models" Click="NavigationButton_Click" AutomationProperties.Name="Manage selected speech model">
+                <Button x:Name="CompactModelButton" Visibility="Collapsed" MaxWidth="280" Height="24" Margin="4,2,24,2" Padding="9,0" MinHeight="0"
+                        VerticalAlignment="Center" HorizontalContentAlignment="Stretch" Background="{ThemeResource ShrutiSunkenBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}"
+                        CornerRadius="7" Tag="Models" Click="NavigationButton_Click" AutomationProperties.Name="Manage selected speech model">
                     <ToolTipService.ToolTip>
                         <ToolTip x:Name="CompactModelHint" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
                                  Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
                     </ToolTipService.ToolTip>
-                    <Grid ColumnSpacing="7">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Grid ColumnSpacing="6">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <FontIcon x:Name="CompactModelStatus" FontFamily="Segoe Fluent Icons" FontSize="12" Visibility="Collapsed"
                                   AutomationProperties.AccessibilityView="Raw" />
                         <TextBlock x:Name="CompactModelName" Grid.Column="1" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
                                    TextTrimming="CharacterEllipsis" Text="{Binding Text, ElementName=ModelSummaryText}" />
-                        <TextBlock Grid.Column="2" x:Name="CompactInstallStatus" VerticalAlignment="Center" FontSize="12" />
+                        <TextBlock Grid.Column="2" x:Name="CompactInstallSeparator" Text="·" FontSize="12" VerticalAlignment="Center"
+                                   Foreground="{ThemeResource ShrutiTextTertiaryBrush}" Visibility="{Binding Visibility, ElementName=CompactInstallStatus}"
+                                   AutomationProperties.AccessibilityView="Raw" />
+                        <TextBlock Grid.Column="3" x:Name="CompactInstallStatus" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" />
+                        <FontIcon Grid.Column="4" FontFamily="Segoe Fluent Icons" FontSize="10" Glyph="&#xE76C;" VerticalAlignment="Center"
+                                  Foreground="{ThemeResource ShrutiTextTertiaryBrush}" AutomationProperties.AccessibilityView="Raw" />
                     </Grid>
                 </Button>
             </Grid>
@@ -159,75 +307,96 @@
                 </Grid.RowDefinitions>
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Spacing="4">
-                        <Button x:Name="HistoryNavButton" ToolTipService.ToolTip="Transcription history" AutomationProperties.Name="History, saved transcriptions" Style="{StaticResource NavButtonStyle}" Tag="History" Click="NavigationButton_Click">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <FontIcon FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE8A5;" />
-                                <TextBlock VerticalAlignment="Center" Text="History" />
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="InsightsNavButton" ToolTipService.ToolTip="Insights" AutomationProperties.Name="Insights" Style="{StaticResource NavButtonStyle}" Tag="Insights" Click="NavigationButton_Click">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <FontIcon FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE9D9;" />
-                                <TextBlock VerticalAlignment="Center" Text="Insights" />
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="DictionaryNavButton" ToolTipService.ToolTip="Dictionary" AutomationProperties.Name="Dictionary" Style="{StaticResource NavButtonStyle}" Tag="Dictionary" Click="NavigationButton_Click">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <FontIcon FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE82D;" />
-                                <TextBlock x:Name="DictionaryNavLabel" VerticalAlignment="Center" Text="Dictionary" />
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="SnippetsNavButton" ToolTipService.ToolTip="Snippets" AutomationProperties.Name="Snippets" Style="{StaticResource NavButtonStyle}" Tag="Snippets" Click="NavigationButton_Click">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <FontIcon FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE70B;" />
-                                <TextBlock VerticalAlignment="Center" Text="Snippets" />
-                            </StackPanel>
-                        </Button>
-                        <Border Height="1" Margin="12,9" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
-                        <Button
-                            x:Name="ModelsNavButton"
-                            ToolTipService.ToolTip="Models" AutomationProperties.Name="Models"
-                            Style="{StaticResource NavButtonStyle}"
-                            Tag="Models"
-                            Click="NavigationButton_Click">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <FontIcon FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE81E;" />
-                                <TextBlock VerticalAlignment="Center" Text="Models" />
-                            </StackPanel>
-                        </Button>
-                        <Button
-                            x:Name="SettingsNavButton"
-                            ToolTipService.ToolTip="Settings" AutomationProperties.Name="Settings"
-                            Style="{StaticResource NavButtonStyle}"
-                            Tag="Settings"
-                            Click="NavigationButton_Click">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <FontIcon FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE713;" />
-                                <TextBlock VerticalAlignment="Center" Text="Settings" />
-                            </StackPanel>
-                        </Button>
+                        <Grid>
+                            <Button x:Name="HistoryNavButton" AutomationProperties.Name="History" Style="{StaticResource NavButtonStyle}" Tag="History" Click="NavigationButton_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <FontIcon FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE8A5;" />
+                                    <TextBlock VerticalAlignment="Center" Text="History" />
+                                </StackPanel>
+                            </Button>
+                            <Border x:Name="HistoryNavIndicator" Width="3" Height="18" CornerRadius="1.5" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2,0,0,0"
+                                    Background="{ThemeResource ShrutiAccentBrush}" IsHitTestVisible="False" Visibility="Collapsed" AutomationProperties.AccessibilityView="Raw" />
+                        </Grid>
+                        <Grid>
+                            <Button x:Name="InsightsNavButton" AutomationProperties.Name="Insights" Style="{StaticResource NavButtonStyle}" Tag="Insights" Click="NavigationButton_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <FontIcon FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE9D9;" />
+                                    <TextBlock VerticalAlignment="Center" Text="Insights" />
+                                </StackPanel>
+                            </Button>
+                            <Border x:Name="InsightsNavIndicator" Width="3" Height="18" CornerRadius="1.5" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2,0,0,0"
+                                    Background="{ThemeResource ShrutiAccentBrush}" IsHitTestVisible="False" Visibility="Collapsed" AutomationProperties.AccessibilityView="Raw" />
+                        </Grid>
+                        <Grid>
+                            <Button x:Name="DictionaryNavButton" AutomationProperties.Name="Dictionary" Style="{StaticResource NavButtonStyle}" Tag="Dictionary" Click="NavigationButton_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <FontIcon FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE82D;" />
+                                    <TextBlock x:Name="DictionaryNavLabel" VerticalAlignment="Center" Text="Dictionary" />
+                                </StackPanel>
+                            </Button>
+                            <Border x:Name="DictionaryNavIndicator" Width="3" Height="18" CornerRadius="1.5" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2,0,0,0"
+                                    Background="{ThemeResource ShrutiAccentBrush}" IsHitTestVisible="False" Visibility="Collapsed" AutomationProperties.AccessibilityView="Raw" />
+                        </Grid>
+                        <Grid>
+                            <Button x:Name="SnippetsNavButton" AutomationProperties.Name="Snippets" Style="{StaticResource NavButtonStyle}" Tag="Snippets" Click="NavigationButton_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <FontIcon FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE70B;" />
+                                    <TextBlock VerticalAlignment="Center" Text="Snippets" />
+                                </StackPanel>
+                            </Button>
+                            <Border x:Name="SnippetsNavIndicator" Width="3" Height="18" CornerRadius="1.5" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2,0,0,0"
+                                    Background="{ThemeResource ShrutiAccentBrush}" IsHitTestVisible="False" Visibility="Collapsed" AutomationProperties.AccessibilityView="Raw" />
+                        </Grid>
+                        <Border x:Name="NavSectionDivider" Height="1" Margin="12,9" Background="{ThemeResource ShrutiBorderStrongBrush}" Opacity="0.55" />
+                        <Grid>
+                            <Button
+                                x:Name="ModelsNavButton"
+                                AutomationProperties.Name="Models"
+                                Style="{StaticResource NavButtonStyle}"
+                                Tag="Models"
+                                Click="NavigationButton_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <FontIcon FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE81E;" />
+                                    <TextBlock VerticalAlignment="Center" Text="Models" />
+                                </StackPanel>
+                            </Button>
+                            <Border x:Name="ModelsNavIndicator" Width="3" Height="18" CornerRadius="1.5" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2,0,0,0"
+                                    Background="{ThemeResource ShrutiAccentBrush}" IsHitTestVisible="False" Visibility="Collapsed" AutomationProperties.AccessibilityView="Raw" />
+                        </Grid>
+                        <Grid>
+                            <Button
+                                x:Name="SettingsNavButton"
+                                AutomationProperties.Name="Settings"
+                                Style="{StaticResource NavButtonStyle}"
+                                Tag="Settings"
+                                Click="NavigationButton_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <FontIcon FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE713;" />
+                                    <TextBlock VerticalAlignment="Center" Text="Settings" />
+                                </StackPanel>
+                            </Button>
+                            <Border x:Name="SettingsNavIndicator" Width="3" Height="18" CornerRadius="1.5" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2,0,0,0"
+                                    Background="{ThemeResource ShrutiAccentBrush}" IsHitTestVisible="False" Visibility="Collapsed" AutomationProperties.AccessibilityView="Raw" />
+                        </Grid>
                     </StackPanel>
                 </ScrollViewer>
-                <Button x:Name="SidebarModel" Grid.Row="1" Padding="12" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                <Button x:Name="SidebarModel" Grid.Row="1" Padding="12,10" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                         AutomationProperties.Name="Manage selected speech model" Tag="Models" Click="NavigationButton_Click"
                         Background="{ThemeResource ShrutiPageBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" CornerRadius="9">
                     <ToolTipService.ToolTip>
                         <ToolTip x:Name="SidebarModelHint" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
                                  Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
                     </ToolTipService.ToolTip>
-                    <Grid RowSpacing="4" ColumnSpacing="6">
+                    <Grid RowSpacing="3" ColumnSpacing="6">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                        <TextBlock x:Name="ModelCardLabel" TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="Speech model" />
-                        <FontIcon Grid.Column="1" FontFamily="Segoe Fluent Icons" FontSize="11" Glyph="&#xE76C;" />
-                        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" x:Name="ModelSummaryText" FontSize="15" FontWeight="SemiBold" Text="Whisper tiny.en" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
-                        <Grid Grid.Row="2" Grid.ColumnSpan="2" ColumnSpacing="4">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                            <Border x:Name="ActiveComputeBadgeBorder" Padding="5,1" Background="{ThemeResource ShrutiCpuSoftBrush}" CornerRadius="4">
-                                <TextBlock x:Name="ActiveComputeBadgeText" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiCpuBrush}" Text="CPU" />
-                            </Border>
-                            <TextBlock Grid.Column="1" x:Name="BackendSummaryText" VerticalAlignment="Center" FontSize="13" Foreground="{ThemeResource ShrutiTextPrimaryBrush}" Text="on this PC" TextWrapping="Wrap" />
-                        </Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                        <TextBlock x:Name="ModelCardLabel" TextWrapping="Wrap" FontSize="11.5" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="Selected speech model" />
+                        <FontIcon Grid.Column="1" Grid.RowSpan="4" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="11" Glyph="&#xE76C;" Foreground="{ThemeResource ShrutiTextTertiaryBrush}" AutomationProperties.AccessibilityView="Raw" />
+                        <TextBlock Grid.Row="1" x:Name="ModelSummaryText" FontSize="14.5" FontWeight="SemiBold" Text="Whisper tiny.en" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Row="2" x:Name="BackendSummaryText" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextPrimaryBrush}" Text="Not installed" TextWrapping="Wrap" />
+                        <Border x:Name="ActiveComputeBadgeBorder" Grid.Row="3" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Left">
+                            <TextBlock x:Name="ActiveComputeBadgeText" FontSize="11.5" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="Processor: Auto" />
+                        </Border>
                     </Grid>
                 </Button>
             </Grid>
@@ -300,43 +469,80 @@
             <local:DictionaryControl x:Name="DictionaryEditor" Visibility="Collapsed" />
             <local:SnippetsControl x:Name="SnippetsPage" Visibility="Collapsed" />
             <ScrollViewer x:Name="ModelsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
-                <StackPanel Padding="40,36,40,48" Spacing="0">
-                    <Grid Margin="0,0,0,20" ColumnSpacing="12">
+                <StackPanel x:Name="ModelsContent" Padding="40,36,40,48" Spacing="0">
+                    <Grid Margin="0,0,0,18" ColumnSpacing="12">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                        <TextBlock Text="Models" FontFamily="Segoe UI Variable Display, Segoe UI" FontWeight="SemiBold" FontSize="32" />
-                        <Button Grid.Column="1" VerticalAlignment="Center" Content="Dictation cleanup" Click="JumpToCleanup_Click" />
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="Models" FontFamily="Segoe UI Variable Display, Segoe UI" FontWeight="SemiBold" FontSize="32" />
+                            <TextBlock Text="Download and manage local speech recognition and cleanup models" Style="{StaticResource MutedTextStyle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="0,7,0,0">
+                            <TextBlock Text="Jump to:" FontSize="12.5" Foreground="{ThemeResource ShrutiTextTertiaryBrush}" VerticalAlignment="Center" Margin="0,0,2,0" />
+                            <Button Height="30" Padding="10,0" CornerRadius="15" Background="{ThemeResource ShrutiSunkenBrush}"
+                                    BorderBrush="{ThemeResource ShrutiBorderStrongBrush}" BorderThickness="1"
+                                    Click="JumpToProcessor_Click" AutomationProperties.Name="Transcription processor">
+                                <TextBlock Text="Processor" FontSize="12.5" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" VerticalAlignment="Center" />
+                            </Button>
+                            <Button Height="30" Padding="10,0" CornerRadius="15" Background="{ThemeResource ShrutiSunkenBrush}"
+                                    BorderBrush="{ThemeResource ShrutiBorderStrongBrush}" BorderThickness="1"
+                                    Click="JumpToCleanup_Click" AutomationProperties.Name="Dictation cleanup">
+                                <TextBlock Text="Dictation cleanup" FontSize="12.5" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" VerticalAlignment="Center" />
+                            </Button>
+                        </StackPanel>
                     </Grid>
-                    <Grid Margin="0,0,0,10" ColumnSpacing="12">
+                    <Border x:Name="ModelsRecommendedBanner" Margin="0,0,0,18" Padding="16,12" CornerRadius="12"
+                            Background="{ThemeResource ShrutiCardBrush}" BorderBrush="{ThemeResource ShrutiAccentBrush}" BorderThickness="1">
+                        <Grid ColumnSpacing="14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="36" Height="36" CornerRadius="9" Background="{ThemeResource ShrutiAccentSoftBrush}" VerticalAlignment="Center">
+                                <FontIcon FontFamily="Segoe Fluent Icons" FontSize="16" Glyph="&#xE950;" Foreground="{ThemeResource ShrutiLinkBrush}"
+                                          AutomationProperties.AccessibilityView="Raw" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock x:Name="ModelsRecommendedTitle" FontSize="14.5" FontWeight="SemiBold" Text="Not sure which speech model to pick?" TextWrapping="Wrap" />
+                                <TextBlock x:Name="ModelsRecommendedDetail" FontSize="13" Foreground="{ThemeResource ShrutiTextSecondaryBrush}"
+                                           Text="Get a recommendation tailored to your voice and PC hardware." TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Button x:Name="HelpMeChooseModelButton" Height="34" Padding="12,0" VerticalAlignment="Center"
+                                        Click="HelpMeChooseModelButton_Click"
+                                        ToolTipService.ToolTip="Answer a quick question to find the best speech model for your accent and PC"
+                                        AutomationProperties.Name="Help me choose a speech model">
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <FontIcon FontFamily="Segoe Fluent Icons" FontSize="13" Glyph="&#xEA80;" AutomationProperties.AccessibilityView="Raw" />
+                                        <TextBlock Text="Help me choose" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="DownloadRecommendedModelButton" Style="{StaticResource LibraryPrimaryButton}"
+                                        Visibility="Collapsed" Content="Download and use" Click="DownloadRecommendedModelButton_Click" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Grid Margin="0,0,0,8" ColumnSpacing="12">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <TextBlock VerticalAlignment="Center" FontSize="19" FontWeight="SemiBold" Text="Speech models" />
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <Button x:Name="HelpMeChooseModelButton" Click="HelpMeChooseModelButton_Click"
-                                    ToolTipService.ToolTip="Answer two quick questions to find the best speech model for your voice and PC"
-                                    AutomationProperties.Name="Help me choose a speech model">
+                        <DropDownButton x:Name="CatalogFilterButton" Grid.Column="1" Height="34" ToolTipService.ToolTip="Filter the catalog by processor compatibility"
+                                        AutomationProperties.Name="Filter speech models by processor">
+                            <DropDownButton.Content>
                                 <StackPanel Orientation="Horizontal" Spacing="7">
-                                    <FontIcon FontFamily="Segoe Fluent Icons" FontSize="13" Glyph="&#xEA80;" />
-                                    <TextBlock Text="Help me choose" />
+                                    <FontIcon FontFamily="Segoe Fluent Icons" FontSize="13" Glyph="&#xE71C;" AutomationProperties.AccessibilityView="Raw" />
+                                    <TextBlock x:Name="CatalogFilterLabel" Text="All speech models" />
                                 </StackPanel>
-                            </Button>
-                            <DropDownButton x:Name="CatalogFilterButton" ToolTipService.ToolTip="Filter the catalog by processor compatibility"
-                                            AutomationProperties.Name="Filter speech models by processor">
-                                <DropDownButton.Content>
-                                    <StackPanel Orientation="Horizontal" Spacing="7">
-                                        <FontIcon FontFamily="Segoe Fluent Icons" FontSize="13" Glyph="&#xE71C;" />
-                                        <TextBlock x:Name="CatalogFilterLabel" Text="All speech models" />
-                                    </StackPanel>
-                                </DropDownButton.Content>
-                                <DropDownButton.Flyout>
-                                    <MenuFlyout MenuFlyoutPresenterStyle="{StaticResource OpaqueMenuFlyoutPresenterStyle}">
-                                        <RadioMenuFlyoutItem Text="All speech models" Tag="Auto" IsChecked="True" Click="CatalogFilter_Click" />
-                                        <RadioMenuFlyoutItem Text="Works with NPU" Tag="Npu" Click="CatalogFilter_Click" />
-                                        <RadioMenuFlyoutItem Text="Works with GPU" Tag="Gpu" Click="CatalogFilter_Click" />
-                                        <RadioMenuFlyoutItem Text="Works with CPU" Tag="Cpu" Click="CatalogFilter_Click" />
-                                        <RadioMenuFlyoutItem Text="Cloud API" Tag="Cloud" Click="CatalogFilter_Click" />
-                                    </MenuFlyout>
-                                </DropDownButton.Flyout>
-                            </DropDownButton>
-                        </StackPanel>
+                            </DropDownButton.Content>
+                            <DropDownButton.Flyout>
+                                <MenuFlyout MenuFlyoutPresenterStyle="{StaticResource OpaqueMenuFlyoutPresenterStyle}">
+                                    <RadioMenuFlyoutItem Text="All speech models" Tag="Auto" IsChecked="True" Click="CatalogFilter_Click" />
+                                    <RadioMenuFlyoutItem Text="Works with NPU" Tag="Npu" Click="CatalogFilter_Click" />
+                                    <RadioMenuFlyoutItem Text="Works with GPU" Tag="Gpu" Click="CatalogFilter_Click" />
+                                    <RadioMenuFlyoutItem Text="Works with CPU" Tag="Cpu" Click="CatalogFilter_Click" />
+                                    <RadioMenuFlyoutItem Text="Cloud API" Tag="Cloud" Click="CatalogFilter_Click" />
+                                </MenuFlyout>
+                            </DropDownButton.Flyout>
+                        </DropDownButton>
                     </Grid>
                     <Grid Margin="0,0,0,8" ColumnSpacing="10">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
@@ -363,7 +569,7 @@
                         <TextBlock x:Name="ActiveBackendText" Text="Checking readiness" />
                         <TextBlock x:Name="BackendReadinessText" AutomationProperties.LiveSetting="Polite" Text="Backend readiness has not been checked yet." />
                     </Grid>
-                    <TextBlock Margin="0,24,0,8" FontSize="19" FontWeight="SemiBold" Text="Transcription processor" />
+                    <TextBlock x:Name="ProcessorSectionHeading" Margin="0,24,0,8" FontSize="19" FontWeight="SemiBold" Text="Transcription processor" />
                     <Border Style="{StaticResource CardBorderStyle}" Padding="16,0" CornerRadius="12" Margin="0">
                         <StackPanel>
                             <Grid Padding="0,12" ColumnSpacing="14" SizeChanged="ProcessorLayout_SizeChanged">
@@ -372,18 +578,30 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel x:Name="ProcessorDescription" VerticalAlignment="Center" Spacing="3">
-                                    <TextBlock x:Name="SelectedModelStatusText" FontWeight="SemiBold" Text="Checking model" TextWrapping="Wrap" />
-                                    <TextBlock Style="{StaticResource MutedTextStyle}" x:Name="ProcessorResolutionText" Text="Checking processor availability." />
-                                </StackPanel>
-                                <Border x:Name="ProcessorChoices" Grid.Column="1" VerticalAlignment="Center" Background="{ThemeResource ShrutiSunkenBrush}" Padding="3" CornerRadius="9">
-                                    <StackPanel Orientation="Horizontal" Spacing="2">
-                                        <Button x:Name="ProcessorAutoButton" Style="{StaticResource ComputeButtonStyle}" Tag="Auto" Click="BackendButton_Click" Content="Auto" />
-                                        <Button x:Name="ProcessorNpuButton" Style="{StaticResource ComputeButtonStyle}" Tag="Npu" Click="BackendButton_Click" Content="NPU" />
-                                        <Button x:Name="ProcessorGpuButton" Style="{StaticResource ComputeButtonStyle}" Tag="Gpu" Click="BackendButton_Click" Content="GPU" />
-                                        <Button x:Name="ProcessorCpuButton" Style="{StaticResource ComputeButtonStyle}" Tag="Cpu" Click="BackendButton_Click" Content="CPU" />
+                                <StackPanel x:Name="ProcessorDescription" VerticalAlignment="Center" Spacing="4">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock x:Name="SelectedModelStatusText" FontWeight="SemiBold" Text="Checking model" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                        <Border x:Name="SelectedModelStatusBadge" Height="21" Padding="8,0" CornerRadius="10" VerticalAlignment="Center"
+                                                Background="{ThemeResource ShrutiWarningSoftBrush}" Visibility="Collapsed">
+                                            <TextBlock x:Name="SelectedModelStatusBadgeText" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"
+                                                       Foreground="{ThemeResource ShrutiWarningBrush}" />
+                                        </Border>
                                     </StackPanel>
-                                </Border>
+                                    <TextBlock Style="{StaticResource MutedTextStyle}" x:Name="ProcessorResolutionText" Text="Checking processor availability." />
+                                    <Button x:Name="ProcessorDownloadButton" Margin="0,4,0,0" HorizontalAlignment="Left" Style="{StaticResource LibraryPrimaryButton}" Visibility="Collapsed"
+                                            Content="Download" Click="DownloadSelectedModel_Click" />
+                                </StackPanel>
+                                <StackPanel x:Name="ProcessorChoices" Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Top" Margin="0,2,0,0">
+                                    <Border Background="{ThemeResource ShrutiSunkenBrush}"
+                                            BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" Padding="3" CornerRadius="9">
+                                        <StackPanel Orientation="Horizontal" Spacing="2">
+                                            <ToggleButton x:Name="ProcessorAutoButton" Style="{StaticResource ComputeToggleStyle}" Tag="Auto" Click="BackendButton_Click" Content="Auto" />
+                                            <ToggleButton x:Name="ProcessorNpuButton" Style="{StaticResource ComputeToggleStyle}" Tag="Npu" Click="BackendButton_Click" Content="NPU" />
+                                            <ToggleButton x:Name="ProcessorGpuButton" Style="{StaticResource ComputeToggleStyle}" Tag="Gpu" Click="BackendButton_Click" Content="GPU" />
+                                            <ToggleButton x:Name="ProcessorCpuButton" Style="{StaticResource ComputeToggleStyle}" Tag="Cpu" Click="BackendButton_Click" Content="CPU" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
                             </Grid>
                         </StackPanel>
                     </Border>
@@ -399,52 +617,10 @@
                 </Grid.RowDefinitions>
                 <Grid.Resources>
                     <ResourceDictionary>
-                        <ResourceDictionary.ThemeDictionaries>
-                            <ResourceDictionary x:Key="Light">
-                                <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#DE6E1E" />
-                                <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#DE6E1E" />
-                                <StaticResource x:Key="ToggleSwitchStrokeOn" ResourceKey="ToggleSwitchFillOn" />
-                                <StaticResource x:Key="ToggleSwitchStrokeOnPointerOver" ResourceKey="ToggleSwitchFillOnPointerOver" />
-                                <StaticResource x:Key="ToggleSwitchFillOnPressed" ResourceKey="ToggleSwitchFillOnPointerOver" />
-                                <StaticResource x:Key="ToggleSwitchStrokeOnPressed" ResourceKey="ToggleSwitchFillOnPointerOver" />
-                                <StaticResource x:Key="CheckBoxCheckBackgroundFillChecked" ResourceKey="ToggleSwitchFillOn" />
-                                <StaticResource x:Key="CheckBoxCheckBackgroundStrokeChecked" ResourceKey="ToggleSwitchFillOn" />
-                                <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" ResourceKey="ToggleSwitchFillOnPointerOver" />
-                                <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" ResourceKey="ToggleSwitchFillOnPointerOver" />
-                                <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPressed" ResourceKey="ToggleSwitchFillOnPointerOver" />
-                                <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" ResourceKey="ToggleSwitchFillOnPointerOver" />
-                                <StaticResource x:Key="SelectorBarItemPillFill" ResourceKey="ToggleSwitchFillOn" />
-                                <StaticResource x:Key="ComboBoxItemPillFillBrush" ResourceKey="ToggleSwitchFillOn" />
-                                <SolidColorBrush x:Key="ComboBoxBackground" Color="#FAF9F7" />
-                                <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#9C958C" />
-                                <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="ToggleSwitchFillOn" />
-                                <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="ComboBoxBorderBrush" />
-                            </ResourceDictionary>
-                            <ResourceDictionary x:Key="Dark">
-                                <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#DE6E1E" />
-                                <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#DE6E1E" />
-                                <StaticResource x:Key="ToggleSwitchStrokeOn" ResourceKey="ToggleSwitchFillOn" />
-                                <StaticResource x:Key="ToggleSwitchStrokeOnPointerOver" ResourceKey="ToggleSwitchFillOnPointerOver" />
-                                <StaticResource x:Key="ToggleSwitchFillOnPressed" ResourceKey="ToggleSwitchFillOnPointerOver" />
-                                <StaticResource x:Key="ToggleSwitchStrokeOnPressed" ResourceKey="ToggleSwitchFillOnPointerOver" />
-                                <StaticResource x:Key="CheckBoxCheckBackgroundFillChecked" ResourceKey="ToggleSwitchFillOn" />
-                                <StaticResource x:Key="CheckBoxCheckBackgroundStrokeChecked" ResourceKey="ToggleSwitchFillOn" />
-                                <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" ResourceKey="ToggleSwitchFillOnPointerOver" />
-                                <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" ResourceKey="ToggleSwitchFillOnPointerOver" />
-                                <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPressed" ResourceKey="ToggleSwitchFillOnPointerOver" />
-                                <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" ResourceKey="ToggleSwitchFillOnPointerOver" />
-                                <StaticResource x:Key="SelectorBarItemPillFill" ResourceKey="ToggleSwitchFillOn" />
-                                <StaticResource x:Key="ComboBoxItemPillFillBrush" ResourceKey="ToggleSwitchFillOn" />
-                                <SolidColorBrush x:Key="ComboBoxBackground" Color="#2C2925" />
-                                <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#817A72" />
-                                <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="ToggleSwitchFillOn" />
-                                <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="ComboBoxBorderBrush" />
-                            </ResourceDictionary>
-                            <ResourceDictionary x:Key="HighContrast" />
-                        </ResourceDictionary.ThemeDictionaries>
                         <Style x:Key="SettingSection" TargetType="TextBlock">
-                            <Setter Property="FontSize" Value="20" />
+                            <Setter Property="FontSize" Value="15.5" />
                             <Setter Property="FontWeight" Value="SemiBold" />
+                            <Setter Property="Foreground" Value="{ThemeResource ShrutiTextPrimaryBrush}" />
                             <Setter Property="Margin" Value="0,20,0,8" />
                         </Style>
                         <Style x:Key="SettingDetail" TargetType="TextBlock" BasedOn="{StaticResource MutedTextStyle}">
@@ -452,49 +628,45 @@
                         </Style>
                     </ResourceDictionary>
                 </Grid.Resources>
-                <StackPanel x:Name="SettingsHeader" Padding="32,14,32,0">
+                <StackPanel x:Name="SettingsHeader" Padding="40,36,40,0">
                     <Grid ColumnSpacing="12">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <TextBlock FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="32" FontWeight="SemiBold" Text="Settings" />
                     </Grid>
-                    <SelectorBar x:Name="SettingsSections" Margin="0,8,0,8" AutomationProperties.Name="Settings sections"
+                    <SelectorBar x:Name="SettingsSections" Margin="0,4,0,6" AutomationProperties.Name="Settings sections"
                                  SelectionChanged="SettingsSection_SelectionChanged">
                         <SelectorBarItem x:Name="DictationTab" Text="Dictation" IsSelected="True" />
                         <SelectorBarItem x:Name="AppearanceTab" Text="Appearance" />
                         <SelectorBarItem x:Name="SupportTab" Text="Support" />
                     </SelectorBar>
-                    <Border x:Name="SupportOutcome" Visibility="Collapsed" Margin="0,0,0,8" Style="{StaticResource CardBorderStyle}" Padding="16,12">
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="Last dictation" FontWeight="SemiBold" />
-                            <TextBlock x:Name="DiagnosticsOutcomeText" IsTextSelectionEnabled="True"
-                                       Foreground="{ThemeResource ShrutiTextSecondaryBrush}" FontSize="14"
-                                       Text="No dictation this session. After you dictate, check here for the result and target app." TextWrapping="Wrap" />
-                        </StackPanel>
-                    </Border>
                 </StackPanel>
                 <ScrollViewer x:Name="SettingsPanel" Grid.Row="1" VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
-                    <StackPanel Padding="32,0,32,20">
-                        <StackPanel x:Name="DictationSection">
+                    <StackPanel x:Name="SettingsContent" Padding="40,0,40,40">
+                        <StackPanel x:Name="DictationSection" Spacing="0">
+                            <TextBlock Style="{StaticResource SettingSection}" Margin="0,2,0,8" Text="Input &amp; shortcuts" />
                             <Border Style="{StaticResource CardBorderStyle}" Padding="18,0" CornerRadius="12">
                                 <StackPanel>
-                                    <Grid Padding="0,7" ColumnSpacing="10">
+                                    <Grid Padding="0,12" ColumnSpacing="12">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="28" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <FontIcon VerticalAlignment="Center" FontSize="18" FontFamily="Segoe Fluent Icons" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE720;" />
+                                        <FontIcon VerticalAlignment="Top" Margin="0,2,0,0" FontSize="18" FontFamily="Segoe Fluent Icons" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE720;" />
                                         <StackPanel Grid.Column="1" Spacing="3">
-                                            <Grid ColumnSpacing="8" Visibility="{Binding Visibility, ElementName=AudioDeviceComboBox}">
+                                            <Grid ColumnSpacing="16" Visibility="{Binding Visibility, ElementName=AudioDeviceComboBox}">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="3*" MaxWidth="490" />
+                                                    <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="Microphone" TextWrapping="Wrap" />
-                                                <ComboBox CornerRadius="6" Grid.Column="1" x:Name="AudioDeviceComboBox" HorizontalContentAlignment="Stretch" HorizontalAlignment="Stretch" AutomationProperties.Name="Microphone" IsEnabled="False" PlaceholderText="Loading microphones" SelectionChanged="AudioDeviceComboBox_SelectionChanged">
+                                                <StackPanel VerticalAlignment="Center" Spacing="2">
+                                                    <TextBlock FontWeight="SemiBold" Text="Microphone" TextWrapping="Wrap" />
+                                                    <TextBlock x:Name="MicrophoneSubtitleText" Style="{StaticResource SettingDetail}" Text="Audio input used for dictation." TextWrapping="Wrap" />
+                                                </StackPanel>
+                                                <ComboBox CornerRadius="6" Grid.Column="1" x:Name="AudioDeviceComboBox" VerticalAlignment="Center" Width="204" HorizontalAlignment="Right" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Microphone" IsEnabled="False" PlaceholderText="Loading microphones" SelectionChanged="AudioDeviceComboBox_SelectionChanged">
                                                     <ComboBox.ItemTemplate>
                                                         <DataTemplate>
-                                                            <TextBlock Text="{Binding DisplayName}" TextWrapping="Wrap" ToolTipService.ToolTip="{Binding DisplayName}" />
+                                                            <TextBlock Text="{Binding ShortName}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding FullName}" AutomationProperties.Name="{Binding FullName}" />
                                                         </DataTemplate>
                                                     </ComboBox.ItemTemplate>
                                                 </ComboBox>
@@ -503,7 +675,7 @@
                                                     BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" Background="{ThemeResource ShrutiSunkenBrush}" CornerRadius="6">
                                                 <Grid ColumnSpacing="10">
                                                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                                    <FontIcon FontSize="16" Glyph="&#xE7BA;" VerticalAlignment="Top" Margin="0,3,0,0" AutomationProperties.AccessibilityView="Raw" />
+                                                    <FontIcon FontFamily="Segoe Fluent Icons" FontSize="16" Glyph="&#xE7BA;" VerticalAlignment="Top" Margin="0,3,0,0" AutomationProperties.AccessibilityView="Raw" />
                                                     <StackPanel Grid.Column="1" Spacing="3">
                                                         <TextBlock x:Name="MicrophoneRecoveryText" FontWeight="SemiBold" TextWrapping="Wrap"
                                                                    AutomationProperties.LiveSetting="Polite" />
@@ -523,86 +695,112 @@
                                         </StackPanel>
                                     </Grid>
                                     <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
-                                    <Grid Padding="0,7" ColumnSpacing="10">
+                                    <Grid Padding="0,10" ColumnSpacing="12">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="28" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <FontIcon VerticalAlignment="Center" FontSize="18" FontFamily="Segoe Fluent Icons" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE765;" />
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                        <FontIcon VerticalAlignment="Top" Margin="0,2,0,0" FontSize="18" FontFamily="Segoe Fluent Icons" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE765;" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
                                             <TextBlock FontWeight="SemiBold" Text="Hold to dictate" />
                                             <TextBlock Style="{StaticResource SettingDetail}" Text="Hold to speak. Release to finish." />
-                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,3,0,0">
                                                 <StackPanel x:Name="PushToTalkShortcutKeys" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4" />
-                                                <Button x:Name="ChangeHoldShortcutButton" AutomationProperties.Name="Change hold-to-dictate shortcut" Click="ChangeHotkeyButton_Click" Content="Change" />
+                                                <Button x:Name="ChangeHoldShortcutButton" Height="30" Padding="12,0" FontSize="13" AutomationProperties.Name="Change hold-to-dictate shortcut" Click="ChangeHotkeyButton_Click" Content="Change" />
                                             </StackPanel>
                                         </StackPanel>
                                         <ToggleSwitch Grid.Column="2" VerticalAlignment="Center" x:Name="PushToTalkCheckBox" AutomationProperties.Name="Hold-to-dictate shortcut" MinWidth="0" OnContent="On" OffContent="Off" IsOn="True" Toggled="TriggerConfigurationToggle_Toggled" />
                                     </Grid>
                                     <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
-                                    <Grid Padding="0,7" ColumnSpacing="10">
+                                    <Grid Padding="0,10" ColumnSpacing="12">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="28" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <FontIcon VerticalAlignment="Center" FontSize="18" FontFamily="Segoe Fluent Icons" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE92E;" />
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                        <FontIcon VerticalAlignment="Top" Margin="0,2,0,0" FontSize="18" FontFamily="Segoe Fluent Icons" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE92E;" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
                                             <TextBlock FontWeight="SemiBold" Text="Press to toggle" />
-                                            <TextBlock Style="{StaticResource SettingDetail}" Text="Press to start or stop. Assign different keys to use both shortcuts." />
-                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock x:Name="ToggleShortcutDetailText" Style="{StaticResource SettingDetail}" Text="Press once to start and again to stop. Choose a different shortcut before enabling." />
+                                            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,3,0,0">
                                                 <StackPanel x:Name="GlobalShortcutKeys" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4" />
-                                                <Button AutomationProperties.Name="Change single-press shortcut" Click="ChangeSinglePressHotkeyButton_Click" Content="Change" />
+                                                <Button x:Name="ChangeToggleShortcutButton" Height="30" Padding="12,0" FontSize="13" AutomationProperties.Name="Change press-to-toggle shortcut" Click="ChangeSinglePressHotkeyButton_Click" Content="Change" />
                                             </StackPanel>
                                         </StackPanel>
-                                        <ToggleSwitch Grid.Column="2" VerticalAlignment="Center" x:Name="GlobalHotkeyCheckBox" AutomationProperties.Name="Single-press global trigger" MinWidth="0" OnContent="On" OffContent="Off" IsOn="False" Toggled="TriggerConfigurationToggle_Toggled" />
+                                        <ToggleSwitch Grid.Column="2" VerticalAlignment="Center" x:Name="GlobalHotkeyCheckBox" AutomationProperties.Name="Press to toggle shortcut" MinWidth="0" OnContent="On" OffContent="Off" IsOn="False" Toggled="TriggerConfigurationToggle_Toggled" />
                                     </Grid>
+                                    <Border x:Name="ShortcutErrorBanner" Visibility="Collapsed" Margin="40,0,0,10" Padding="12,8" CornerRadius="8"
+                                            Background="{ThemeResource ShrutiDangerSoftBrush}" BorderBrush="{ThemeResource ShrutiDangerBorderBrush}" BorderThickness="1">
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <FontIcon FontFamily="Segoe Fluent Icons" FontSize="15" Glyph="&#xEA39;" Foreground="{ThemeResource ShrutiDangerBrush}"
+                                                      VerticalAlignment="Top" Margin="0,2,0,0" AutomationProperties.AccessibilityView="Raw" />
+                                            <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                                                <TextBlock x:Name="ShortcutErrorTitle" FontSize="13.5" FontWeight="SemiBold"
+                                                           Foreground="{ThemeResource ShrutiDangerBrush}" Text="Shortcut already in use" />
+                                                <TextBlock x:Name="TriggerStatusText" FontSize="13" Foreground="{ThemeResource ShrutiTextPrimaryBrush}"
+                                                           TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+                                            </StackPanel>
+                                            <Button x:Name="ResolveShortcutConflictButton" Grid.Column="2" VerticalAlignment="Center" Height="32" Padding="12,0"
+                                                    Background="{ThemeResource ShrutiCardBrush}" BorderBrush="{ThemeResource ShrutiBorderStrongBrush}" BorderThickness="1"
+                                                    Content="Change toggle shortcut" Click="ChangeSinglePressHotkeyButton_Click" />
+                                        </Grid>
+                                    </Border>
                                     <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
-                                    <Grid Padding="0,7" ColumnSpacing="10">
+                                    <Grid Padding="0,12" ColumnSpacing="12">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="28" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <FontIcon VerticalAlignment="Center" FontSize="18" FontFamily="Segoe Fluent Icons" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE8A7;" />
+                                        <FontIcon VerticalAlignment="Top" Margin="0,2,0,0" FontSize="18" FontFamily="Segoe Fluent Icons" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE77F;" />
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
                                             <TextBlock FontWeight="SemiBold" Text="After dictation" TextWrapping="Wrap" />
-                                            <TextBlock Style="{StaticResource SettingDetail}" Text="Choose where the finished text goes." />
+                                            <TextBlock Style="{StaticResource SettingDetail}" Text="Choose where finished text goes." />
                                         </StackPanel>
-                                        <ComboBox CornerRadius="6" Grid.Column="2" VerticalAlignment="Center" x:Name="InsertionModeComboBox" Width="178" AutomationProperties.Name="Insertion mode" SelectionChanged="InsertionModeComboBox_SelectionChanged">
+                                        <ComboBox CornerRadius="6" Grid.Column="2" VerticalAlignment="Center" x:Name="InsertionModeComboBox" Width="204" AutomationProperties.Name="After dictation" SelectionChanged="InsertionModeComboBox_SelectionChanged">
                                             <ComboBoxItem Content="Auto-insert" Tag="AutoInsert" />
                                             <ComboBoxItem Content="Preview first" Tag="PreviewFirst" />
                                             <ComboBoxItem Content="Copy only" Tag="CopyOnly" />
                                         </ComboBox>
                                     </Grid>
-                                    <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
-                                    <Grid Padding="0,7" ColumnSpacing="10">
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource SettingSection}" Text="Recording &amp; privacy" />
+                            <Border Style="{StaticResource CardBorderStyle}" Padding="18,0" CornerRadius="12">
+                                <StackPanel>
+                                    <Grid Padding="0,12" ColumnSpacing="12">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="28" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <FontIcon FontSize="18" Glyph="&#xE8B7;" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" />
+                                        <FontIcon VerticalAlignment="Top" Margin="0,2,0,0" FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE8B7;" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" />
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
                                             <TextBlock FontWeight="SemiBold" Text="Save dictation audio" />
-                                            <TextBlock Style="{StaticResource SettingDetail}" Text="Save each recording as a WAV file. When off, audio stays in memory." />
-                                            <HyperlinkButton Padding="0" Content="Open recordings folder" Click="OpenRecordingsFolder_Click" />
+                                            <TextBlock Style="{StaticResource SettingDetail}" Text="Save each recording as a local WAV file. When off, audio stays in memory only." />
+                                            <HyperlinkButton Padding="0" MinHeight="0" Content="Open recordings folder" Click="OpenRecordingsFolder_Click" />
                                         </StackPanel>
                                         <ToggleSwitch x:Name="SaveAudioSwitch" Grid.Column="2" VerticalAlignment="Center" MinWidth="0" OnContent="On" OffContent="Off" AutomationProperties.Name="Save dictation audio" Toggled="SaveAudioSwitch_Toggled" />
                                     </Grid>
                                     <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
-                                    <Grid x:Name="DailyUsageAnalyticsRow" Padding="0,7" ColumnSpacing="10">
+                                    <Grid x:Name="DailyUsageAnalyticsRow" Padding="0,12" ColumnSpacing="12">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="28" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <FontIcon FontSize="18" Glyph="&#xE9D2;" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" />
+                                        <FontIcon VerticalAlignment="Top" Margin="0,2,0,0" FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE9D2;" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" />
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
                                             <TextBlock FontWeight="SemiBold" Text="Anonymous usage statistics" />
                                             <TextBlock x:Name="DailyAnalyticsDescription" Style="{StaticResource SettingDetail}"
-                                                       Text="Send one anonymous ping per day (version, channel, Windows release, model, and processor) to measure daily, weekly, and monthly active usage. No personal data or persistent IDs." />
+                                                       Text="Send one anonymous daily ping (version, Windows release, model, and processor) to count active usage. No personal data or persistent IDs." />
                                         </StackPanel>
                                         <ToggleSwitch x:Name="AnalyticsEnabledSwitch" Grid.Column="2" VerticalAlignment="Center" MinWidth="0"
                                                       OnContent="On" OffContent="Off" IsOn="True" AutomationProperties.Name="Anonymous usage statistics"
@@ -610,17 +808,17 @@
                                     </Grid>
                                     <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}"
                                             Visibility="{Binding Visibility, ElementName=UsageAnalyticsRow}" />
-                                    <Grid x:Name="UsageAnalyticsRow" Padding="0,7" ColumnSpacing="10" Visibility="Collapsed">
+                                    <Grid x:Name="UsageAnalyticsRow" Padding="0,12" ColumnSpacing="12" Visibility="Collapsed">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="28" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <FontIcon FontSize="18" Glyph="&#xE9EC;" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" />
+                                        <FontIcon VerticalAlignment="Top" Margin="0,2,0,0" FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE72D;" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" />
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
                                             <TextBlock FontWeight="SemiBold" Text="Share dictation outcomes" />
                                             <TextBlock x:Name="UsageAnalyticsDescription" Style="{StaticResource SettingDetail}"
-                                                       Text="Help improve Shruti by sending the app version and outcome of each dictation to PostHog in the EU. Each report uses a new random ID and excludes audio, text, and app names." />
+                                                       Text="Send app version and dictation outcome to PostHog EU using a new random ID each time. Never includes audio, text, or app names." />
                                         </StackPanel>
                                         <ToggleSwitch x:Name="UsageAnalyticsSwitch" Grid.Column="2" VerticalAlignment="Center" MinWidth="0"
                                                       OnContent="On" OffContent="Off" AutomationProperties.Name="Share dictation outcomes"
@@ -628,103 +826,112 @@
                                     </Grid>
                                 </StackPanel>
                             </Border>
-                            <TextBlock x:Name="TriggerStatusText" Margin="0,8,0,0" Style="{StaticResource SettingDetail}" AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" />
                         </StackPanel>
-                        <StackPanel x:Name="AppearanceSection" Visibility="Collapsed">
+                        <StackPanel x:Name="AppearanceSection" Visibility="Collapsed" Spacing="0">
+                            <TextBlock Style="{StaticResource SettingSection}" Margin="0,2,0,8" Text="Display &amp; floating bar" />
                             <Border Style="{StaticResource CardBorderStyle}" Padding="18,0" CornerRadius="12">
                                 <StackPanel>
-                                    <Grid Padding="0,7" ColumnSpacing="10">
+                                    <Grid Padding="0,12" ColumnSpacing="12">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="32" />
+                                            <ColumnDefinition Width="28" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <FontIcon VerticalAlignment="Center" FontSize="18" FontFamily="Segoe Fluent Icons" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE790;" />
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                                        <FontIcon VerticalAlignment="Top" Margin="0,2,0,0" FontSize="18" FontFamily="Segoe Fluent Icons" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE790;" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                                             <TextBlock FontWeight="SemiBold" Text="Theme" TextWrapping="Wrap" />
+                                            <TextBlock Style="{StaticResource SettingDetail}" Text="Switch between light, dark, or your Windows color theme." />
                                         </StackPanel>
-                                        <ComboBox CornerRadius="6" Grid.Column="2" VerticalAlignment="Center" x:Name="ThemeComboBox" Width="178" AutomationProperties.Name="Theme" SelectionChanged="ThemeComboBox_SelectionChanged">
+                                        <ComboBox CornerRadius="6" Grid.Column="2" VerticalAlignment="Center" x:Name="ThemeComboBox" Width="204" AutomationProperties.Name="Theme" SelectionChanged="ThemeComboBox_SelectionChanged">
                                             <ComboBoxItem Content="Use Windows setting" Tag="Default" />
                                             <ComboBoxItem Content="Light" Tag="Light" />
                                             <ComboBoxItem Content="Dark" Tag="Dark" />
                                         </ComboBox>
                                     </Grid>
                                     <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
-                                    <Grid Padding="0,7" ColumnSpacing="10">
+                                    <Grid Padding="0,12" ColumnSpacing="12">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="32" />
+                                            <ColumnDefinition Width="28" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <FontIcon VerticalAlignment="Center" FontSize="18" FontFamily="Segoe Fluent Icons" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE720;" />
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                                        <FontIcon VerticalAlignment="Top" Margin="0,2,0,0" FontSize="18" FontFamily="Segoe Fluent Icons" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE90E;" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                                             <TextBlock FontWeight="SemiBold" Text="Floating dictation bar" TextWrapping="Wrap" />
-                                            <TextBlock x:Name="BarPlacementSummary" FontSize="13" TextWrapping="Wrap" />
+                                            <TextBlock x:Name="BarPlacementSummary" Style="{StaticResource SettingDetail}" Text="Compact bar at the bottom of your screen for one-click dictation." TextWrapping="Wrap" />
                                         </StackPanel>
                                         <ToggleSwitch Grid.Column="2" VerticalAlignment="Center" x:Name="FloatingBarCheckBox" AutomationProperties.Name="Show floating dictation bar" MinWidth="0" OnContent="On" OffContent="Off" IsOn="True" Toggled="FloatingBarCheckBox_Toggled" />
                                     </Grid>
                                     <StackPanel x:Name="BarPlacementSettings" Margin="28,0,0,0">
                                         <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
-                                        <Grid x:Name="PlacementModeRow" Padding="0,7" ColumnSpacing="10" SizeChanged="SettingsSelectorRow_SizeChanged">
+                                        <Grid x:Name="PlacementModeRow" Padding="0,12" ColumnSpacing="12" SizeChanged="SettingsSelectorRow_SizeChanged">
                                             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="32" />
+                                                <ColumnDefinition Width="28" />
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <FontIcon VerticalAlignment="Center" FontSize="18" FontFamily="Segoe Fluent Icons" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xEBC6;" />
-                                            <StackPanel x:Name="PlacementModeLabel" Grid.Column="1" VerticalAlignment="Center" Spacing="3">
-                                                <TextBlock FontWeight="SemiBold" Text="Display scope" TextWrapping="Wrap" />
+                                            <FontIcon VerticalAlignment="Top" Margin="0,2,0,0" FontSize="18" FontFamily="Segoe Fluent Icons" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xEBC6;" />
+                                            <StackPanel x:Name="PlacementModeLabel" Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                                <TextBlock FontWeight="SemiBold" Text="Show bar on" TextWrapping="Wrap" />
+                                                <TextBlock Style="{StaticResource SettingDetail}" Text="Show on one monitor or every connected display." />
                                             </StackPanel>
-                                            <ComboBox CornerRadius="6" Grid.Column="2" VerticalAlignment="Center" x:Name="FloatingBarDisplayModeComboBox" Width="178" AutomationProperties.Name="Show the bar on" SelectionChanged="FloatingBarDisplayPreference_SelectionChanged">
+                                            <ComboBox CornerRadius="6" Grid.Column="2" VerticalAlignment="Center" x:Name="FloatingBarDisplayModeComboBox" Width="204" AutomationProperties.Name="Show bar on" SelectionChanged="FloatingBarDisplayPreference_SelectionChanged">
                                                 <ComboBoxItem Content="One monitor" />
                                                 <ComboBoxItem Content="All monitors" />
                                             </ComboBox>
                                         </Grid>
                                         <StackPanel x:Name="SingleMonitorSettings">
                                             <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
-                                            <Grid x:Name="PlacementMonitorRow" Padding="0,7" ColumnSpacing="10" SizeChanged="SettingsSelectorRow_SizeChanged">
+                                            <Grid x:Name="PlacementMonitorRow" Padding="0,12" ColumnSpacing="12" SizeChanged="SettingsSelectorRow_SizeChanged">
                                                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                                                 <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="32" />
+                                                    <ColumnDefinition Width="28" />
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
-                                                <FontIcon VerticalAlignment="Center" FontSize="18" FontFamily="Segoe Fluent Icons" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE7F4;" />
-                                                <StackPanel x:Name="PlacementMonitorLabel" VerticalAlignment="Center" Grid.Column="1" Spacing="3">
+                                                <FontIcon VerticalAlignment="Top" Margin="0,2,0,0" FontSize="18" FontFamily="Segoe Fluent Icons" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE7F4;" />
+                                                <StackPanel x:Name="PlacementMonitorLabel" VerticalAlignment="Center" Grid.Column="1" Spacing="2">
                                                     <TextBlock FontWeight="SemiBold" Text="Selected monitor" />
-                                                    <TextBlock x:Name="FloatingBarMonitorStatusText" Style="{StaticResource SettingDetail}" Visibility="Collapsed" />
+                                                    <TextBlock x:Name="FloatingBarMonitorStatusText" Style="{StaticResource SettingDetail}" Text="Choose which display hosts the floating bar." />
                                                 </StackPanel>
-                                                <ComboBox CornerRadius="6" Grid.Column="2" VerticalAlignment="Center" x:Name="FloatingBarMonitorComboBox" Width="178" AutomationProperties.Name="Monitor" SelectionChanged="FloatingBarDisplayPreference_SelectionChanged" />
+                                                <ComboBox CornerRadius="6" Grid.Column="2" VerticalAlignment="Center" x:Name="FloatingBarMonitorComboBox" Width="204" AutomationProperties.Name="Selected monitor" SelectionChanged="FloatingBarDisplayPreference_SelectionChanged" />
                                             </Grid>
                                         </StackPanel>
                                     </StackPanel>
-                                    <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
-                                    <Grid Padding="0,7" ColumnSpacing="10">
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource SettingSection}" Text="System tray" />
+                            <Border Style="{StaticResource CardBorderStyle}" Padding="18,0" CornerRadius="12">
+                                <StackPanel>
+                                    <Grid Padding="0,12" ColumnSpacing="12">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="32" />
+                                            <ColumnDefinition Width="28" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <FontIcon VerticalAlignment="Center" FontSize="18" FontFamily="Segoe Fluent Icons" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE700;" />
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                                        <FontIcon VerticalAlignment="Top" Margin="0,2,0,0" FontSize="18" FontFamily="Segoe Fluent Icons" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE8FD;" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                                             <TextBlock FontWeight="SemiBold" Text="Show dictation commands in tray menu" TextWrapping="Wrap" />
+                                            <TextBlock Style="{StaticResource SettingDetail}" Text="Add Start, Stop, and Cancel actions to the system tray menu." />
                                         </StackPanel>
-                                        <ToggleSwitch Grid.Column="2" VerticalAlignment="Center" x:Name="TrayMenuCheckBox" AutomationProperties.Name="Tray menu commands" MinWidth="0" OnContent="On" OffContent="Off" IsOn="True" Toggled="TriggerConfigurationToggle_Toggled" />
+                                        <ToggleSwitch Grid.Column="2" VerticalAlignment="Center" x:Name="TrayMenuCheckBox" AutomationProperties.Name="Show dictation commands in tray menu" MinWidth="0" OnContent="On" OffContent="Off" IsOn="True" Toggled="TriggerConfigurationToggle_Toggled" />
                                     </Grid>
                                     <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
-                                    <Grid Padding="0,7" ColumnSpacing="10" SizeChanged="SettingsSelectorRow_SizeChanged">
+                                    <Grid Padding="0,12" ColumnSpacing="12" SizeChanged="SettingsSelectorRow_SizeChanged">
                                         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="32" />
+                                            <ColumnDefinition Width="28" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <FontIcon VerticalAlignment="Center" FontSize="18" FontFamily="Segoe Fluent Icons" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE962;" />
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <FontIcon VerticalAlignment="Top" Margin="0,2,0,0" FontSize="18" FontFamily="Segoe Fluent Icons" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Glyph="&#xE962;" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                                             <TextBlock x:Name="TrayLeftClickLabel" FontWeight="SemiBold" Text="Tray icon left-click" TextWrapping="Wrap" />
+                                            <TextBlock Style="{StaticResource SettingDetail}" Text="Choose what happens when you click the Shruti tray icon." />
                                         </StackPanel>
-                                        <ComboBox x:Name="TrayLeftClickComboBox" Grid.Column="2" CornerRadius="6" Width="178"
+                                        <ComboBox x:Name="TrayLeftClickComboBox" Grid.Column="2" VerticalAlignment="Center" CornerRadius="6" Width="204"
                                                   AutomationProperties.LabeledBy="{Binding ElementName=TrayLeftClickLabel}" SelectedIndex="0"
                                                   SelectionChanged="TrayLeftClickComboBox_SelectionChanged">
                                             <ComboBoxItem Content="Open Settings" />
@@ -734,28 +941,101 @@
                                 </StackPanel>
                             </Border>
                         </StackPanel>
-                        <StackPanel x:Name="SupportSection" Visibility="Collapsed" Spacing="12">
-                            <Expander x:Name="DiagnosticsExpander" Header="Session details" HorizontalAlignment="Stretch"
-                                      HorizontalContentAlignment="Stretch">
+                        <StackPanel x:Name="SupportSection" Visibility="Collapsed" Spacing="0">
+                            <Border x:Name="SupportModelNotice" Visibility="Collapsed" Margin="0,2,0,14" Style="{StaticResource CardBorderStyle}" Padding="16,13" CornerRadius="12"
+                                    Background="{ThemeResource ShrutiCardBrush}" BorderBrush="{ThemeResource ShrutiWarningBorderBrush}">
+                                <Grid ColumnSpacing="14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="36" Height="36" CornerRadius="9" Background="{ThemeResource ShrutiWarningSoftBrush}" VerticalAlignment="Center">
+                                        <FontIcon FontFamily="Segoe Fluent Icons" FontSize="16" Glyph="&#xE7BA;" Foreground="{ThemeResource ShrutiWarningBrush}" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="Speech model needed" FontWeight="SemiBold" />
+                                        <TextBlock x:Name="SupportModelNoticeText" Style="{StaticResource SettingDetail}"
+                                                   Text="Download a speech model in Models before starting dictation." />
+                                    </StackPanel>
+                                    <Button Grid.Column="2" VerticalAlignment="Center" Style="{StaticResource LibraryPrimaryButton}"
+                                            Content="Open Models" Tag="Models" Click="NavigationButton_Click" />
+                                </Grid>
+                            </Border>
+                            <TextBlock Style="{StaticResource SettingSection}" Margin="0,4,0,8" Text="Diagnostics &amp; app info" />
+                            <Border Style="{StaticResource CardBorderStyle}" Padding="18,0" CornerRadius="12">
                                 <StackPanel>
-                                    <ItemsControl x:Name="DiagnosticsFields" Visibility="Collapsed">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Grid Padding="0,6" ColumnSpacing="14" BorderThickness="0,1,0,0" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}">
-                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="2*" /><ColumnDefinition Width="3*" /></Grid.ColumnDefinitions>
-                                                    <TextBlock Text="{Binding Key}" Foreground="{ThemeResource ShrutiTextPrimaryBrush}" TextWrapping="Wrap" />
-                                                    <TextBlock Grid.Column="1" Text="{Binding Value}" FontWeight="SemiBold" IsTextSelectionEnabled="True" TextWrapping="Wrap" />
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
-                            </Expander>
-                            <Border Style="{StaticResource CardBorderStyle}" Padding="16,12">
-                                <StackPanel Spacing="8">
-                                    <TextBlock Text="Set up dictation again" FontWeight="SemiBold" />
-                                    <TextBlock Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" Text="Check your microphone, choose a speech model and review your shortcut." />
-                                    <Button x:Name="ReplayWelcome" Content="Run setup again" Click="ReplayWelcomeButton_Click" />
+                                    <Grid x:Name="SupportOutcome" Padding="0,12" ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="28" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE81C;" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                                        <StackPanel Grid.Column="1" Spacing="3">
+                                            <TextBlock Text="Last dictation this session" FontWeight="SemiBold" />
+                                            <TextBlock x:Name="DiagnosticsOutcomeText" IsTextSelectionEnabled="True"
+                                                       Style="{StaticResource SettingDetail}"
+                                                       Text="No dictation since Shruti started. After you dictate, the result and target app appear here." TextWrapping="Wrap" />
+                                            <Expander x:Name="DiagnosticsExpander" Header="Session details" Margin="0,6,0,0" HorizontalAlignment="Stretch"
+                                                      HorizontalContentAlignment="Stretch">
+                                                <StackPanel>
+                                                    <ItemsControl x:Name="DiagnosticsFields" Visibility="Collapsed">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Grid Padding="0,6" ColumnSpacing="14" BorderThickness="0,1,0,0" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}">
+                                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="2*" /><ColumnDefinition Width="3*" /></Grid.ColumnDefinitions>
+                                                                    <TextBlock Text="{Binding Key}" Foreground="{ThemeResource ShrutiTextPrimaryBrush}" TextWrapping="Wrap" />
+                                                                    <TextBlock Grid.Column="1" Text="{Binding Value}" FontWeight="SemiBold" IsTextSelectionEnabled="True" TextWrapping="Wrap" />
+                                                                </Grid>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                            </Expander>
+                                        </StackPanel>
+                                        <Button x:Name="CopyDiagnosticsButton" Grid.Column="2" VerticalAlignment="Top" MinWidth="140" Height="34" Padding="12,0"
+                                                Content="Copy diagnostics" Click="CopyDiagnosticsButton_Click"
+                                                ToolTipService.ToolTip="Copies app version, selected model, processor, and last dictation status — never transcripts or audio."
+                                                AutomationProperties.HelpText="Copies app version, selected model, processor, and last dictation status, without transcripts or audio." />
+                                    </Grid>
+                                    <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
+                                    <Grid Padding="0,12" ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="28" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE9D5;" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                                        <StackPanel Grid.Column="1" Spacing="3">
+                                            <TextBlock Text="Guided setup" FontWeight="SemiBold" />
+                                            <TextBlock Style="{StaticResource SettingDetail}" TextWrapping="Wrap"
+                                                       Text="Review your microphone, speech model, and shortcut. Saved transcripts, dictionary, and snippets stay intact." />
+                                        </StackPanel>
+                                        <Button x:Name="ReplayWelcome" Grid.Column="2" VerticalAlignment="Center" MinWidth="140" Height="34" Padding="12,0" Content="Run setup again" Click="ReplayWelcomeButton_Click" />
+                                    </Grid>
+                                    <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
+                                    <Grid Padding="0,12" ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="28" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#xE946;" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                                        <StackPanel Grid.Column="1" Spacing="3">
+                                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                                <TextBlock Text="About Shruti" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                <Border Padding="8,2" CornerRadius="8" Background="{ThemeResource ShrutiSunkenBrush}"
+                                                        BorderBrush="{ThemeResource ShrutiBorderStrongBrush}" BorderThickness="1" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="AboutVersionBadge" FontSize="12" FontWeight="SemiBold"
+                                                               Foreground="{ThemeResource ShrutiTextPrimaryBrush}" Text="v1.0.0" />
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock x:Name="AboutVersionText" Style="{StaticResource SettingDetail}"
+                                                       Text="Local-first speech recognition for Windows. Transcripts, models, and logs stay on this PC." />
+                                        </StackPanel>
+                                        <Button Grid.Column="2" VerticalAlignment="Center" MinWidth="140" Height="34" Padding="12,0" Content="Open data folder" Click="OpenDataFolder_Click" />
+                                    </Grid>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
@@ -782,7 +1062,7 @@
                     <Setter Property="FontSize" Value="16" />
                     <Setter Property="LineHeight" Value="24" />
                 </Style>
-                <Style x:Key="SetupAction" TargetType="Button">
+                <Style x:Key="SetupAction" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
                     <Setter Property="FontSize" Value="14" />
                     <Setter Property="FontWeight" Value="SemiBold" />
                     <Setter Property="Height" Value="40" />
@@ -806,21 +1086,96 @@
                 </StackPanel>
             </Border>
             <ScrollViewer x:Name="SetupViewport" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalContentAlignment="Stretch">
-                <Grid x:Name="SetupBody" Padding="40,32" MinHeight="{Binding ActualHeight, ElementName=SetupViewport}">
-                    <StackPanel MaxWidth="540" MinHeight="350" Spacing="20" HorizontalAlignment="Stretch" VerticalAlignment="Center">
-                        <Border Width="60" Height="60" HorizontalAlignment="Left" CornerRadius="16"
-                                Background="{ThemeResource ShrutiAccentSoftBrush}">
-                            <FontIcon x:Name="SetupIllustration" FontFamily="Segoe Fluent Icons" FontSize="28"
-                                      Foreground="{ThemeResource ShrutiAccentBrush}" Glyph="&#xE9D9;" />
-                        </Border>
-                        <StackPanel x:Name="OnboardingWelcomeStep" Spacing="12">
+                <Grid x:Name="SetupBody" Padding="48,40,48,36" MinHeight="{Binding ActualHeight, ElementName=SetupViewport}">
+                    <StackPanel x:Name="SetupContentColumn" Width="616" MaxWidth="624" Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Top">
+                        <Grid HorizontalAlignment="Left">
+                            <Border x:Name="SetupBrandMark" Width="40" Height="40" CornerRadius="10"
+                                    Background="{ThemeResource ShrutiAccentVividBrush}">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Orientation="Horizontal" Spacing="2.4">
+                                    <Border Width="2.8" Height="6" Background="White" CornerRadius="1.4" />
+                                    <Border Width="2.8" Height="11" Background="White" CornerRadius="1.4" />
+                                    <Border Width="2.8" Height="19" Background="White" CornerRadius="1.4" />
+                                    <Border Width="2.8" Height="10" Background="White" CornerRadius="1.4" />
+                                    <Border Width="2.8" Height="4" Background="White" CornerRadius="1.4" />
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="SetupIconTile" Width="40" Height="40" CornerRadius="10"
+                                    Background="{ThemeResource ShrutiAccentSoftBrush}" Visibility="Collapsed">
+                                <FontIcon x:Name="SetupIllustration" FontFamily="Segoe Fluent Icons" FontSize="19"
+                                          Foreground="{ThemeResource ShrutiLinkBrush}" Glyph="&#xE720;" />
+                            </Border>
+                        </Grid>
+                        <TextBlock x:Name="SetupStepKicker" FontSize="12.5" FontWeight="SemiBold"
+                                   Foreground="{ThemeResource ShrutiLinkBrush}" Text="Step 1 of 6" Margin="0,0,0,-4" />
+                        <StackPanel x:Name="OnboardingWelcomeStep" Spacing="14">
                             <TextBlock Style="{StaticResource SetupHeading}" Text="Dictate on your PC" />
-                            <TextBlock Style="{StaticResource SetupBody}" Text="Speak in a Windows text field. Shruti turns your speech into text using a model that runs on this computer." />
-                            <Button x:Name="SetupWelcomeAction" Margin="0,10,0,0" Style="{StaticResource SetupAction}" Click="OnboardingNextButton_Click">Get started</Button>
+                            <TextBlock Style="{StaticResource SetupBody}" MaxWidth="540" HorizontalAlignment="Left"
+                                       Text="Speak naturally into any Windows app. Setup checks your microphone and downloads a local speech model — no cloud required." />
+                            <Border Background="{ThemeResource ShrutiCardBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}"
+                                    BorderThickness="1" CornerRadius="12" Padding="16,14" Margin="0,2,0,0">
+                                <Grid ColumnSpacing="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Spacing="4">
+                                        <StackPanel Orientation="Horizontal" Spacing="7">
+                                            <Border Width="22" Height="22" CornerRadius="6" Background="{ThemeResource ShrutiAccentSoftBrush}">
+                                                <FontIcon FontFamily="Segoe Fluent Icons" FontSize="11.5" Glyph="&#xE70F;" Foreground="{ThemeResource ShrutiLinkBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                                            </Border>
+                                            <TextBlock FontSize="13.5" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextPrimaryBrush}" VerticalAlignment="Center" Text="Focus" />
+                                        </StackPanel>
+                                        <TextBlock FontSize="13" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="Click any editor, chat, or browser box" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Width="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
+                                    <StackPanel Grid.Column="2" Spacing="4">
+                                        <StackPanel Orientation="Horizontal" Spacing="7">
+                                            <Border Width="22" Height="22" CornerRadius="6" Background="{ThemeResource ShrutiAccentSoftBrush}">
+                                                <FontIcon FontFamily="Segoe Fluent Icons" FontSize="11.5" Glyph="&#xE720;" Foreground="{ThemeResource ShrutiLinkBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                                            </Border>
+                                            <TextBlock FontSize="13.5" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextPrimaryBrush}" VerticalAlignment="Center" Text="Speak" />
+                                        </StackPanel>
+                                        <TextBlock FontSize="13" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="Hold your shortcut, speak, then release" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Border Grid.Column="3" Width="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
+                                    <StackPanel Grid.Column="4" Spacing="4">
+                                        <StackPanel Orientation="Horizontal" Spacing="7">
+                                            <Border Width="22" Height="22" CornerRadius="6" Background="{ThemeResource ShrutiAccentSoftBrush}">
+                                                <FontIcon FontFamily="Segoe Fluent Icons" FontSize="11.5" Glyph="&#xE77F;" Foreground="{ThemeResource ShrutiLinkBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                                            </Border>
+                                            <TextBlock FontSize="13.5" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextPrimaryBrush}" VerticalAlignment="Center" Text="Insert" />
+                                        </StackPanel>
+                                        <TextBlock FontSize="13" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="Text appears right at your cursor when you finish" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <Button x:Name="SetupWelcomeAction" Margin="0,6,0,0" Style="{StaticResource SetupAction}" Click="OnboardingNextButton_Click">Get started</Button>
                         </StackPanel>
                         <StackPanel x:Name="OnboardingMicrophoneStep" Spacing="12" Visibility="Collapsed">
                             <TextBlock Style="{StaticResource SetupHeading}" Text="Check your microphone" />
-                            <TextBlock Style="{StaticResource SetupBody}" Text="Shruti will listen briefly to check that your microphone works. The check does not save a recording." />
+                            <TextBlock Style="{StaticResource SetupBody}" MaxWidth="540" HorizontalAlignment="Left"
+                                       Text="Select your input device, choose Check microphone, then speak briefly. Shruti won't save this audio." />
+                            <Border x:Name="OnboardingDetectedMicPanel" Background="{ThemeResource ShrutiCardBrush}"
+                                    BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1"
+                                    CornerRadius="12" Padding="14,12" Visibility="Collapsed">
+                                <StackPanel Spacing="6">
+                                    <TextBlock FontSize="12.5" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="Input device" />
+                                    <ComboBox x:Name="OnboardingMicComboBox" CornerRadius="6" HorizontalAlignment="Stretch"
+                                              HorizontalContentAlignment="Stretch" AutomationProperties.Name="Input device"
+                                              SelectionChanged="OnboardingMicComboBox_SelectionChanged">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding ShortName}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding FullName}" AutomationProperties.Name="{Binding FullName}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <TextBlock x:Name="OnboardingMicDriverText" FontSize="12" Foreground="{ThemeResource ShrutiTextSecondaryBrush}"
+                                               TextWrapping="Wrap" Visibility="Collapsed" />
+                                </StackPanel>
+                            </Border>
                             <InfoBar x:Name="OnboardingMicrophoneError" Severity="Error" IsOpen="False" IsClosable="False"
                                      AutomationProperties.LiveSetting="Assertive" Title="Microphone unavailable"
                                      Message="Connect a microphone or check access in Windows settings.">
@@ -828,18 +1183,23 @@
                                     <HyperlinkButton Foreground="{ThemeResource ShrutiLinkBrush}" Content="Open microphone settings" NavigateUri="ms-settings:privacy-microphone" />
                                 </InfoBar.ActionButton>
                             </InfoBar>
-                            <Button x:Name="OnboardingMicrophoneButton" Margin="0,10,0,0" Style="{StaticResource SetupAction}" Click="OnboardingMicrophoneButton_Click">Check microphone</Button>
-                            <TextBlock x:Name="OnboardingMicStatusText" AutomationProperties.LiveSetting="Polite" Style="{StaticResource MutedTextStyle}" />
+                            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,2,0,0">
+                                <Button x:Name="OnboardingMicBackButton" Height="40" Padding="18,0" CornerRadius="7"
+                                        Background="{ThemeResource ShrutiCardBrush}" BorderBrush="{ThemeResource ShrutiBorderStrongBrush}"
+                                        BorderThickness="1" Click="OnboardingBackButton_Click" Content="Back" />
+                                <Button x:Name="OnboardingMicrophoneButton" Style="{StaticResource SetupAction}" Click="OnboardingMicrophoneButton_Click">Check microphone</Button>
+                            </StackPanel>
+                            <TextBlock x:Name="OnboardingMicStatusText" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" Style="{StaticResource MutedTextStyle}" />
                         </StackPanel>
                         <StackPanel x:Name="OnboardingModelStep" Spacing="14" Visibility="Collapsed">
                             <TextBlock Style="{StaticResource SetupHeading}" Text="Choose a speech model" />
-                            <TextBlock Style="{StaticResource SetupBody}" Text="Tell us how you speak English and Shruti will recommend the best fit for your voice and PC." />
+                            <TextBlock Style="{StaticResource SetupBody}" Text="Tell us how you speak English to get tailored model recommendations for your PC." />
                             <StackPanel Spacing="6">
-                                <TextBlock FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="Are you a native English speaker?" />
-                                <Border HorizontalAlignment="Left" Background="{ThemeResource ShrutiSunkenBrush}" Padding="3" CornerRadius="9">
+                                <TextBlock FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="Which English profile fits you best?" />
+                                <Border HorizontalAlignment="Left" Background="{ThemeResource ShrutiSunkenBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" Padding="3" CornerRadius="9">
                                     <StackPanel Orientation="Horizontal" Spacing="2">
-                                        <Button x:Name="OnboardingNativeYesButton" Style="{StaticResource ComputeButtonStyle}" Tag="Native" Click="OnboardingEnglishProfile_Click" Content="Yes, native speaker" />
-                                        <Button x:Name="OnboardingNativeNoButton" Style="{StaticResource ComputeButtonStyle}" Tag="NonNative" Click="OnboardingEnglishProfile_Click" Content="No, non-native / accented" />
+                                        <Button x:Name="OnboardingNativeYesButton" Style="{StaticResource ComputeButtonStyle}" Tag="Native" Click="OnboardingEnglishProfile_Click" Content="Native English speaker" />
+                                        <Button x:Name="OnboardingNativeNoButton" Style="{StaticResource ComputeButtonStyle}" Tag="NonNative" Click="OnboardingEnglishProfile_Click" Content="Non-native or accented English" />
                                     </StackPanel>
                                 </Border>
                             </StackPanel>

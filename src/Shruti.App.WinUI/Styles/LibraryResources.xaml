@@ -1,20 +1,39 @@
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Style x:Key="LibraryPrimaryButton" TargetType="Button">
+    <Style x:Key="LibraryPrimaryButton" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
         <Setter Property="Background" Value="{ThemeResource ShrutiAccentBrush}" />
         <Setter Property="Foreground" Value="{ThemeResource ShrutiAccentForegroundBrush}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Padding" Value="15,8" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Padding" Value="15,0" />
         <Setter Property="CornerRadius" Value="7" />
+    </Style>
+    <Style x:Key="LibraryDangerSubtleButton" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{ThemeResource ShrutiTextSecondaryBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style x:Key="LibraryQuietTile" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource ShrutiSunkenBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource ShrutiBorderSubtleBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
     </Style>
     <Style x:Key="LibraryAccentTile" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource ShrutiAccentSoftBrush}" />
         <Setter Property="CornerRadius" Value="8" />
     </Style>
     <Style x:Key="LibraryAccentIcon" TargetType="FontIcon">
-        <Setter Property="Foreground" Value="{ThemeResource ShrutiAccentBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource ShrutiLinkBrush}" />
+    </Style>
+    <Style x:Key="LibraryMutedIcon" TargetType="FontIcon">
+        <Setter Property="Foreground" Value="{ThemeResource ShrutiTextSecondaryBrush}" />
     </Style>
     <Style x:Key="LibraryLanguageResults" TargetType="ListView">
         <Setter Property="Background" Value="{ThemeResource ShrutiCardBrush}" />
@@ -31,23 +50,23 @@
         <Setter Property="Foreground" Value="{ThemeResource ShrutiTextSecondaryBrush}" />
     </Style>
     <Style x:Key="LibraryChartTrack" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource ShrutiSunkenBrush}" />
+        <Setter Property="Background" Value="{ThemeResource ShrutiCalendarEmptyBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="BorderBrush" Value="{ThemeResource ShrutiBorderStrongBrush}" />
-        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="BorderBrush" Value="{ThemeResource ShrutiCalendarEmptyBorderBrush}" />
+        <Setter Property="CornerRadius" Value="4" />
     </Style>
     <Style x:Key="LibraryCalendarDay" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource ShrutiAccentBrush}" />
+        <Setter Property="Background" Value="{ThemeResource ShrutiCalendarLevel3Brush}" />
         <Setter Property="Padding" Value="1" />
-        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="CornerRadius" Value="4" />
     </Style>
     <Style x:Key="LibraryCalendarCount" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{ThemeResource ShrutiAccentForegroundBrush}" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontSize" Value="13" />
     </Style>
     <Style x:Key="LibraryChartInk" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource ShrutiAccentVividBrush}" />
-        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="CornerRadius" Value="3.5" />
     </Style>
 </ResourceDictionary>

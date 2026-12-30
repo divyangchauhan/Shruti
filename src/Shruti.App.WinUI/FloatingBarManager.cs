@@ -11,6 +11,7 @@ internal sealed class FloatingBarManager : IDisposable
     private readonly DispatcherTimer _displayRefresh = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private DictationShellState _state = DictationShellState.Initial;
     private string _shortcut = "";
+    private bool _modelInstalled;
     private string? _preferredMonitorId;
     private bool _enabled;
     private bool _allMonitors;
@@ -47,11 +48,12 @@ internal sealed class FloatingBarManager : IDisposable
         DisplaysChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    public void Update(DictationShellState state, string shortcut, bool enabled, bool allMonitors, string? preferredMonitorId)
+    public void Update(DictationShellState state, string shortcut, bool enabled, bool allMonitors, string? preferredMonitorId, bool modelInstalled = true)
     {
         if (_disposed) return;
         _state = state;
         _shortcut = shortcut;
+        _modelInstalled = modelInstalled;
         _enabled = enabled;
         _allMonitors = allMonitors;
         _preferredMonitorId = preferredMonitorId;
@@ -85,7 +87,7 @@ internal sealed class FloatingBarManager : IDisposable
                 _windows.Add(monitor.Id, window);
             }
             window.SetMonitor(monitor.Handle);
-            window.Show(_state, _shortcut);
+            window.Show(_state, _shortcut, _modelInstalled);
         }
     }
 

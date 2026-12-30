@@ -14,16 +14,38 @@ public sealed partial class TranscriptQualityControl : UserControl
     public TranscriptQualitySettings Settings { get; private set; } = new();
     public event EventHandler? SettingsChanged;
     private bool _saving;
+    private bool _applyingPreferences;
     private string? _directory;
     private readonly List<(LocalCleanupModel Model, ModelCatalogRow Row, Button Action)> _rows = [];
 
     public TranscriptQualityControl()
     {
         InitializeComponent();
+        MessageText.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) =>
+            MessageText.Visibility = string.IsNullOrWhiteSpace(MessageText.Text) ? Visibility.Collapsed : Visibility.Visible);
         foreach (var model in LocalCleanupModel.All)
         {
-            var row = new ModelCatalogRow(model.Name, model.Details, _rows.Count > 0, model.LicenseUri);
-            var action = new Button { IsEnabled = false };
+            string summary = model.Name switch
+            {
+                "Utter Mini 1B" => "Smallest download · Fast punctuation and wording cleanup",
+                "Qwen3.5-2B" => "Balanced · Conservative edits that preserve phrasing",
+                "WhisperNow Qwen3.5-4B Q8" => "8-bit 4B weights · Intended for complex dictation",
+                "Utter Quality v2 Q4" => "Largest cleanup pass · Intended for long-form writing",
+                _ => "Optional local editing pass after transcription"
+            };
+            bool benchmarked = model == LocalCleanupModel.Utter || model == LocalCleanupModel.Qwen;
+            string details = model.Name switch
+            {
+                "WhisperNow Qwen3.5-4B Q8" => $"{model.Details} · Recommended 8 GB+ RAM",
+                "Utter Quality v2 Q4" => $"{model.Details} · Recommended 8 GB+ RAM",
+                _ => model.Details
+            };
+            var row = new ModelCatalogRow(model.Name, details, _rows.Count > 0, model.LicenseUri, summary);
+            if (benchmarked)
+            {
+                row.SetBadge("Accuracy tested", isNeutral: true);
+            }
+            var action = new Button { IsEnabled = false, MinWidth = 98, Height = 34 };
             action.Click += async (_, _) => await ChooseModelAsync(model);
             row.AddAction(action);
             Models.Children.Add(row);
@@ -39,8 +61,12 @@ public sealed partial class TranscriptQualityControl : UserControl
             RequestedTheme = ActualTheme,
             Title = "Compare cleanup models",
             Content = ((DataTemplate)Resources["CleanupBenchmark"]).LoadContent(),
-            CloseButtonText = "Close"
+            CloseButtonText = "Close",
+            DefaultButton = ContentDialogButton.None
         };
+        LibraryPage.ApplyDialogAccent(dialog);
+        dialog.Resources["ContentDialogMinWidth"] = 588d;
+        dialog.Resources["ContentDialogMaxWidth"] = 620d;
         await dialog.ShowAsync();
     }
 
@@ -85,12 +111,20 @@ public sealed partial class TranscriptQualityControl : UserControl
             action.IsEnabled = !_saving && !_installing;
             AutomationProperties.SetName(action, $"{label} {model.Name} for cleanup");
         }
-        ModelGuidance.Text = activeModel is not null ? $"{activeModel} is active for new dictations."
-            : anyInstalled ? "Choose an installed model for new dictations."
-            : "Utter Mini 1B is the smallest download. Q4 and Q8 indicate 4-bit and 8-bit model weights.";
+        ModelGuidance.Text = activeModel is not null ? $"{activeModel} is active on top of light cleanup for new dictations."
+            : anyInstalled ? "Choose an installed cleanup model to run an extra local editing pass."
+            : "Adds a second local editing pass after light cleanup (2 of 4 models accuracy tested). Larger downloads need more memory and take longer per dictation.";
         DownloadProgress.Visibility = _installing ? Visibility.Visible : Visibility.Collapsed;
-        CleanupBox.IsChecked = Settings.CleanupMode == TranscriptCleanupMode.Light;
-        ContextBox.IsChecked = Settings.EnableCursorContext;
+        _applyingPreferences = true;
+        try
+        {
+            CleanupBox.IsOn = Settings.CleanupMode == TranscriptCleanupMode.Light;
+            ContextBox.IsOn = Settings.EnableCursorContext;
+        }
+        finally
+        {
+            _applyingPreferences = false;
+        }
         CleanupBox.IsEnabled = ContextBox.IsEnabled = !_saving;
     }
 
@@ -126,13 +160,14 @@ public sealed partial class TranscriptQualityControl : UserControl
         return saved ? null : MessageText.Text;
     }
 
-    private async void Preferences_Click(object sender, RoutedEventArgs e)
+    private async void Preferences_Toggled(object sender, RoutedEventArgs e)
     {
+        if (_applyingPreferences || _repository is null) return;
         await SaveAsync(Settings with
         {
-            CleanupMode = CleanupBox.IsChecked == true ? TranscriptCleanupMode.Light : TranscriptCleanupMode.Off,
-            EnableCursorContext = ContextBox.IsChecked == true,
-            EnableLocalModel = CleanupBox.IsChecked == true && Settings.EnableLocalModel
+            CleanupMode = CleanupBox.IsOn ? TranscriptCleanupMode.Light : TranscriptCleanupMode.Off,
+            EnableCursorContext = ContextBox.IsOn,
+            EnableLocalModel = CleanupBox.IsOn && Settings.EnableLocalModel
         });
     }
 
