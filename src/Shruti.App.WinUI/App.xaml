@@ -13,11 +13,21 @@
                 <Setter Property="Foreground" Value="{ThemeResource ShrutiLinkBrush}" />
             </Style>
             <Style TargetType="ComboBox">
+                <Setter Property="CornerRadius" Value="6" />
                 <Setter Property="local:PopupAppearance.UseOpaqueBackground" Value="True" />
+            </Style>
+            <Style TargetType="TextBox">
+                <Setter Property="CornerRadius" Value="6" />
+            </Style>
+            <Style TargetType="AutoSuggestBox">
+                <Setter Property="CornerRadius" Value="6" />
+            </Style>
+            <Style TargetType="NumberBox">
+                <Setter Property="CornerRadius" Value="6" />
             </Style>
             <Style x:Key="OpaqueMenuFlyoutPresenterStyle" TargetType="MenuFlyoutPresenter">
                 <Setter Property="Padding" Value="5,4" />
-                <Setter Property="CornerRadius" Value="6" />
+                <Setter Property="CornerRadius" Value="8" />
                 <Setter Property="Background" Value="{ThemeResource ShrutiPopupBackgroundBrush}" />
                 <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource ShrutiBorderStrongBrush}" />
@@ -41,7 +51,7 @@
                 <Setter Property="Padding" Value="22" />
             </Style>
             <Style x:Key="FocusedTranscriptFrame" TargetType="Border" BasedOn="{StaticResource LibraryCardStyle}">
-                <Setter Property="BorderBrush" Value="{ThemeResource SystemControlFocusVisualPrimaryBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource ShrutiAccentBrush}" />
             </Style>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Default">
@@ -53,22 +63,40 @@
                     <SolidColorBrush x:Key="ShrutiPressedBrush" Color="#E7E4DF" />
                     <SolidColorBrush x:Key="ShrutiOverlayBrush" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="ShrutiTextPrimaryBrush" Color="#1E1C19" />
-                    <SolidColorBrush x:Key="ShrutiTextSecondaryBrush" Color="#5C5850" />
-                    <SolidColorBrush x:Key="ShrutiTextTertiaryBrush" Color="#7E7970" />
-                    <SolidColorBrush x:Key="ShrutiAccentBrush" Color="#DE6E1E" />
-                    <SolidColorBrush x:Key="ShrutiAccentHoverBrush" Color="#DE6E1E" />
-                    <SolidColorBrush x:Key="ShrutiAccentVividBrush" Color="#DE6E1E" />
-                    <SolidColorBrush x:Key="ShrutiAccentSoftBrush" Color="#DE6E1E" Opacity="0.14" />
-                    <StaticResource x:Key="ShrutiLinkBrush" ResourceKey="ShrutiAccentBrush" />
-                    <SolidColorBrush x:Key="ShrutiAccentForegroundBrush" Color="#2C1305" />
-                    <SolidColorBrush x:Key="ShrutiBorderSubtleBrush" Color="#E7E4DF" />
-                    <SolidColorBrush x:Key="ShrutiBorderStrongBrush" Color="#D4D0C9" />
-                    <SolidColorBrush x:Key="ShrutiSuccessBrush" Color="#1F8A5B" />
-                    <SolidColorBrush x:Key="ShrutiSuccessSoftBrush" Color="#E3F4EC" />
-                    <SolidColorBrush x:Key="ShrutiWarningBrush" Color="#B97D10" />
-                    <SolidColorBrush x:Key="ShrutiWarningSoftBrush" Color="#FBF0DA" />
-                    <SolidColorBrush x:Key="ShrutiDangerBrush" Color="#C93838" />
-                    <SolidColorBrush x:Key="ShrutiDangerSoftBrush" Color="#FCE9E9" />
+                    <SolidColorBrush x:Key="ShrutiTextSecondaryBrush" Color="#524E47" />
+                    <SolidColorBrush x:Key="ShrutiTextTertiaryBrush" Color="#5C574F" />
+                    <SolidColorBrush x:Key="ShrutiAccentBrush" Color="#A95732" />
+                    <SolidColorBrush x:Key="ShrutiAccentHoverBrush" Color="#964B2A" />
+                    <SolidColorBrush x:Key="ShrutiAccentPressedBrush" Color="#834022" />
+                    <SolidColorBrush x:Key="ShrutiAccentVividBrush" Color="#B86038" />
+                    <SolidColorBrush x:Key="ShrutiAccentSoftBrush" Color="#A95732" Opacity="0.115" />
+                    <SolidColorBrush x:Key="ShrutiLinkBrush" Color="#984A26" />
+                    <SolidColorBrush x:Key="ShrutiAccentForegroundBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ShrutiBorderSubtleBrush" Color="#DBD5CB" />
+                    <SolidColorBrush x:Key="ShrutiBorderStrongBrush" Color="#948C80" />
+                    <SolidColorBrush x:Key="ShrutiCalendarEmptyBrush" Color="#F2EFEA" />
+                    <SolidColorBrush x:Key="ShrutiCalendarEmptyBorderBrush" Color="#BDB5A9" />
+                    <SolidColorBrush x:Key="ShrutiCalendarLevel1Brush" Color="#EDD4C3" />
+                    <SolidColorBrush x:Key="ShrutiCalendarLevel1BorderBrush" Color="#D9AE93" />
+                    <SolidColorBrush x:Key="ShrutiCalendarLevel2Brush" Color="#DBAC8D" />
+                    <SolidColorBrush x:Key="ShrutiCalendarLevel3Brush" Color="#A7542F" />
+                    <SolidColorBrush x:Key="ShrutiCalendarLowCountForeground" Color="#27170D" />
+                    <SolidColorBrush x:Key="ShrutiCalendarHighCountForeground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ShrutiSuccessBrush" Color="#28805B" />
+                    <SolidColorBrush x:Key="ShrutiSuccessSoftBrush" Color="#E4F2EC" />
+                    <SolidColorBrush x:Key="ShrutiWarningBrush" Color="#876121" />
+                    <SolidColorBrush x:Key="ShrutiWarningSoftBrush" Color="#FAF0DB" />
+                    <SolidColorBrush x:Key="ShrutiWarningBannerBrush" Color="#FCF7EA" />
+                    <SolidColorBrush x:Key="ShrutiWarningBorderBrush" Color="#D1B177" />
+                    <SolidColorBrush x:Key="ShrutiDangerBrush" Color="#B13E3E" />
+                    <SolidColorBrush x:Key="ShrutiDangerSoftBrush" Color="#F9ECEC" />
+                    <SolidColorBrush x:Key="ShrutiDangerBorderBrush" Color="#D49A9A" />
+                    <SolidColorBrush x:Key="ShrutiDialogSurfaceBrush" Color="#FDFBF8" />
+                    <SolidColorBrush x:Key="ShrutiDialogBorderBrush" Color="#D4CDC3" />
+                    <SolidColorBrush x:Key="ShrutiDialogSeparatorBrush" Color="#E7E1D8" />
+                    <SolidColorBrush x:Key="ShrutiDialogSmokeBrush" Color="#4D1E1A15" />
+                    <SolidColorBrush x:Key="ShrutiDialogInputBorderBrush" Color="#8F877C" />
+                    <SolidColorBrush x:Key="ShrutiRadioUnselectedBrush" Color="#7D756B" />
                     <SolidColorBrush x:Key="ShrutiInfoBrush" Color="#2A6FDB" />
                     <SolidColorBrush x:Key="ShrutiInfoSoftBrush" Color="#E8F0FC" />
                     <SolidColorBrush x:Key="ShrutiNpuBrush" Color="#6244E0" />
@@ -83,9 +111,56 @@
                     <SolidColorBrush x:Key="ShrutiSurfaceLowBrush" Color="#F3F1EE" />
                     <SolidColorBrush x:Key="ShrutiBorderBrush" Color="#E7E4DF" />
                     <SolidColorBrush x:Key="ShrutiTextBrush" Color="#1E1C19" />
-                    <SolidColorBrush x:Key="ShrutiMutedTextBrush" Color="#5C5850" />
-                    <SolidColorBrush x:Key="ShrutiAccentStrongBrush" Color="#DE6E1E" />
-                    <SolidColorBrush x:Key="ShrutiCriticalBrush" Color="#C93838" />
+                    <SolidColorBrush x:Key="ShrutiMutedTextBrush" Color="#59554D" />
+                    <SolidColorBrush x:Key="ShrutiAccentStrongBrush" Color="#984A26" />
+                    <SolidColorBrush x:Key="ShrutiCriticalBrush" Color="#B13E3E" />
+                    <!-- Global WinUI control accent & surface harmonization (Light/Default) -->
+                    <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#A95732" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#964B2A" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#834022" />
+                    <StaticResource x:Key="ToggleSwitchStrokeOn" ResourceKey="ToggleSwitchFillOn" />
+                    <StaticResource x:Key="ToggleSwitchStrokeOnPointerOver" ResourceKey="ToggleSwitchFillOnPointerOver" />
+                    <StaticResource x:Key="ToggleSwitchStrokeOnPressed" ResourceKey="ToggleSwitchFillOnPressed" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#A95732" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#964B2A" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#834022" />
+                    <StaticResource x:Key="CheckBoxCheckBackgroundStrokeChecked" ResourceKey="CheckBoxCheckBackgroundFillChecked" />
+                    <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" ResourceKey="CheckBoxCheckBackgroundFillCheckedPointerOver" />
+                    <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" ResourceKey="CheckBoxCheckBackgroundFillCheckedPressed" />
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="SelectorBarItemPillFill" Color="#A95732" />
+                    <SolidColorBrush x:Key="ComboBoxItemPillFillBrush" Color="#A95732" />
+                    <SolidColorBrush x:Key="ComboBoxBackground" Color="#FAF9F7" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#968E83" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#A95732" />
+                    <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="ComboBoxBorderBrush" />
+                    <SolidColorBrush x:Key="TextControlBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#FAF9F7" />
+                    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="TextControlBorderBrush" Color="#968E83" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#A95732" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#7D756A" />
+                    <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#A95732" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="#984A26" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForegroundPointerOver" Color="#7E3C1D" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForegroundPressed" Color="#683016" />
+                    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#A95732" />
+                    <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#964B2A" />
+                    <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#834022" />
+                    <SolidColorBrush x:Key="AccentFillColorDisabledBrush" Color="#E8E4DE" />
+                    <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="TextOnAccentFillColorDisabledBrush" Color="#625C54" />
+                    <SolidColorBrush x:Key="ContentDialogBackground" Color="#FDFBF8" />
+                    <SolidColorBrush x:Key="ContentDialogTopOverlay" Color="#FDFBF8" />
+                    <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="#D4CDC3" />
+                    <SolidColorBrush x:Key="ContentDialogSeparatorBorderBrush" Color="#E7E1D8" />
+                    <SolidColorBrush x:Key="ContentDialogSmokeFill" Color="#4D1E1A15" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Light">
                     <SolidColorBrush x:Key="ShrutiPopupBackgroundBrush" Color="#FFFFFF" />
@@ -96,22 +171,40 @@
                     <SolidColorBrush x:Key="ShrutiPressedBrush" Color="#E7E4DF" />
                     <SolidColorBrush x:Key="ShrutiOverlayBrush" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="ShrutiTextPrimaryBrush" Color="#1E1C19" />
-                    <SolidColorBrush x:Key="ShrutiTextSecondaryBrush" Color="#5C5850" />
-                    <SolidColorBrush x:Key="ShrutiTextTertiaryBrush" Color="#7E7970" />
-                    <SolidColorBrush x:Key="ShrutiAccentBrush" Color="#DE6E1E" />
-                    <SolidColorBrush x:Key="ShrutiAccentHoverBrush" Color="#DE6E1E" />
-                    <SolidColorBrush x:Key="ShrutiAccentVividBrush" Color="#DE6E1E" />
-                    <SolidColorBrush x:Key="ShrutiAccentSoftBrush" Color="#DE6E1E" Opacity="0.14" />
-                    <StaticResource x:Key="ShrutiLinkBrush" ResourceKey="ShrutiAccentBrush" />
-                    <SolidColorBrush x:Key="ShrutiAccentForegroundBrush" Color="#2C1305" />
-                    <SolidColorBrush x:Key="ShrutiBorderSubtleBrush" Color="#E7E4DF" />
-                    <SolidColorBrush x:Key="ShrutiBorderStrongBrush" Color="#D4D0C9" />
-                    <SolidColorBrush x:Key="ShrutiSuccessBrush" Color="#1F8A5B" />
-                    <SolidColorBrush x:Key="ShrutiSuccessSoftBrush" Color="#E3F4EC" />
-                    <SolidColorBrush x:Key="ShrutiWarningBrush" Color="#B97D10" />
-                    <SolidColorBrush x:Key="ShrutiWarningSoftBrush" Color="#FBF0DA" />
-                    <SolidColorBrush x:Key="ShrutiDangerBrush" Color="#C93838" />
-                    <SolidColorBrush x:Key="ShrutiDangerSoftBrush" Color="#FCE9E9" />
+                    <SolidColorBrush x:Key="ShrutiTextSecondaryBrush" Color="#524E47" />
+                    <SolidColorBrush x:Key="ShrutiTextTertiaryBrush" Color="#5C574F" />
+                    <SolidColorBrush x:Key="ShrutiAccentBrush" Color="#A95732" />
+                    <SolidColorBrush x:Key="ShrutiAccentHoverBrush" Color="#964B2A" />
+                    <SolidColorBrush x:Key="ShrutiAccentPressedBrush" Color="#834022" />
+                    <SolidColorBrush x:Key="ShrutiAccentVividBrush" Color="#B86038" />
+                    <SolidColorBrush x:Key="ShrutiAccentSoftBrush" Color="#A95732" Opacity="0.115" />
+                    <SolidColorBrush x:Key="ShrutiLinkBrush" Color="#984A26" />
+                    <SolidColorBrush x:Key="ShrutiAccentForegroundBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ShrutiBorderSubtleBrush" Color="#DBD5CB" />
+                    <SolidColorBrush x:Key="ShrutiBorderStrongBrush" Color="#948C80" />
+                    <SolidColorBrush x:Key="ShrutiCalendarEmptyBrush" Color="#F2EFEA" />
+                    <SolidColorBrush x:Key="ShrutiCalendarEmptyBorderBrush" Color="#BDB5A9" />
+                    <SolidColorBrush x:Key="ShrutiCalendarLevel1Brush" Color="#EDD4C3" />
+                    <SolidColorBrush x:Key="ShrutiCalendarLevel1BorderBrush" Color="#D9AE93" />
+                    <SolidColorBrush x:Key="ShrutiCalendarLevel2Brush" Color="#DBAC8D" />
+                    <SolidColorBrush x:Key="ShrutiCalendarLevel3Brush" Color="#A7542F" />
+                    <SolidColorBrush x:Key="ShrutiCalendarLowCountForeground" Color="#27170D" />
+                    <SolidColorBrush x:Key="ShrutiCalendarHighCountForeground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ShrutiSuccessBrush" Color="#28805B" />
+                    <SolidColorBrush x:Key="ShrutiSuccessSoftBrush" Color="#E4F2EC" />
+                    <SolidColorBrush x:Key="ShrutiWarningBrush" Color="#876121" />
+                    <SolidColorBrush x:Key="ShrutiWarningSoftBrush" Color="#FAF0DB" />
+                    <SolidColorBrush x:Key="ShrutiWarningBannerBrush" Color="#FCF7EA" />
+                    <SolidColorBrush x:Key="ShrutiWarningBorderBrush" Color="#D1B177" />
+                    <SolidColorBrush x:Key="ShrutiDangerBrush" Color="#B13E3E" />
+                    <SolidColorBrush x:Key="ShrutiDangerSoftBrush" Color="#F9ECEC" />
+                    <SolidColorBrush x:Key="ShrutiDangerBorderBrush" Color="#D49A9A" />
+                    <SolidColorBrush x:Key="ShrutiDialogSurfaceBrush" Color="#FDFBF8" />
+                    <SolidColorBrush x:Key="ShrutiDialogBorderBrush" Color="#D4CDC3" />
+                    <SolidColorBrush x:Key="ShrutiDialogSeparatorBrush" Color="#E7E1D8" />
+                    <SolidColorBrush x:Key="ShrutiDialogSmokeBrush" Color="#4D1E1A15" />
+                    <SolidColorBrush x:Key="ShrutiDialogInputBorderBrush" Color="#8F877C" />
+                    <SolidColorBrush x:Key="ShrutiRadioUnselectedBrush" Color="#7D756B" />
                     <SolidColorBrush x:Key="ShrutiInfoBrush" Color="#2A6FDB" />
                     <SolidColorBrush x:Key="ShrutiInfoSoftBrush" Color="#E8F0FC" />
                     <SolidColorBrush x:Key="ShrutiNpuBrush" Color="#6244E0" />
@@ -126,52 +219,164 @@
                     <SolidColorBrush x:Key="ShrutiSurfaceLowBrush" Color="#F3F1EE" />
                     <SolidColorBrush x:Key="ShrutiBorderBrush" Color="#E7E4DF" />
                     <SolidColorBrush x:Key="ShrutiTextBrush" Color="#1E1C19" />
-                    <SolidColorBrush x:Key="ShrutiMutedTextBrush" Color="#5C5850" />
-                    <SolidColorBrush x:Key="ShrutiAccentStrongBrush" Color="#DE6E1E" />
-                    <SolidColorBrush x:Key="ShrutiCriticalBrush" Color="#C93838" />
+                    <SolidColorBrush x:Key="ShrutiMutedTextBrush" Color="#59554D" />
+                    <SolidColorBrush x:Key="ShrutiAccentStrongBrush" Color="#984A26" />
+                    <SolidColorBrush x:Key="ShrutiCriticalBrush" Color="#B13E3E" />
+                    <!-- Global WinUI control accent & surface harmonization (Light) -->
+                    <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#A95732" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#964B2A" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#834022" />
+                    <StaticResource x:Key="ToggleSwitchStrokeOn" ResourceKey="ToggleSwitchFillOn" />
+                    <StaticResource x:Key="ToggleSwitchStrokeOnPointerOver" ResourceKey="ToggleSwitchFillOnPointerOver" />
+                    <StaticResource x:Key="ToggleSwitchStrokeOnPressed" ResourceKey="ToggleSwitchFillOnPressed" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#A95732" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#964B2A" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#834022" />
+                    <StaticResource x:Key="CheckBoxCheckBackgroundStrokeChecked" ResourceKey="CheckBoxCheckBackgroundFillChecked" />
+                    <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" ResourceKey="CheckBoxCheckBackgroundFillCheckedPointerOver" />
+                    <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" ResourceKey="CheckBoxCheckBackgroundFillCheckedPressed" />
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="SelectorBarItemPillFill" Color="#A95732" />
+                    <SolidColorBrush x:Key="ComboBoxItemPillFillBrush" Color="#A95732" />
+                    <SolidColorBrush x:Key="ComboBoxBackground" Color="#FAF9F7" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#968E83" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#A95732" />
+                    <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="ComboBoxBorderBrush" />
+                    <SolidColorBrush x:Key="TextControlBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#FAF9F7" />
+                    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="TextControlBorderBrush" Color="#968E83" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#A95732" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#7D756A" />
+                    <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#A95732" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="#984A26" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForegroundPointerOver" Color="#7E3C1D" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForegroundPressed" Color="#683016" />
+                    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#A95732" />
+                    <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#964B2A" />
+                    <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#834022" />
+                    <SolidColorBrush x:Key="AccentFillColorDisabledBrush" Color="#E8E4DE" />
+                    <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="TextOnAccentFillColorDisabledBrush" Color="#625C54" />
+                    <SolidColorBrush x:Key="ContentDialogBackground" Color="#FDFBF8" />
+                    <SolidColorBrush x:Key="ContentDialogTopOverlay" Color="#FDFBF8" />
+                    <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="#D4CDC3" />
+                    <SolidColorBrush x:Key="ContentDialogSeparatorBorderBrush" Color="#E7E1D8" />
+                    <SolidColorBrush x:Key="ContentDialogSmokeFill" Color="#4D1E1A15" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="ShrutiPopupBackgroundBrush" Color="#2C2925" />
+                    <SolidColorBrush x:Key="ShrutiPopupBackgroundBrush" Color="#282521" />
                     <SolidColorBrush x:Key="ShrutiPageBrush" Color="#141311" />
                     <SolidColorBrush x:Key="ShrutiCardBrush" Color="#1E1C19" />
-                    <SolidColorBrush x:Key="ShrutiSunkenBrush" Color="#0F0E0C" />
+                    <SolidColorBrush x:Key="ShrutiSunkenBrush" Color="#12110F" />
                     <SolidColorBrush x:Key="ShrutiHoverBrush" Color="#2A2723" />
                     <SolidColorBrush x:Key="ShrutiPressedBrush" Color="#34302B" />
-                    <SolidColorBrush x:Key="ShrutiOverlayBrush" Color="#2C2925" />
+                    <SolidColorBrush x:Key="ShrutiOverlayBrush" Color="#282521" />
                     <SolidColorBrush x:Key="ShrutiTextPrimaryBrush" Color="#F3F1EE" />
-                    <SolidColorBrush x:Key="ShrutiTextSecondaryBrush" Color="#A9A49B" />
-                    <SolidColorBrush x:Key="ShrutiTextTertiaryBrush" Color="#7E7970" />
-                    <SolidColorBrush x:Key="ShrutiAccentBrush" Color="#DE6E1E" />
-                    <SolidColorBrush x:Key="ShrutiAccentHoverBrush" Color="#DE6E1E" />
-                    <SolidColorBrush x:Key="ShrutiAccentVividBrush" Color="#DE6E1E" />
-                    <SolidColorBrush x:Key="ShrutiAccentSoftBrush" Color="#DE6E1E" Opacity="0.16" />
-                    <StaticResource x:Key="ShrutiLinkBrush" ResourceKey="ShrutiAccentBrush" />
-                    <SolidColorBrush x:Key="ShrutiAccentForegroundBrush" Color="#2C1305" />
-                    <SolidColorBrush x:Key="ShrutiBorderSubtleBrush" Color="#2C2925" />
-                    <SolidColorBrush x:Key="ShrutiBorderStrongBrush" Color="#44403A" />
-                    <SolidColorBrush x:Key="ShrutiSuccessBrush" Color="#3FB57F" />
-                    <SolidColorBrush x:Key="ShrutiSuccessSoftBrush" Color="#173527" />
-                    <SolidColorBrush x:Key="ShrutiWarningBrush" Color="#E0A63C" />
-                    <SolidColorBrush x:Key="ShrutiWarningSoftBrush" Color="#372B17" />
-                    <SolidColorBrush x:Key="ShrutiDangerBrush" Color="#FF9290" />
-                    <SolidColorBrush x:Key="ShrutiDangerSoftBrush" Color="#3A1D1D" />
+                    <SolidColorBrush x:Key="ShrutiTextSecondaryBrush" Color="#BCB6AD" />
+                    <SolidColorBrush x:Key="ShrutiTextTertiaryBrush" Color="#BDB7AD" />
+                    <SolidColorBrush x:Key="ShrutiAccentBrush" Color="#CA7B51" />
+                    <SolidColorBrush x:Key="ShrutiAccentHoverBrush" Color="#D58960" />
+                    <SolidColorBrush x:Key="ShrutiAccentPressedBrush" Color="#B86B43" />
+                    <SolidColorBrush x:Key="ShrutiAccentVividBrush" Color="#BB673D" />
+                    <SolidColorBrush x:Key="ShrutiAccentSoftBrush" Color="#CA7B51" Opacity="0.148" />
+                    <SolidColorBrush x:Key="ShrutiLinkBrush" Color="#DC9D77" />
+                    <SolidColorBrush x:Key="ShrutiAccentForegroundBrush" Color="#17100B" />
+                    <SolidColorBrush x:Key="ShrutiBorderSubtleBrush" Color="#302D28" />
+                    <SolidColorBrush x:Key="ShrutiBorderStrongBrush" Color="#665F57" />
+                    <SolidColorBrush x:Key="ShrutiCalendarEmptyBrush" Color="#1C1A17" />
+                    <SolidColorBrush x:Key="ShrutiCalendarEmptyBorderBrush" Color="#5A534B" />
+                    <SolidColorBrush x:Key="ShrutiCalendarLevel1Brush" Color="#422C1F" />
+                    <SolidColorBrush x:Key="ShrutiCalendarLevel1BorderBrush" Color="#60402D" />
+                    <SolidColorBrush x:Key="ShrutiCalendarLevel2Brush" Color="#764A31" />
+                    <SolidColorBrush x:Key="ShrutiCalendarLevel3Brush" Color="#CA7B51" />
+                    <SolidColorBrush x:Key="ShrutiCalendarLowCountForeground" Color="#F0ECE6" />
+                    <SolidColorBrush x:Key="ShrutiCalendarHighCountForeground" Color="#17100B" />
+                    <SolidColorBrush x:Key="ShrutiSuccessBrush" Color="#62BC94" />
+                    <SolidColorBrush x:Key="ShrutiSuccessSoftBrush" Color="#1A3227" />
+                    <SolidColorBrush x:Key="ShrutiWarningBrush" Color="#D9B470" />
+                    <SolidColorBrush x:Key="ShrutiWarningSoftBrush" Color="#302819" />
+                    <SolidColorBrush x:Key="ShrutiWarningBannerBrush" Color="#241E15" />
+                    <SolidColorBrush x:Key="ShrutiWarningBorderBrush" Color="#796138" />
+                    <SolidColorBrush x:Key="ShrutiDangerBrush" Color="#E28A87" />
+                    <SolidColorBrush x:Key="ShrutiDangerSoftBrush" Color="#2C1C1C" />
+                    <SolidColorBrush x:Key="ShrutiDangerBorderBrush" Color="#864746" />
+                    <SolidColorBrush x:Key="ShrutiDialogSurfaceBrush" Color="#24211D" />
+                    <SolidColorBrush x:Key="ShrutiDialogBorderBrush" Color="#433E37" />
+                    <SolidColorBrush x:Key="ShrutiDialogSeparatorBrush" Color="#332F29" />
+                    <SolidColorBrush x:Key="ShrutiDialogSmokeBrush" Color="#AD090807" />
+                    <SolidColorBrush x:Key="ShrutiDialogInputBorderBrush" Color="#6E675E" />
+                    <SolidColorBrush x:Key="ShrutiRadioUnselectedBrush" Color="#8E857B" />
                     <SolidColorBrush x:Key="ShrutiInfoBrush" Color="#6BA3F5" />
                     <SolidColorBrush x:Key="ShrutiInfoSoftBrush" Color="#1C2C43" />
-                    <SolidColorBrush x:Key="ShrutiNpuBrush" Color="#9D85FF" />
+                    <SolidColorBrush x:Key="ShrutiNpuBrush" Color="#A791FF" />
                     <SolidColorBrush x:Key="ShrutiNpuSoftBrush" Color="#29233F" />
-                    <SolidColorBrush x:Key="ShrutiGpuBrush" Color="#3EC0C0" />
+                    <SolidColorBrush x:Key="ShrutiGpuBrush" Color="#48C9C9" />
                     <SolidColorBrush x:Key="ShrutiGpuSoftBrush" Color="#193535" />
-                    <SolidColorBrush x:Key="ShrutiCpuBrush" Color="#6BA3F5" />
+                    <SolidColorBrush x:Key="ShrutiCpuBrush" Color="#74ABF8" />
                     <SolidColorBrush x:Key="ShrutiCpuSoftBrush" Color="#1C2C43" />
                     <SolidColorBrush x:Key="ShrutiRootBrush" Color="#141311" />
                     <SolidColorBrush x:Key="ShrutiSidebarBrush" Color="#1E1C19" />
                     <SolidColorBrush x:Key="ShrutiSurfaceBrush" Color="#1E1C19" />
-                    <SolidColorBrush x:Key="ShrutiSurfaceLowBrush" Color="#0F0E0C" />
-                    <SolidColorBrush x:Key="ShrutiBorderBrush" Color="#2C2925" />
+                    <SolidColorBrush x:Key="ShrutiSurfaceLowBrush" Color="#12110F" />
+                    <SolidColorBrush x:Key="ShrutiBorderBrush" Color="#2E2B27" />
                     <SolidColorBrush x:Key="ShrutiTextBrush" Color="#F3F1EE" />
-                    <SolidColorBrush x:Key="ShrutiMutedTextBrush" Color="#A9A49B" />
-                    <SolidColorBrush x:Key="ShrutiAccentStrongBrush" Color="#DE6E1E" />
-                    <SolidColorBrush x:Key="ShrutiCriticalBrush" Color="#E5605F" />
+                    <SolidColorBrush x:Key="ShrutiMutedTextBrush" Color="#B4AFA6" />
+                    <SolidColorBrush x:Key="ShrutiAccentStrongBrush" Color="#DC9D77" />
+                    <SolidColorBrush x:Key="ShrutiCriticalBrush" Color="#E28A87" />
+                    <!-- Global WinUI control accent & surface harmonization (Dark) -->
+                    <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#CA7B51" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#D58960" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#B86B43" />
+                    <StaticResource x:Key="ToggleSwitchStrokeOn" ResourceKey="ToggleSwitchFillOn" />
+                    <StaticResource x:Key="ToggleSwitchStrokeOnPointerOver" ResourceKey="ToggleSwitchFillOnPointerOver" />
+                    <StaticResource x:Key="ToggleSwitchStrokeOnPressed" ResourceKey="ToggleSwitchFillOnPressed" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#17100B" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#17100B" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#17100B" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#CA7B51" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#D58960" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#B86B43" />
+                    <StaticResource x:Key="CheckBoxCheckBackgroundStrokeChecked" ResourceKey="CheckBoxCheckBackgroundFillChecked" />
+                    <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" ResourceKey="CheckBoxCheckBackgroundFillCheckedPointerOver" />
+                    <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" ResourceKey="CheckBoxCheckBackgroundFillCheckedPressed" />
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#17100B" />
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#17100B" />
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#17100B" />
+                    <SolidColorBrush x:Key="SelectorBarItemPillFill" Color="#CA7B51" />
+                    <SolidColorBrush x:Key="ComboBoxItemPillFillBrush" Color="#CA7B51" />
+                    <SolidColorBrush x:Key="ComboBoxBackground" Color="#262320" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#7C756C" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#CA7B51" />
+                    <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="ComboBoxBorderBrush" />
+                    <SolidColorBrush x:Key="TextControlBackground" Color="#262320" />
+                    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#2D2925" />
+                    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#1E1C19" />
+                    <SolidColorBrush x:Key="TextControlBorderBrush" Color="#7C756C" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#CA7B51" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#938B81" />
+                    <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#CA7B51" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="#DC9D77" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForegroundPointerOver" Color="#E8B08E" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForegroundPressed" Color="#CA7B51" />
+                    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#CA7B51" />
+                    <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#D58960" />
+                    <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#B86B43" />
+                    <SolidColorBrush x:Key="AccentFillColorDisabledBrush" Color="#2B2824" />
+                    <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#17100B" />
+                    <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#17100B" />
+                    <SolidColorBrush x:Key="TextOnAccentFillColorDisabledBrush" Color="#9A938A" />
+                    <SolidColorBrush x:Key="ContentDialogBackground" Color="#24211D" />
+                    <SolidColorBrush x:Key="ContentDialogTopOverlay" Color="#24211D" />
+                    <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="#433E37" />
+                    <SolidColorBrush x:Key="ContentDialogSeparatorBorderBrush" Color="#332F29" />
+                    <SolidColorBrush x:Key="ContentDialogSmokeFill" Color="#AD090807" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="HighContrast">
                     <SolidColorBrush x:Key="ShrutiLinkBrush" Color="{ThemeResource SystemColorHotlightColor}" />

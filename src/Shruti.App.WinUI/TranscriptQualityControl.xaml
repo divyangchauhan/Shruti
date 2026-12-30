@@ -2,72 +2,140 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.ThemeDictionaries>
-                <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#DE6E1E" />
-                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#DE6E1E" />
-                    <StaticResource x:Key="CheckBoxCheckBackgroundStrokeChecked" ResourceKey="CheckBoxCheckBackgroundFillChecked" />
-                    <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" ResourceKey="CheckBoxCheckBackgroundFillCheckedPointerOver" />
-                    <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPressed" ResourceKey="CheckBoxCheckBackgroundFillCheckedPointerOver" />
-                    <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" ResourceKey="CheckBoxCheckBackgroundFillCheckedPointerOver" />
-                </ResourceDictionary>
-                <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#DE6E1E" />
-                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#DE6E1E" />
-                    <StaticResource x:Key="CheckBoxCheckBackgroundStrokeChecked" ResourceKey="CheckBoxCheckBackgroundFillChecked" />
-                    <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" ResourceKey="CheckBoxCheckBackgroundFillCheckedPointerOver" />
-                    <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPressed" ResourceKey="CheckBoxCheckBackgroundFillCheckedPointerOver" />
-                    <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" ResourceKey="CheckBoxCheckBackgroundFillCheckedPointerOver" />
-                </ResourceDictionary>
-                <ResourceDictionary x:Key="HighContrast" />
-            </ResourceDictionary.ThemeDictionaries>
-            <DataTemplate x:Key="CleanupBenchmark">
-                <StackPanel Spacing="12">
-                    <TextBlock Text="An exact match means the output matched the expected transcript. Of 3,000 synthetic English inputs, 35 already matched before cleanup." TextWrapping="Wrap" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" />
-                    <Grid RowSpacing="10" ColumnSpacing="16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="1.2*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-                        <TextBlock Text="Model" FontWeight="SemiBold" VerticalAlignment="Bottom" />
-                        <TextBlock Grid.Column="1" Text="Exact matches" TextWrapping="Wrap" TextAlignment="Right" FontWeight="SemiBold" VerticalAlignment="Bottom" />
-                        <TextBlock Grid.Column="2" Text="Kept unchanged" TextWrapping="Wrap" TextAlignment="Right" FontWeight="SemiBold" VerticalAlignment="Bottom" />
-                        <TextBlock Grid.Row="1" Text="Qwen3.5-2B" TextWrapping="Wrap" />
-                        <TextBlock Grid.Row="1" Grid.Column="1" Text="76 / 3,000" HorizontalAlignment="Right" />
-                        <TextBlock Grid.Row="1" Grid.Column="2" Text="33 / 35" HorizontalAlignment="Right" />
-                        <TextBlock Grid.Row="2" Text="Utter Mini 1B" TextWrapping="Wrap" />
-                        <TextBlock Grid.Row="2" Grid.Column="1" Text="241 / 3,000" HorizontalAlignment="Right" />
-                        <TextBlock Grid.Row="2" Grid.Column="2" Text="27 / 35" HorizontalAlignment="Right" />
-                    </Grid>
+        <DataTemplate x:Key="CleanupBenchmark">
+            <StackPanel Spacing="12" MinWidth="540">
+                <StackPanel Spacing="3">
+                    <TextBlock Text="Text-accuracy comparison on 3,000 English dictations (does not measure speed or memory)."
+                               FontSize="13.5" TextWrapping="Wrap" Foreground="{ThemeResource ShrutiTextPrimaryBrush}" />
+                    <TextBlock Text="Exact match requires every word and punctuation mark to match — partial improvements are not counted."
+                               FontSize="12.5" TextWrapping="Wrap" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" />
                 </StackPanel>
-            </DataTemplate>
-        </ResourceDictionary>
+                <Border Background="{ThemeResource ShrutiSunkenBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}"
+                        BorderThickness="1" CornerRadius="10" Padding="16,10">
+                    <StackPanel Spacing="0">
+                        <Grid Padding="0,6,0,10" ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.05*" />
+                                <ColumnDefinition Width="1.45*" />
+                                <ColumnDefinition Width="1.5*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Model" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" VerticalAlignment="Bottom" />
+                            <StackPanel Grid.Column="1" HorizontalAlignment="Right" Spacing="1">
+                                <TextBlock Text="Exact matches" FontSize="13" TextAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" />
+                                <TextBlock Text="of 3,000 dictations" FontSize="11.5" TextAlignment="Right" Foreground="{ThemeResource ShrutiTextTertiaryBrush}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" HorizontalAlignment="Right" Spacing="1">
+                                <TextBlock Text="Correct text preserved" FontSize="13" TextAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" />
+                                <TextBlock Text="of 35 already-clean" FontSize="11.5" TextAlignment="Right" Foreground="{ThemeResource ShrutiTextTertiaryBrush}" />
+                            </StackPanel>
+                        </Grid>
+                        <Border Height="1" Background="{ThemeResource ShrutiBorderStrongBrush}" />
+                        <Grid Padding="0,10" ColumnSpacing="16"
+                              AutomationProperties.Name="Utter Mini 1B (720 MB): 241 of 3,000 exact matches (8.0%, more exact matches); 27 of 35 already-clean transcripts preserved (77%)">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.05*" />
+                                <ColumnDefinition Width="1.45*" />
+                                <ColumnDefinition Width="1.5*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="1" VerticalAlignment="Top">
+                                <TextBlock Text="Utter Mini 1B" FontWeight="SemiBold" />
+                                <TextBlock Text="720 MB download" FontSize="11.5" Foreground="{ThemeResource ShrutiTextTertiaryBrush}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <TextBlock Text="241 / 3,000 (8.0%)" FontWeight="SemiBold" TextAlignment="Right" />
+                                <Border Padding="7,1" CornerRadius="8" Background="{ThemeResource ShrutiAccentSoftBrush}" HorizontalAlignment="Right">
+                                    <TextBlock Text="More exact matches" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiLinkBrush}" />
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Grid.Column="2" Text="27 / 35 (77%)" HorizontalAlignment="Right" VerticalAlignment="Top" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" />
+                        </Grid>
+                        <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
+                        <Grid Padding="0,10" ColumnSpacing="16"
+                              AutomationProperties.Name="Qwen3.5-2B (1.3 GB): 76 of 3,000 exact matches (2.5%); 33 of 35 already-clean transcripts preserved (94%, preserves more text)">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.05*" />
+                                <ColumnDefinition Width="1.45*" />
+                                <ColumnDefinition Width="1.5*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="1" VerticalAlignment="Top">
+                                <TextBlock Text="Qwen3.5-2B" FontWeight="SemiBold" />
+                                <TextBlock Text="1.3 GB download" FontSize="11.5" Foreground="{ThemeResource ShrutiTextTertiaryBrush}" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="76 / 3,000 (2.5%)" HorizontalAlignment="Right" VerticalAlignment="Top" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" />
+                            <StackPanel Grid.Column="2" Spacing="4" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <TextBlock Text="33 / 35 (94%)" FontWeight="SemiBold" TextAlignment="Right" />
+                                <Border Padding="7,1" CornerRadius="8" Background="{ThemeResource ShrutiAccentSoftBrush}" HorizontalAlignment="Right">
+                                    <TextBlock Text="Preserves more text" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiLinkBrush}" />
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <TextBlock Text="Takeaway: Utter Mini 1B matched more full transcripts; Qwen3.5-2B preserved more of the 35 already-clean transcripts. Only the 2 accuracy-tested models are shown."
+                           FontSize="12.5" TextWrapping="Wrap" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" />
+            </StackPanel>
+        </DataTemplate>
     </UserControl.Resources>
     <StackPanel Spacing="10">
         <TextBlock Text="Dictation cleanup" FontSize="19" FontWeight="SemiBold" />
-        <TextBlock Text="Light cleanup applies punctuation and spoken formatting on this PC." Foreground="{ThemeResource ShrutiTextSecondaryBrush}" TextWrapping="Wrap" />
-        <Border Background="{ThemeResource ShrutiCardBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="18,10,18,14">
-            <StackPanel Spacing="4">
-                <CheckBox x:Name="CleanupBox" Content="Light cleanup and spoken formatting" Click="Preferences_Click" />
-                <CheckBox x:Name="ContextBox" Content="Use nearby text for spacing and vocabulary" Click="Preferences_Click" />
-                <TextBlock Margin="0,4,0,0" Text="You can restore the original text of your latest dictation." FontSize="13" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" TextWrapping="Wrap" />
+        <TextBlock Text="Built-in light cleanup adds punctuation and spoken formatting on this PC without downloading an extra model. You can compare or restore the original recognition in History."
+                   Foreground="{ThemeResource ShrutiTextSecondaryBrush}" TextWrapping="Wrap" />
+        <Border Background="{ThemeResource ShrutiCardBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="18,0">
+            <StackPanel>
+                <Grid Padding="0,12" ColumnSpacing="14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="Light cleanup and spoken formatting" FontWeight="SemiBold" />
+                        <TextBlock FontSize="13" Text="Applies capitalization, punctuation, and spoken commands locally."
+                                   Foreground="{ThemeResource ShrutiTextSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ToggleSwitch x:Name="CleanupBox" Grid.Column="1" MinWidth="0" OnContent="On" OffContent="Off"
+                                  VerticalAlignment="Center" AutomationProperties.Name="Light cleanup and spoken formatting"
+                                  Toggled="Preferences_Toggled" />
+                </Grid>
+                <Border Height="1" Background="{ThemeResource ShrutiBorderSubtleBrush}" />
+                <Grid Padding="0,12" ColumnSpacing="14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="Use nearby text for spacing and vocabulary" FontWeight="SemiBold" />
+                        <TextBlock FontSize="13" Text="Reads text around your cursor locally to match spacing, casing, and nearby names. Never leaves your PC."
+                                   Foreground="{ThemeResource ShrutiTextSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ToggleSwitch x:Name="ContextBox" Grid.Column="1" MinWidth="0" OnContent="On" OffContent="Off"
+                                  VerticalAlignment="Center" AutomationProperties.Name="Use nearby text for spacing and vocabulary"
+                                  ToolTipService.ToolTip="Reads the few words beside your cursor in the focused app to match spacing and capitalization."
+                                  Toggled="Preferences_Toggled" />
+                </Grid>
             </StackPanel>
         </Border>
-        <TextBlock Margin="0,12,0,0" Text="Optional cleanup models" FontSize="16" FontWeight="SemiBold" />
-        <TextBlock x:Name="ModelGuidance" Text="An optional model adds an editing pass after transcription." Foreground="{ThemeResource ShrutiTextSecondaryBrush}" TextWrapping="Wrap" />
-        <Button x:Name="BenchmarkDetails" Content="Compare test results for Qwen and Utter Mini" Click="CompareModels_Click" />
+        <Grid Margin="0,14,0,0" ColumnSpacing="20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="3" VerticalAlignment="Center">
+                <TextBlock Text="Optional cleanup models" FontSize="17" FontWeight="SemiBold" />
+                <TextBlock x:Name="ModelGuidance" FontSize="13.5" Text="Optional local models add a deeper editing pass after light cleanup."
+                           Foreground="{ThemeResource ShrutiTextSecondaryBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+            <Button x:Name="BenchmarkDetails" Grid.Column="1" VerticalAlignment="Center" Height="34" Padding="12,0" Click="CompareModels_Click"
+                    AutomationProperties.Name="Compare 2 accuracy-tested cleanup models">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                    <FontIcon FontFamily="Segoe Fluent Icons" FontSize="13" Glyph="&#xE9D2;" AutomationProperties.AccessibilityView="Raw" />
+                    <TextBlock Text="Compare benchmarks" />
+                </StackPanel>
+            </Button>
+        </Grid>
         <Border Background="{ThemeResource ShrutiCardBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" CornerRadius="12">
             <StackPanel x:Name="Models" />
         </Border>
-        <TextBlock Text="Compare the edits with your original in History." FontSize="13" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" TextWrapping="Wrap" />
         <ProgressBar x:Name="DownloadProgress" Height="4" IsIndeterminate="True" Visibility="Collapsed" />
-        <TextBlock x:Name="MessageText" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" />
+        <TextBlock x:Name="MessageText" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" Visibility="Collapsed" />
     </StackPanel>
 </UserControl>

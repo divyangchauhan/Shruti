@@ -11,23 +11,29 @@ public sealed class SnippetsControl : LibraryPage
     private readonly ISnippetRepository _repository = new SqliteSnippetRepository(AppDataPaths.CreateDefault());
     private readonly StackPanel _entries;
     private readonly TextBox _search = new() { Header = "Search", PlaceholderText = "Search snippets", MaxLength = 256 };
-    private readonly AutoSuggestBox _language = LanguageField("en");
+    private readonly AutoSuggestBox _language = LanguageField("en", "Snippet language");
     private readonly TextBlock _count;
     private readonly Button _sort;
+    private readonly Button _addAction;
     private readonly StackPanel _tools = new() { Spacing = 14 };
     private bool _descending;
     private int _generation;
 
-    public SnippetsControl() : base("Snippets", "Say a short phrase to insert saved text anywhere you dictate.")
+    public SnippetsControl() : base("Snippets", "Turn short spoken phrases into full saved text")
     {
-        AddCreateAction("Add snippet", () => ShowEditorAsync(null));
-        _language.Width = 172;
+        Body.Spacing = 12;
+        _tools.Spacing = 12;
+        _addAction = AddCreateAction("Add snippet", () => ShowEditorAsync(null));
+        _language.Width = 176;
         _tools.Children.Add(SearchTools(_search, _language));
-        _count = Heading("Saved snippets", 17);
-        _sort = Action("A to Z", ToggleOrderAsync);
+        _count = Heading("Saved snippets", 16);
+        _sort = CreateSortButton("A to Z", ToggleOrderAsync);
+        _sort.Height = 32;
         AutomationProperties.SetName(_sort, "Sort snippets, A to Z");
         ToolTipService.SetToolTip(_sort, "Reverse alphabetical order");
-        _tools.Children.Add(Row(_count, _sort));
+        var countRow = Row(_count, _sort);
+        countRow.Margin = new Thickness(0, 4, 0, 0);
+        _tools.Children.Add(countRow);
         Body.Children.Add(_tools);
         _entries = AddEntryList();
         _search.TextChanged += async (_, _) => await RefreshAsync();
@@ -38,9 +44,20 @@ public sealed class SnippetsControl : LibraryPage
     private async Task ToggleOrderAsync()
     {
         _descending = !_descending;
-        _sort.Content = _descending ? "Z to A" : "A to Z";
-        AutomationProperties.SetName(_sort, $"Sort snippets, {_sort.Content}");
+        string label = _descending ? "Z to A" : "A to Z";
+        SetSortButtonContent(_sort, label);
+        AutomationProperties.SetName(_sort, $"Sort snippets, {label}");
         await RefreshAsync();
+    }
+
+    private static (string Preview, string? OverflowNote) FormatSnippetPreview(string rawText)
+    {
+        string trimmed = rawText.Trim();
+        string[] lines = trimmed.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Split('\n');
+        if (lines.Length <= 3) return (trimmed, null);
+        int hidden = lines.Length - 3;
+        string more = hidden == 1 ? "+1 more line" : $"+{hidden} more lines";
+        return ($"{lines[0]}\n{lines[1]}\n{lines[2]}", more);
     }
 
     public override Task RefreshAsync() => RunAsync(async () =>
@@ -61,14 +78,15 @@ public sealed class SnippetsControl : LibraryPage
         var ordered = _descending ? snippets.OrderByDescending(s => s.Phrase, StringComparer.CurrentCultureIgnoreCase) : snippets.OrderBy(s => s.Phrase, StringComparer.CurrentCultureIgnoreCase);
         foreach (var snippet in ordered.Where(s => s.Phrase.Contains(_search.Text, StringComparison.CurrentCultureIgnoreCase) || s.Text.Contains(_search.Text, StringComparison.CurrentCultureIgnoreCase)))
         {
-            AddEntryRow(_entries, snippet.Id, "\uE70B", snippet.Phrase, snippet.Text.Trim(), snippet.Phrase, () => ShowEditorAsync(snippet), async () =>
+            var (previewText, overflowNote) = FormatSnippetPreview(snippet.Text);
+            AddEntryRow(_entries, snippet.Id, "\uE70B", snippet.Phrase, previewText, snippet.Phrase, () => ShowEditorAsync(snippet), async () =>
             {
                 if (await ConfirmAsync("Delete snippet?", snippet.Phrase))
                 {
                     await _repository.DeleteAsync(snippet.Id, default);
                     await RefreshAsync();
                 }
-            }, isTextPreview: true);
+            }, isTextPreview: true, quietTile: true, overflowNote: overflowNote, fullTextForExpand: snippet.Text.Trim());
         }
 
         int count = _entries.Children.Count;
@@ -78,30 +96,45 @@ public sealed class SnippetsControl : LibraryPage
         bool searching = _search.Text.Length > 0;
         bool defaultLanguage = string.Equals(LanguageCode(_language).Trim(), "en", StringComparison.OrdinalIgnoreCase);
         var languageAction = UpdateListTools(_tools, _language, count > 0 || searching || !defaultLanguage);
-        if (searching && count == 0) languageAction = ResetSearch(_search);
+        _addAction.Visibility = count > 0 || searching ? Visibility.Visible : Visibility.Collapsed;
+        SetPrimaryButtonEmphasis(_addAction, true);
         if (count == 0)
-            AddListEmpty(_entries, "\uE70B", searching ? "No matching snippets" : defaultLanguage ? "No English snippets yet" : "No snippets in this language",
-                searching ? "Change the search or language." : "Add an address, link, or signature to insert with a spoken phrase.", languageAction);
+        {
+            if (searching)
+            {
+                AddListEmpty(_entries, "\uE721", "No matching snippets", "Change the search or language.", ResetSearch(_search));
+            }
+            else
+            {
+                string title = defaultLanguage ? "No English snippets yet" : "No snippets in this language";
+                var addSnippet = CreatePrimaryAction("Add snippet", () => ShowEditorAsync(null));
+                AddListEmpty(_entries, "\uE70B", title,
+                    "When I say: \u201Cmy signature\u201D\nInsert: \u201CBest regards, Alex\u201D",
+                    addSnippet, languageAction);
+            }
+        }
     });
 
     private Task ShowEditorAsync(TranscriptSnippet? snippet)
     {
         Guid id = snippet?.Id ?? Guid.NewGuid();
-        var phrase = Field("When I say", snippet?.Phrase ?? "");
+        var phrase = Field("When I say (required)", snippet?.Phrase ?? "");
         string language = snippet?.Language ?? LanguageCode(_language);
         phrase.MinWidth = 120;
-        phrase.PlaceholderText = "A phrase such as my signature";
+        phrase.PlaceholderText = "e.g. my signature";
         var text = Field("Insert this text", snippet?.Text ?? "", 16000, true);
-        text.PlaceholderText = "Type or paste your text";
+        text.PlaceholderText = "e.g. Best regards, Alex";
         text.MinWidth = 0;
         text.Header = null;
-        var bodyLabel = Text("Insert this text", 14);
+        var bodyLabel = Text("Insert this text (required)", 14);
         AutomationProperties.SetLabeledBy(text, bodyLabel);
         text.Height = 128;
         ScrollViewer.SetVerticalScrollBarVisibility(text, ScrollBarVisibility.Visible);
-        var body = new StackPanel { Spacing = 5, Children = { bodyLabel, text } };
+        var body = new StackPanel { Spacing = 5, Margin = new Thickness(0, 4, 0, 0), Children = { bodyLabel, text } };
+        var phraseHint = Secondary("Say this phrase alone or within a sentence.", 12.5);
         var fields = new StackPanel { Spacing = 10 };
-        fields.Children.Add(phrase);
+        var triggerGroup = new StackPanel { Spacing = 4, Children = { phrase, phraseHint } };
+        fields.Children.Add(triggerGroup);
         fields.Children.Add(body);
         return EditAsync(snippet is null ? "Add snippet" : "Edit snippet", fields, language, _entries, id, async code =>
         {

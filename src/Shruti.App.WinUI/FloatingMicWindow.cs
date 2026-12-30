@@ -18,7 +18,7 @@ namespace Shruti.App.WinUI;
 public sealed class FloatingMicWindow : Window
 {
     private readonly Border _root;
-    private readonly StackPanel _content = new() { Orientation = Orientation.Horizontal, Spacing = 4, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+    private readonly StackPanel _content = new() { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
     private readonly List<Border> _bars = [];
     private readonly List<Border> _dots = [];
     private readonly IWindowsWindowVisibility _visibility;
@@ -43,6 +43,8 @@ public sealed class FloatingMicWindow : Window
     private string _hint = string.Empty;
     private string _mode = "";
     private string _shortcut = "";
+    private bool _modelInstalled = true;
+    private bool _renderedModelInstalled = true;
     private string _renderedLabel = string.Empty;
     private const double IdleWidth = 40;
     private const double IdleHeight = 8;
@@ -63,8 +65,10 @@ public sealed class FloatingMicWindow : Window
         {
             // Paint the entire client area. The native window region supplies
             // the capsule shape without exposing the white window behind XAML corners.
-            Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 34, 30, 27)),
-            BorderThickness = new Thickness(0),
+            Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 30, 28, 25)),
+            BorderBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 138, 129, 118)),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(19),
             Child = _content,
             RequestedTheme = ElementTheme.Dark
         };
@@ -153,9 +157,10 @@ public sealed class FloatingMicWindow : Window
     public event EventHandler? SettingsRequested;
     public bool IsVisible { get; private set; }
 
-    public void Show(DictationShellState state, string shortcut)
+    public void Show(DictationShellState state, string shortcut, bool modelInstalled = true)
     {
         _shortcut = shortcut;
+        _modelInstalled = modelInstalled;
         UpdateState(state);
         if (IsVisible) return;
         Place();
@@ -389,9 +394,14 @@ public sealed class FloatingMicWindow : Window
     {
         // A tooltip uses its own HWND, which can cover a flyout row on this non-activating window.
         SetHint(_root, visible ? _hint : null);
-        foreach (var button in _content.Children.OfType<Button>())
+        foreach (var child in _content.Children)
         {
-            SetHint(button, visible ? AutomationProperties.GetName(button) : null);
+            if (child is Button button) SetHint(button, visible ? AutomationProperties.GetName(button) : null);
+            else if (child is Panel panel)
+            {
+                foreach (var nested in panel.Children.OfType<Button>())
+                    SetHint(nested, visible ? AutomationProperties.GetName(nested) : null);
+            }
         }
     }
 
@@ -444,7 +454,7 @@ public sealed class FloatingMicWindow : Window
         _keyboardMenuIndex = index;
         if (index < 0) return;
         var selected = _menuCommands[index].Item;
-        selected.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(99, 222, 110, 30));
+        selected.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(80, 202, 123, 81));
         if (!_horizontalMenu) selected.FontWeight = Microsoft.UI.Text.FontWeights.SemiBold;
         AutomationProperties.SetItemStatus(selected, "Selected");
     }
@@ -523,26 +533,40 @@ public sealed class FloatingMicWindow : Window
             _ => "Dictate"
         };
         string hint = mode is "idle" or "hover"
-            ? string.IsNullOrWhiteSpace(_shortcut) ? "Start dictation" : $"Dictate with {_shortcut}"
+            ? !_modelInstalled ? "Download a speech model to dictate"
+            : string.IsNullOrWhiteSpace(_shortcut) ? "Start dictation" : $"Dictate with {_shortcut}"
             : mode == "error" && _state.MicrophoneUnavailable ? "Open Mic settings to choose an input or check Windows microphone access. Then try dictation again."
             : mode == "error" ? "Record again to start a new dictation. Right-click for Settings and expand Diagnostics for details."
             : _state.UserMessage;
         _hint = hint;
         if (!_actionsMenu.IsOpen) SetHint(_root, hint);
         AutomationProperties.SetName(_root, mode == "error" ? $"{label}. {hint}" : mode is "idle" or "hover" ? hint : label);
-        if (_mode == mode && _renderedLabel == label) return;
+        if (_mode == mode && _renderedLabel == label && _renderedModelInstalled == _modelInstalled) return;
         _mode = mode;
         _renderedLabel = label;
+        _renderedModelInstalled = _modelInstalled;
         _content.Children.Clear();
         _bars.Clear();
         _dots.Clear();
-        _height = mode == "idle" ? IdleHeight : 32;
+        _height = mode == "idle" ? IdleHeight : 38;
+        _root.BorderThickness = new Thickness(mode == "idle" ? 0 : 1);
+        _root.CornerRadius = new CornerRadius(_height / 2);
 
         switch (mode)
         {
             case "hover":
-                _content.Children.Add(ActionButton("\uE720", "Start dictation", () => TriggerRequested?.Invoke(this, EventArgs.Empty)));
-                _content.Children.Add(ActionButton("\uE713", "Open settings", () => SettingsRequested?.Invoke(this, EventArgs.Empty)));
+                if (!_modelInstalled)
+                {
+                    _content.Children.Add(ModelNeededButton(() => TriggerRequested?.Invoke(this, EventArgs.Empty)));
+                }
+                else
+                {
+                    string micTooltip = string.IsNullOrWhiteSpace(_shortcut)
+                        ? "Start dictation"
+                        : $"Start dictation ({_shortcut.Replace("+", " + ", StringComparison.Ordinal)})";
+                    _content.Children.Add(ActionButton("\uE720", "Start dictation", () => TriggerRequested?.Invoke(this, EventArgs.Empty), primary: true, tooltip: micTooltip));
+                }
+                _content.Children.Add(SettingsGearButton(() => SettingsRequested?.Invoke(this, EventArgs.Empty)));
                 break;
             case "starting":
             case "capture":
@@ -550,7 +574,7 @@ public sealed class FloatingMicWindow : Window
                 if (label == "Recording")
                 {
                     var waveform = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, Height = 18, VerticalAlignment = VerticalAlignment.Center };
-                    var waveBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 222, 110, 30));
+                    var waveBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 202, 123, 81));
                     for (int i = 0; i < 7; i++)
                     {
                         var bar = new Border { Width = 2, Height = 2, CornerRadius = new CornerRadius(1), VerticalAlignment = VerticalAlignment.Center, Background = waveBrush };
@@ -606,7 +630,7 @@ public sealed class FloatingMicWindow : Window
         }
         if (_actionsMenu.IsOpen) SetMenuToolTips(visible: false);
         _content.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-        double contentWidth = Math.Ceiling(_content.DesiredSize.Width) + (mode is "starting" or "capture" or "paused" or "error" ? 14 : 24);
+        double contentWidth = Math.Ceiling(_content.DesiredSize.Width) + (mode == "hover" ? 10 : mode is "starting" or "capture" or "paused" or "error" ? 16 : 24);
         // Keep the same footprint from recording through insertion. Larger text can still expand it.
         _width = mode switch
         {
@@ -634,7 +658,7 @@ public sealed class FloatingMicWindow : Window
         Glyph = glyph,
         FontSize = 15,
         VerticalAlignment = VerticalAlignment.Center,
-        Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 222, 110, 30))
+        Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 202, 123, 81))
     };
 
     private static TextBlock StateLabel(string text) => new()
@@ -646,26 +670,123 @@ public sealed class FloatingMicWindow : Window
         Foreground = new SolidColorBrush(Microsoft.UI.Colors.White)
     };
 
-    private static Button ActionButton(string? glyph, string name, Action action, string? label = null)
+    private static Button ModelNeededButton(Action action)
     {
-        var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
-        if (glyph is not null) content.Children.Add(new FontIcon { Glyph = glyph, FontFamily = new FontFamily("Segoe Fluent Icons"), FontSize = 13 });
-        if (label is not null) content.Children.Add(StateLabel(label));
+        var icon = new FontIcon
+        {
+            FontFamily = new FontFamily("Segoe Fluent Icons"),
+            Glyph = "\uE896",
+            FontSize = 12,
+            VerticalAlignment = VerticalAlignment.Center,
+            Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 217, 180, 112))
+        };
+        AutomationProperties.SetAccessibilityView(icon, Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
+        var label = new TextBlock
+        {
+            Text = "Get speech model",
+            FontSize = 12,
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+            VerticalAlignment = VerticalAlignment.Center,
+            Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 243, 241, 238))
+        };
+        var bg = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 51, 43, 29));
+        var hoverBg = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 66, 56, 37));
+        var border = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 174, 142, 85));
         var button = new Button
         {
-            Width = label is null ? 28 : double.NaN,
             Height = 28,
             MinWidth = 0,
             MinHeight = 0,
-            Padding = new Thickness(label is null ? 0 : 7, 0, label is null ? 0 : 7, 0),
-            CornerRadius = new CornerRadius(15),
-            Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 58, 52, 47)),
+            Padding = new Thickness(10, 0, 11, 0),
+            CornerRadius = new CornerRadius(14),
+            Background = bg,
+            BorderBrush = border,
+            BorderThickness = new Thickness(1),
+            Content = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 6,
+                VerticalAlignment = VerticalAlignment.Center,
+                Children = { icon, label }
+            }
+        };
+        button.Resources["ButtonBackgroundPointerOver"] = hoverBg;
+        button.Resources["ButtonBackgroundPressed"] = bg;
+        button.Resources["ButtonBorderBrushPointerOver"] = border;
+        AutomationProperties.SetName(button, "Get speech model. Opens Models");
+        SetHint(button, "Get speech model — opens Models");
+        button.Click += (_, _) => action();
+        return button;
+    }
+
+    private static Button SettingsGearButton(Action action)
+    {
+        var stroke = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 214, 208, 200));
+        var gear = new FontIcon
+        {
+            FontFamily = new FontFamily("Segoe Fluent Icons"),
+            Glyph = "\uE713",
+            FontSize = 12,
+            Foreground = stroke,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        var button = new Button
+        {
+            Width = 28,
+            Height = 28,
+            MinWidth = 0,
+            MinHeight = 0,
+            Padding = new Thickness(0),
+            CornerRadius = new CornerRadius(14),
+            Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 48, 44, 39)),
+            BorderBrush = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
             BorderThickness = new Thickness(0),
-            Foreground = new SolidColorBrush(Microsoft.UI.Colors.White),
+            Foreground = stroke,
+            Content = gear
+        };
+        button.Resources["ButtonBackgroundPointerOver"] = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 64, 59, 52));
+        button.Resources["ButtonBackgroundPressed"] = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 40, 37, 33));
+        button.Resources["ButtonBorderBrushPointerOver"] = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+        AutomationProperties.SetName(button, "Open settings");
+        SetHint(button, "Open settings");
+        button.Click += (_, _) => action();
+        return button;
+    }
+
+    private static FrameworkElement ActionButton(string? glyph, string name, Action action, string? label = null, bool primary = false, string? tooltip = null)
+    {
+        var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
+        if (glyph is not null) content.Children.Add(new FontIcon { Glyph = glyph, FontFamily = new FontFamily("Segoe Fluent Icons"), FontSize = primary ? 14 : 12.5 });
+        if (label is not null) content.Children.Add(StateLabel(label));
+        var bg = primary
+            ? new SolidColorBrush(Windows.UI.Color.FromArgb(255, 202, 123, 81))
+            : new SolidColorBrush(Windows.UI.Color.FromArgb(255, 52, 48, 43));
+        var fg = primary
+            ? new SolidColorBrush(Windows.UI.Color.FromArgb(255, 23, 16, 11))
+            : new SolidColorBrush(Windows.UI.Color.FromArgb(255, 224, 219, 211));
+        var button = new Button
+        {
+            Width = label is null ? 30 : double.NaN,
+            Height = 30,
+            MinWidth = 0,
+            MinHeight = 0,
+            Padding = new Thickness(label is null ? 0 : 8, 0, label is null ? 0 : 8, 0),
+            CornerRadius = new CornerRadius(15),
+            Background = bg,
+            BorderThickness = new Thickness(0),
+            Foreground = fg,
             Content = content
         };
+        if (primary)
+        {
+            button.Resources["ButtonBackgroundPointerOver"] = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 235, 125, 44));
+            button.Resources["ButtonBackgroundPressed"] = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 204, 98, 24));
+            button.Resources["ButtonForegroundPointerOver"] = fg;
+            button.Resources["ButtonForegroundPressed"] = fg;
+        }
         AutomationProperties.SetName(button, name);
-        SetHint(button, name);
+        SetHint(button, tooltip ?? name);
         button.Click += (_, _) => action();
         return button;
     }
