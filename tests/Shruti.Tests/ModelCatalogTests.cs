@@ -2,6 +2,7 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using Shruti.Models;
+using Shruti.Storage;
 using Shruti.Transcription.Abstractions;
 using Xunit;
 
@@ -266,6 +267,50 @@ public sealed class ModelCatalogTests : IDisposable
         Assert.Equal(0, downloadClient.CallCount);
         Assert.Single(installed);
         Assert.True(installed[0].IsAvailable);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task MigratedModels_AreVerifiedInNewProfileWithoutChangingLegacyInstall(bool bundle)
+    {
+        byte[] payload = "migrated model"u8.ToArray();
+        var client = new FakeModelDownloadClient(payload);
+        var legacy = new AppDataPaths(Path.Combine(_rootPath, "Shruti"));
+        var profile = new AppDataPaths(Path.Combine(_rootPath, ".shruti"));
+        var previous = new ModelManager(legacy.ModelsDirectory, client, new ModelIntegrityVerifier());
+        ModelCatalogEntry entry = CreateEntry(payload);
+        if (bundle)
+        {
+            entry = entry with
+            {
+                LocalFileName = "bundle",
+                Artifacts = [new ModelArtifact("encoder/model.bin", entry.DownloadUri!, payload.Length, entry.Integrity!)],
+                Integrity = null,
+                DownloadUri = null
+            };
+        }
+
+        Assert.True((await previous.DownloadAsync(entry, null, CancellationToken.None)).Succeeded);
+        LegacyAppDataMigrator.Migrate(profile, [legacy.RootPath]);
+        var current = new ModelManager(profile.ModelsDirectory, client, new ModelIntegrityVerifier());
+        string newPath = Path.Combine(profile.ModelsDirectory, entry.LocalFileName);
+        string modelFile = bundle ? Path.Combine(newPath, "encoder", "model.bin") : newPath;
+
+        // Simulate a destination collision without modifying the hard-linked source.
+        File.Delete(modelFile);
+        await File.WriteAllTextAsync(modelFile, "different data");
+        Assert.Empty(await current.ListInstalledAsync(CancellationToken.None));
+        await File.WriteAllBytesAsync(modelFile, payload);
+
+        InstalledModel installed = Assert.Single(await current.ListInstalledAsync(CancellationToken.None));
+        Assert.Equal(newPath, installed.LocalPath);
+        Assert.True(installed.IsAvailable);
+        Assert.Equal(newPath, (await current.DownloadAsync(entry, null, CancellationToken.None)).Model?.LocalPath);
+        Assert.Equal(1, client.CallCount);
+        Assert.True(await current.RemoveAsync(entry.Id, CancellationToken.None));
+        Assert.False(File.Exists(modelFile));
+        Assert.True(Assert.Single(await previous.ListInstalledAsync(CancellationToken.None)).IsAvailable);
     }
 
     [Fact]
