@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="TinyAsr.Runtime.targets" Condition="'$(OS)' == 'Windows_NT' And '$(SkipTinyAsrBuild)' != 'true'" />
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="Shruti.Tests" />
+        <ProjectReference Include="../Shruti.Transcription.Abstractions/Shruti.Transcription.Abstractions.csproj" />
+    </ItemGroup>
+</Project>

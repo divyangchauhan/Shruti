@@ -48,13 +48,33 @@ public sealed class ModelManager : IModelManager
             InstalledModel? model = await ReadMetadataAsync(metadataPath, cancellationToken).ConfigureAwait(false);
             if (model is not null &&
                 IsWithinModelsDirectory(model.LocalPath) &&
-                (File.Exists(model.LocalPath) || Directory.Exists(model.LocalPath)))
+                HasInstalledFiles(model))
             {
                 installed.Add(model);
             }
         }
 
         return installed.OrderBy(model => model.CatalogEntry.DisplayName, StringComparer.Ordinal).ToArray();
+    }
+
+    private bool HasInstalledFiles(InstalledModel model)
+    {
+        if (model.CatalogEntry.Artifacts is not { Count: > 0 } artifacts)
+        {
+            return File.Exists(model.LocalPath);
+        }
+
+        // Offer Download again if a pack was truncated or lost a required file.
+        foreach (ModelArtifact artifact in artifacts)
+        {
+            var file = new FileInfo(GetArtifactPath(model.LocalPath, artifact.RelativePath));
+            if (!file.Exists || file.Length != artifact.SizeBytes)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public async Task<ModelInstallResult> DownloadAsync(

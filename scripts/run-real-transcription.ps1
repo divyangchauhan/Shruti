@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$Npu, [switch]$Gpu, [string]$ModelId, [switch]$Silence)
+param([switch]$Npu, [switch]$Gpu, [string]$ModelId, [switch]$Silence, [string]$Audio, [string]$Expect)
 
 if ($Npu -and $Gpu) {
     throw "Choose either -Gpu or -Npu."
@@ -7,13 +7,17 @@ if ($Npu -and $Gpu) {
 
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
 
-if ($Npu) {
+if ($ModelId -like 'tinyasr-*') {
+    if ($Npu -or $Gpu) { throw "TinyASR runs on CPU." }
+    # Shruti.Transcription.TinyAsr builds its native library during dotnet build.
+}
+elseif ($Npu) {
     & "$PSScriptRoot\build-openvino-genai.ps1" -Configuration Release
 }
 else {
     & "$PSScriptRoot\build-whispercpp.ps1" -Configuration Release
 }
-if ($LASTEXITCODE -ne 0) {
+if ($ModelId -notlike 'tinyasr-*' -and $LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
@@ -37,6 +41,8 @@ if (-not [string]::IsNullOrWhiteSpace($ModelId)) {
 if ($Silence) {
     $integrationArguments += "--silence"
 }
+if ($Audio) { $integrationArguments += @("--audio", $Audio) }
+if ($Expect) { $integrationArguments += @("--expect", $Expect) }
 & dotnet $integrationAssembly @integrationArguments
 
 if ($LASTEXITCODE -ne 0) {

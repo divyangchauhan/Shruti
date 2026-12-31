@@ -12,6 +12,7 @@ using Shruti.Transcription.Abstractions;
 using Shruti.Transcription.WhisperCpp;
 using Shruti.Transcription.OpenVino;
 using Shruti.Transcription.CrispAsr;
+using Shruti.Transcription.TinyAsr;
 using Shruti.Transcription.CloudApi;
 using Shruti.TranscriptQuality;
 
@@ -38,6 +39,8 @@ public sealed class AppComposition
         new WhisperCppTranscriptionEngine(new WhisperCppNativeApi()));
     private readonly OpenVinoTranscriptionProvider openVinoProvider = new();
     private readonly CrispAsrTranscriptionProvider crispAsrProvider = new();
+    private readonly TinyAsrTranscriptionProvider tinyAsrProvider = new();
+    private readonly ITranscriptionProviderRegistry transcriptionProviderRegistry;
     private readonly CloudApiTranscriptionProvider cloudApiProvider;
     private readonly TranscriptionOptionsProvider transcriptionOptionsProvider;
     private readonly WindowsTargetFocusService targetFocusService;
@@ -66,10 +69,9 @@ public sealed class AppComposition
             providerId => transcriptionOptionsProvider?.GetCloudProviderEndpointConfig(providerId),
             cloudApiHttpClient);
         ITranscriptionProvider[] activeProviders = EnableCloudApiProviders
-            ? [whisperCppProvider, openVinoProvider, crispAsrProvider, cloudApiProvider]
-            : [whisperCppProvider, openVinoProvider, crispAsrProvider];
-        ITranscriptionProviderRegistry transcriptionProviderRegistry = new TranscriptionProviderRegistry(
-            activeProviders);
+            ? [whisperCppProvider, openVinoProvider, crispAsrProvider, tinyAsrProvider, cloudApiProvider]
+            : [whisperCppProvider, openVinoProvider, crispAsrProvider, tinyAsrProvider];
+        transcriptionProviderRegistry = new TranscriptionProviderRegistry(activeProviders);
         transcriptionOptionsProvider = new TranscriptionOptionsProvider(
             modelCatalog,
             defaultModel,
@@ -82,15 +84,11 @@ public sealed class AppComposition
     {
         appDataPaths.EnsureCreated();
         var qualityPipeline = new TranscriptQualityPipeline(new SqliteVocabularyRepository(appDataPaths), new WindowsTextContextReader(), new SqliteSnippetRepository(appDataPaths));
-        ITranscriptionProvider[] coordinatorProviders = EnableCloudApiProviders
-            ? [whisperCppProvider, openVinoProvider, crispAsrProvider, cloudApiProvider]
-            : [whisperCppProvider, openVinoProvider, crispAsrProvider];
         var coordinator = new DictationCoordinator(
             targetFocusService,
             audioCaptureService,
             textInsertionService,
-            new RoutingTranscriptionProvider(
-                new TranscriptionProviderRegistry(coordinatorProviders)),
+            new RoutingTranscriptionProvider(transcriptionProviderRegistry),
             qualityPipeline,
             new WhisperCppSpeechActivityDetector(Path.Combine(AppContext.BaseDirectory, "SpeechDetection", "ggml-silero-v6.2.0.bin")));
         var assembly = typeof(AppComposition).Assembly;
@@ -145,6 +143,7 @@ public sealed class AppComposition
             analyticsClient.Dispose();
             cloudApiHttpClient.Dispose();
             qualityPipeline.Dispose();
+            tinyAsrProvider.Dispose();
             crispAsrProvider.DisposeAsync().AsTask().GetAwaiter().GetResult();
         };
         return window;

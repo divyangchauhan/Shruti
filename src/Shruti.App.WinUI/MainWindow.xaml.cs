@@ -1717,7 +1717,10 @@ public sealed partial class MainWindow : Window
 
     private static string GetModelSummary(ModelCatalogEntry model) => model.Id switch
     {
-        "whisper-tiny-en" => "Quick notes and the smallest download",
+        "whisper-tiny-en" => "Lightweight Whisper model for quick notes",
+        "tinyasr-en" => "Fast offline English dictation on your CPU",
+        "tinyasr-hi" => "Hindi dictation with support for English words",
+        "tinyasr-gu" => "Offline dictation in Gujarati script",
         "openvino-whisper-base-int8" => "Battery-friendly · OpenVINO 8-bit bundle for NPU, GPU, or CPU",
         "whisper-base-en" => "Fast & light · Good everyday accuracy for clear English",
         "whisper-small-en" => "Balanced · Strong mix of speed and accuracy for daily dictation",
@@ -1736,13 +1739,15 @@ public sealed partial class MainWindow : Window
 
     private static string GetModelLanguageLabel(ModelCatalogEntry model)
     {
+        if (model.LanguageHint == "hi") return "Hindi";
+        if (model.LanguageHint == "gu") return "Gujarati";
         if (model.LanguageHint != "en") return model.LanguageHint.ToUpperInvariant();
         return IsEnglishOnlyModel(model) ? "English" : "Multilingual";
     }
 
     private static string GetModelDetailsLanguageLabel(ModelCatalogEntry model)
     {
-        if (model.LanguageHint != "en") return model.LanguageHint.ToUpperInvariant();
+        if (model.LanguageHint != "en") return GetModelLanguageLabel(model);
         return IsEnglishOnlyModel(model) ? "English" : "Multilingual (configured for English)";
     }
 
@@ -2286,6 +2291,7 @@ public sealed partial class MainWindow : Window
     {
         string format = model.Id switch
         {
+            _ when model.FileFormat == ModelFileFormat.TinyAsr => "Telegram TinyASR · 4-bit speech model and Silero voice detector",
             "openvino-whisper-base-int8" => "8-bit OpenVINO bundle (Import unavailable)",
             "whisper-large-v3-turbo-q5" => "5-bit GGML Whisper Turbo via whisper.cpp",
             "whisper-large-v3-turbo-q8" => "8-bit GGML Whisper Turbo via whisper.cpp",
@@ -3439,7 +3445,7 @@ public sealed partial class MainWindow : Window
             else if (item.Tag is ModelCatalogEntry model)
             {
                 bool installed = FindInstalledModel(model.Id) is not null;
-                string language = model.LanguageHint == "en" ? "English" : model.LanguageHint.ToUpperInvariant();
+                string language = model.LanguageHint == "en" ? "English" : GetModelLanguageLabel(model);
                 item.Content = SetupOption(model.DisplayName, $"{FormatBytes(model.SizeBytes)} · {language}{(installed ? " · Installed" : "")}");
             }
         }

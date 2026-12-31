@@ -83,7 +83,7 @@ public static class OnboardingModelRecommender
                     TryAdd(
                         "whisper-tiny-en",
                         "Fastest setup",
-                        "Smallest download, works smoothly on any PC");
+                        "Small English model for quick notes on any PC");
                 }
 
                 TryAdd(

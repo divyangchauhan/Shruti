@@ -49,6 +49,7 @@ Copy-Item -LiteralPath (Join-Path $openVinoRoot 'docs\licensing') -Destination (
 Copy-Item -LiteralPath (Join-Path $toolchainRoot 'openvino.genai-2026.3\LICENSE') -Destination (Join-Path $licenses 'OpenVINO-GenAI-Apache2.txt') -Force
 Copy-Item -LiteralPath (Join-Path $openVinoRoot 'runtime\3rdparty\tbb\TBB-LICENSE') -Destination (Join-Path $licenses 'TBB-Apache2.txt') -Force
 $requiredFiles = @('Shruti.App.WinUI.exe', 'Shruti.App.WinUI.pri', 'Shruti.App.WinUI.dll', 'shruti_whisper.dll',
+    'tinyasr.dll', 'tinyasr-LICENSE.txt',
     'openvino_genai_c.dll', 'vulkan-1.dll', 'vcruntime140.dll', 'msvcp140.dll', 'coreclr.dll', 'Microsoft.UI.Xaml.dll',
     'SpeechDetection\ggml-silero-v6.2.0.bin', 'SpeechDetection\silero-vad-LICENSE.txt',
     'CleanupRuntime\llama-server.exe', 'CleanupRuntime\ggml-vulkan.dll', 'CleanupRuntime\vulkan-1.dll',

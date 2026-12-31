@@ -10,5 +10,6 @@
         <ProjectReference Include="..\..\src\Shruti.Transcription.Abstractions\Shruti.Transcription.Abstractions.csproj" />
         <ProjectReference Include="..\..\src\Shruti.Transcription.WhisperCpp\Shruti.Transcription.WhisperCpp.csproj" />
         <ProjectReference Include="..\..\src\Shruti.Transcription.OpenVino\Shruti.Transcription.OpenVino.csproj" />
+        <ProjectReference Include="..\..\src\Shruti.Transcription.TinyAsr\Shruti.Transcription.TinyAsr.csproj" />
     </ItemGroup>
 </Project>

@@ -157,6 +157,7 @@ jobs:
           - WhisperCppTranscriptionEngineTests
           - WhisperCppTranscriptionProviderTests
           - CrispAsrTranscriptionProviderTests
+          - TinyAsrTranscriptionProviderTests
           - CloudApiTranscriptionProviderTests
           - ModelCatalogTests
           - OnboardingModelRecommenderTests
@@ -191,6 +192,8 @@ jobs:
 
       - name: Run test class
         timeout-minutes: 5
+        env:
+          SkipTinyAsrBuild: ${{ matrix.test_class != 'TinyAsrTranscriptionProviderTests' }}
         run: dotnet test tests/Shruti.Tests/Shruti.Tests.csproj --configuration Debug --filter "FullyQualifiedName~${{ matrix.test_class }}" --logger "console;verbosity=normal" -p:Platform=x64
 
   native:

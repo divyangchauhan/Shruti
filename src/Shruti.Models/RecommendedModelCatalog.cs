@@ -8,7 +8,7 @@ public static class RecommendedModelCatalog
     {
         return new ModelCatalog(
             SchemaVersion: 1,
-            Revision: "whisper-cpp-openvino-crispasr-2026.12",
+            Revision: "whisper-cpp-openvino-crispasr-tinyasr-2026.12",
             Models:
             [
                 CreateWhisperModel(
@@ -81,7 +81,13 @@ public static class RecommendedModelCatalog
                     2_268_201_440,
                     "077f5afeb5519c7b73aee163be422ecfa934fa56e16804d970630b44cc4c32cf",
                     isRecommended: false),
-                CreateOpenVinoWhisperBaseModel()
+                CreateOpenVinoWhisperBaseModel(),
+                CreateTinyAsrModel("en", "English", "en-ru-uk", 33_400_935,
+                    "5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53"),
+                CreateTinyAsrModel("hi", "Hindi", "hi-mr-ur", 31_845_582,
+                    "e3e961db0dfb0fc7508b70015280a1e7aae97d5a458840ca08b7d475e59a94ed"),
+                CreateTinyAsrModel("gu", "Gujarati", "gu-bn-pa-si-or-as", 38_290_793,
+                    "5199fb8981ed019731d7baa1b078043607814b9c10ee76f0ef741a4583d9c83d")
             ]);
     }
 
@@ -148,6 +154,20 @@ public static class RecommendedModelCatalog
             new ModelIntegrity(ModelHashAlgorithm.Sha256, sha256),
             [ComputeBackend.Gpu, ComputeBackend.Cpu],
             IsRecommended: isRecommended);
+    }
+
+    private static ModelCatalogEntry CreateTinyAsrModel(
+        string language, string name, string pack, long size, string sha256)
+    {
+        const string repository = "https://huggingface.co/TelegramMessenger/TinyASR/resolve/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/models";
+        ModelArtifact speech = Artifact(repository, $"{pack}.tzf.gz", size, sha256);
+        ModelArtifact detector = Artifact(repository, "silero_vad.onnx.gz", 1_936_861,
+            "4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13");
+        return new ModelCatalogEntry(
+            $"tinyasr-{language}", $"TinyASR {name}", "tinyasr", $"tinyasr-{language}",
+            ModelFileFormat.TinyAsr, language, speech.SizeBytes + detector.SizeBytes,
+            DownloadUri: null, Integrity: null, [ComputeBackend.Cpu],
+            Artifacts: [speech with { RelativePath = "model.tzf.gz" }, detector]);
     }
 
     private static ModelCatalogEntry CreateOpenVinoWhisperBaseModel()
