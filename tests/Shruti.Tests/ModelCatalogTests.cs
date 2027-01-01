@@ -79,6 +79,7 @@ public sealed class ModelCatalogTests : IDisposable
     public void TinyAsrOffersIndependentVerifiedCpuDownloads()
     {
         ModelCatalog catalog = RecommendedModelCatalog.Create();
+        Assert.True(catalog.GetRequiredModel("tinyasr-en").IsRecommended);
         foreach (string language in new[] { "en", "hi", "gu" })
         {
             ModelCatalogEntry model = catalog.GetRequiredModel($"tinyasr-{language}");

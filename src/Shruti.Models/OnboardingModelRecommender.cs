@@ -40,21 +40,30 @@ public static class OnboardingModelRecommender
         OnboardingNativeRegion region,
         bool hasGpu,
         bool hasNpu,
-        OnboardingNonNativeRegion nonNativeRegion = OnboardingNonNativeRegion.SouthAsian)
+        OnboardingNonNativeRegion nonNativeRegion = OnboardingNonNativeRegion.SouthAsian,
+        bool preferTinyAsr = true)
     {
         ArgumentNullException.ThrowIfNull(catalog);
 
-        var picks = new List<OnboardingModelOption>(3);
+        const int maxPicks = 3;
+        var picks = new List<OnboardingModelOption>(maxPicks);
 
         void TryAdd(string modelId, string title, string subtitle, bool isTopPick = false)
         {
+            if (picks.Count == maxPicks) return;
+
             ModelCatalogEntry? entry = catalog.Models.FirstOrDefault(model =>
                 !model.IsRemoteApi &&
                 string.Equals(model.Id, modelId, StringComparison.Ordinal));
             if (entry is not null && picks.All(existing => existing.Model.Id != entry.Id))
             {
-                picks.Add(new OnboardingModelOption(entry, title, subtitle, isTopPick));
+                picks.Add(new OnboardingModelOption(entry, title, subtitle, isTopPick && picks.Count == 0));
             }
+        }
+
+        if (preferTinyAsr)
+        {
+            TryAdd("tinyasr-en", "Quick setup", "Telegram's English speech model runs offline on your CPU", isTopPick: true);
         }
 
         if (profile == OnboardingEnglishProfile.NonNative)
@@ -82,7 +91,7 @@ public static class OnboardingModelRecommender
                 {
                     TryAdd(
                         "whisper-tiny-en",
-                        "Fastest setup",
+                        "Lightweight Whisper",
                         "Small English model for quick notes on any PC");
                 }
 

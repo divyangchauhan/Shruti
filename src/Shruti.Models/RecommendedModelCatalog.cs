@@ -167,6 +167,7 @@ public static class RecommendedModelCatalog
             $"tinyasr-{language}", $"TinyASR {name}", "tinyasr", $"tinyasr-{language}",
             ModelFileFormat.TinyAsr, language, speech.SizeBytes + detector.SizeBytes,
             DownloadUri: null, Integrity: null, [ComputeBackend.Cpu],
+            IsRecommended: language == "en",
             Artifacts: [speech with { RelativePath = "model.tzf.gz" }, detector]);
     }
 

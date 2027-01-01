@@ -6,14 +6,14 @@
 
 Shruti is a Windows-native, local-first dictation app. Trigger dictation, speak, and have the finalized transcript inserted into the app that was focused before recording began.
 
-Shruti uses WinUI 3, WASAPI microphone capture, and `whisper.cpp` for local speech recognition. No account or hosted transcription service is required for the core workflow.
+Shruti uses WinUI 3 and WASAPI microphone capture. Telegram TinyASR English is the default speech model for new Windows users. Local dictation needs no account or hosted transcription service.
 
 ## Status
 
 Shruti is available on the Microsoft Store and remains under active development. It supports:
 
 - Microphone capture with an audio level meter.
-- Local `whisper.cpp` transcription after recording finishes.
+- Local transcription with TinyASR, Whisper, OpenVINO or CrispASR.
 - Auto-insert, preview-before-insert, and copy-only dictation modes.
 - Direct text insertion with clipboard fallback when direct insertion is unavailable.
 - A default `Ctrl+Win+Space` hold-to-dictate shortcut, tray control, and a floating dictation bar. Settings can show the bar on one selected monitor or all monitors. Closing the main window keeps Shruti running in the Windows notification area. Launching Shruti again restores the running instance. By default, clicking the tray icon opens Settings. Choose **Settings > Appearance > Tray icon left-click** to start or stop dictation with a click instead. Right-click for the tray menu or **Exit Shruti**.
@@ -28,12 +28,12 @@ Text is shown or inserted only after transcription finishes. Empty results and n
 ## Install
 
 1. [Get Shruti from the Microsoft Store](https://apps.microsoft.com/detail/9N39R62TTCPS).
-2. Open Shruti, choose a microphone, and download a speech model.
+2. Open Shruti and check your microphone. Setup preselects **TinyASR English**. Choose **Download and use** for the 35.3 MB download, or select another speech model.
 3. Focus an editable field in another app and use the dictation shortcut or floating microphone control to start dictating.
 
 Internet access is needed to download models. After download, transcription runs locally.
 
-For Telegram TinyASR on Windows, open **Models** and choose **Download & use** beside English, Hindi or Gujarati. Each download is about 34 to 40 MB including the voice detector. TinyASR uses the CPU. Choose the language before you record. To switch, select **Set active** beside another installed pack. Shruti inserts the final text after you stop recording.
+TinyASR runs on your CPU. For Hindi or Gujarati, choose **Show all models** during setup or open **Models** later. Each pack includes the voice detector. Select the language you want before you record. Shruti keeps your saved model when you update.
 
 ## How It Works
 

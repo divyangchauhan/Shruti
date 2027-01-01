@@ -23,7 +23,7 @@ public sealed class OnboardingModelRecommenderTests
     [InlineData(OnboardingEnglishProfile.NonNative, OnboardingNativeRegion.UsCanada, OnboardingNonNativeRegion.LatinAmerican, false, false)]
     [InlineData(OnboardingEnglishProfile.NonNative, OnboardingNativeRegion.UsCanada, OnboardingNonNativeRegion.GlobalOther, true, false)]
     [InlineData(OnboardingEnglishProfile.NonNative, OnboardingNativeRegion.UsCanada, OnboardingNonNativeRegion.GlobalOther, false, false)]
-    public void Recommend_ReturnsThreeSimpleOptionsWithSingleTopPick(
+    public void Recommend_FirstRunOffersTinyAsrEnglishFirstForEveryProfile(
         OnboardingEnglishProfile profile,
         OnboardingNativeRegion region,
         OnboardingNonNativeRegion nonNativeRegion,
@@ -40,6 +40,8 @@ public sealed class OnboardingModelRecommenderTests
 
         Assert.Equal(3, options.Count);
         Assert.Single(options, option => option.IsTopPick);
+        Assert.True(options[0].IsTopPick);
+        Assert.Equal("tinyasr-en", options[0].Model.Id);
         Assert.Equal(3, options.Select(option => option.Model.Id).Distinct().Count());
         Assert.All(options, option =>
         {
@@ -72,7 +74,8 @@ public sealed class OnboardingModelRecommenderTests
             OnboardingNativeRegion.UsCanada,
             hasGpu,
             hasNpu: false,
-            nonNativeRegion: nonNativeRegion);
+            nonNativeRegion: nonNativeRegion,
+            preferTinyAsr: false);
 
         Assert.All(options, option =>
             Assert.DoesNotContain(".en", option.Model.LocalFileName, StringComparison.OrdinalIgnoreCase));
