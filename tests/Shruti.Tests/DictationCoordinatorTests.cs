@@ -11,6 +11,97 @@ namespace Shruti.Tests;
 
 public sealed class DictationCoordinatorTests
 {
+    [Fact]
+    public async Task StreamingFeedsBeforeStopAndInsertsOnlyTheFinalResult()
+    {
+        var services = TestServices.Create();
+        var stream = new StreamingSession();
+        services.Transcription.Stream = stream;
+        services.AudioCapture.BeforeEnd = async () =>
+        {
+            await stream.Received.Task.WaitAsync(TimeSpan.FromSeconds(3));
+            Assert.Equal(0, services.TextInsertion.InsertCount);
+        };
+
+        var result = await services.Coordinator.RunOnceAsync(DictationRequest.AutoInsert(CreateTranscriptionOptions()), default);
+
+        Assert.Equal(DictationRunOutcome.Inserted, result.Outcome);
+        Assert.Equal("final words", services.TextInsertion.LastInsertedText);
+        Assert.Equal(1, services.TextInsertion.InsertCount);
+        Assert.Equal(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }, stream.Frames.ToArray());
+        Assert.Equal(0, stream.TranscriptionCount);
+    }
+
+    [Fact]
+    public async Task FailedStreamRetriesAllAcceptedAudioOnceAndSavesTheSameRecording()
+    {
+        var services = TestServices.Create();
+        services.Transcription.Stream = new StreamingSession(fail: true);
+        var options = CreateTranscriptionOptions() with
+        {
+            MaximumAudioDuration = TimeSpan.FromSeconds(3d / AudioFormat.Speech16KhzMono.SampleRateHz)
+        };
+        byte[]? saved = null;
+        var request = DictationRequest.AutoInsert(options) with
+        {
+            SaveRecording = (_, audio, _) => { saved = audio.ToArray(); return "recording.wav"; }
+        };
+
+        var result = await services.Coordinator.RunOnceAsync(request, default);
+
+        Assert.Equal(DictationRunOutcome.Inserted, result.Outcome);
+        Assert.Equal(new byte[] { 1, 2, 3, 4, 5, 6 }, saved);
+        Assert.Equal(saved, services.Transcription.LastSession?.Audio);
+        Assert.NotSame(services.Transcription.Stream, services.Transcription.LastSession);
+        Assert.Equal(1, services.TextInsertion.InsertCount);
+    }
+
+    [Theory]
+    [InlineData(false, DictationRunOutcome.NoSpeech)]
+    [InlineData(true, DictationRunOutcome.Cancelled)]
+    public async Task RejectedOrCancelledStreamNeverInsertsOrRetries(bool cancel, DictationRunOutcome outcome)
+    {
+        using var cancellation = new CancellationTokenSource();
+        var services = TestServices.Create(speechDetector: new FakeSpeechDetector(false));
+        var stream = new StreamingSession();
+        services.Transcription.Stream = stream;
+        services.AudioCapture.BeforeEnd = async () =>
+        {
+            await stream.Received.Task.WaitAsync(TimeSpan.FromSeconds(3));
+            if (cancel) cancellation.Cancel();
+        };
+
+        var result = await services.Coordinator.RunOnceAsync(
+            DictationRequest.AutoInsert(CreateTranscriptionOptions()), cancellation.Token);
+
+        Assert.Equal(outcome, result.Outcome);
+        Assert.Same(stream, services.Transcription.LastSession);
+        Assert.Equal(0, stream.TranscriptionCount);
+        Assert.Equal(0, services.TextInsertion.InsertCount);
+        Assert.False(stream.Finalized);
+    }
+
+    private sealed class StreamingSession(bool fail = false) : FakeTranscriptionSession(null), IStreamingTranscriptionSession
+    {
+        public TaskCompletionSource Received { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public List<byte> Frames { get; } = [];
+        public bool Finalized { get; private set; }
+
+        public async Task<TranscriptResult> TranscribeStreamingAsync(IAsyncEnumerable<ReadOnlyMemory<byte>> frames,
+            CancellationToken cancellationToken)
+        {
+            await foreach (var frame in frames.WithCancellation(cancellationToken))
+            {
+                Frames.AddRange(frame.ToArray());
+                Received.TrySetResult();
+                if (fail) throw new InvalidOperationException("Decoder failure.");
+            }
+            cancellationToken.ThrowIfCancellationRequested();
+            Finalized = true;
+            return TranscriptResult.FromText("final words");
+        }
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -449,6 +540,8 @@ public sealed class DictationCoordinatorTests
             _frames = frames;
         }
 
+        public Func<Task>? BeforeEnd { get; set; }
+
         public int StartCount { get; private set; }
 
         public AudioFormat? RequestedOutputFormat { get; private set; }
@@ -473,7 +566,7 @@ public sealed class DictationCoordinatorTests
             cancellationToken.ThrowIfCancellationRequested();
             StartCount++;
             RequestedOutputFormat = outputFormat;
-            LastSession = new FakeAudioCaptureSession(_frames);
+            LastSession = new FakeAudioCaptureSession(_frames) { BeforeEnd = BeforeEnd };
             return Task.FromResult<IAudioCaptureSession>(LastSession);
         }
     }
@@ -490,6 +583,8 @@ public sealed class DictationCoordinatorTests
         public IAsyncEnumerable<AudioFrame> Frames => EnumerateFrames();
 
         public IAsyncEnumerable<AudioLevelFrame> Levels => EnumerateLevels();
+
+        public Func<Task>? BeforeEnd { get; init; }
 
         public int StopCount { get; private set; }
 
@@ -525,6 +620,7 @@ public sealed class DictationCoordinatorTests
                 await Task.Yield();
                 yield return frame;
             }
+            if (BeforeEnd is not null) await BeforeEnd();
         }
 
         private static async IAsyncEnumerable<AudioLevelFrame> EnumerateLevels(
@@ -579,6 +675,8 @@ public sealed class DictationCoordinatorTests
 
     private sealed class FakeTranscriptionProvider : ITranscriptionProvider
     {
+        public StreamingSession? Stream { get; set; }
+
         public Action? OnTranscribe { get; set; }
 
         public string Id => "mock-provider";
@@ -617,12 +715,12 @@ public sealed class DictationCoordinatorTests
             CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            LastSession = new FakeTranscriptionSession(OnTranscribe);
+            LastSession = LastSession is null && Stream is not null ? Stream : new FakeTranscriptionSession(OnTranscribe);
             return Task.FromResult<ITranscriptionSession>(LastSession);
         }
     }
 
-    private sealed class FakeTranscriptionSession(Action? onTranscribe) : ITranscriptionSession
+    private class FakeTranscriptionSession(Action? onTranscribe) : ITranscriptionSession
     {
         public AudioFormat RequiredInputFormat => AudioFormat.Speech16KhzMono;
 

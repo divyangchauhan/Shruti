@@ -38,7 +38,9 @@ public sealed class AppComposition
     private readonly WhisperCppTranscriptionProvider whisperCppProvider = new(
         new WhisperCppTranscriptionEngine(new WhisperCppNativeApi()));
     private readonly OpenVinoTranscriptionProvider openVinoProvider = new();
-    private readonly CrispAsrTranscriptionProvider crispAsrProvider = new();
+    private readonly ISpeechActivityDetector speechDetector = new WhisperCppSpeechActivityDetector(
+        Path.Combine(AppContext.BaseDirectory, "SpeechDetection", "ggml-silero-v6.2.0.bin"));
+    private readonly CrispAsrTranscriptionProvider crispAsrProvider;
     private readonly TinyAsrTranscriptionProvider tinyAsrProvider = new();
     private readonly ITranscriptionProviderRegistry transcriptionProviderRegistry;
     private readonly CloudApiTranscriptionProvider cloudApiProvider;
@@ -48,6 +50,7 @@ public sealed class AppComposition
 
     public AppComposition()
     {
+        crispAsrProvider = new CrispAsrTranscriptionProvider(new CrispAsrProcessRunner(speechDetector: speechDetector));
         cloudApiKeyStore = new DpapiCloudApiKeyStore(appDataPaths.CloudApiKeyStorePath);
         ModelCatalog localCatalog = RecommendedModelCatalog.Create();
         modelCatalog = EnableCloudApiProviders
@@ -90,7 +93,7 @@ public sealed class AppComposition
             textInsertionService,
             new RoutingTranscriptionProvider(transcriptionProviderRegistry),
             qualityPipeline,
-            new WhisperCppSpeechActivityDetector(Path.Combine(AppContext.BaseDirectory, "SpeechDetection", "ggml-silero-v6.2.0.bin")));
+            speechDetector);
         var assembly = typeof(AppComposition).Assembly;
 #if DEBUG
         const bool allowRuntimeAnalyticsEnvironment = true;

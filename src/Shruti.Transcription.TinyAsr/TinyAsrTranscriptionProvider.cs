@@ -62,18 +62,36 @@ public sealed class TinyAsrTranscriptionProvider : ITranscriptionProvider, IDisp
         return new TinyAsrSession(this, options);
     }
 
-    // A native session borrows its model. Keep the model alive and prevent replacement until the session closes.
-    internal TranscriptResult Recognize(TranscriptionSessionOptions options, ReadOnlyMemory<byte> audio, CancellationToken token)
+    internal async Task<TranscriptResult> RecognizeAsync(TranscriptionSessionOptions options,
+        IAsyncEnumerable<ReadOnlyMemory<byte>> blocks, CancellationToken token)
     {
+        // The decoder borrows the model until its native session is closed. Take
+        // ownership out of the cache so a language switch cannot free it mid-stream.
+        TinyAsrNative.ModelHandle model;
+        Bundle? bundle;
         lock (_sync)
         {
             token.ThrowIfCancellationRequested();
-            TinyAsrNative.ModelHandle model = GetModel(options.Model.LocalPath);
+            model = GetModel(options.Model.LocalPath);
+            bundle = _loaded;
+            _model = null;
+        }
+
+        try
+        {
             var error = new byte[512];
             using TinyAsrNative.SessionHandle session = TinyAsrNative.NewSession(model, options.Language,
                 IntPtr.Zero, 4, 0, error, (nuint)error.Length);
             if (session.IsInvalid) throw new InvalidOperationException(TinyAsrNative.ErrorMessage(error));
-            return TinyAsrSession.Decode(session, audio, options.RecognitionHints, token);
+            return await TinyAsrSession.DecodeAsync(session, blocks, options.RecognitionHints, token).ConfigureAwait(false);
+        }
+        finally
+        {
+            lock (_sync)
+            {
+                if (!_disposed && _model is null && _loaded == bundle) _model = model;
+                else model.Dispose();
+            }
         }
     }
 

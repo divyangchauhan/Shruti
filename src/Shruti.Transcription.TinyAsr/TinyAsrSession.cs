@@ -4,7 +4,7 @@ using Shruti.Transcription.Abstractions;
 
 namespace Shruti.Transcription.TinyAsr;
 
-internal sealed class TinyAsrSession : ITranscriptionSession
+internal sealed class TinyAsrSession : IStreamingTranscriptionSession
 {
     private readonly TinyAsrTranscriptionProvider _provider;
     private readonly TranscriptionSessionOptions _options;
@@ -24,15 +24,29 @@ internal sealed class TinyAsrSession : ITranscriptionSession
 
     public async Task<TranscriptResult> TranscribeAsync(ReadOnlyMemory<byte> pcmAudio, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (pcmAudio.IsEmpty || pcmAudio.Length % sizeof(short) != 0 || pcmAudio.Length > _maximumBytes)
+            throw new ArgumentException("Expected complete PCM16 samples within the configured duration.", nameof(pcmAudio));
+        return await TranscribeStreamingAsync(Recording(), cancellationToken).ConfigureAwait(false);
+
+        async IAsyncEnumerable<ReadOnlyMemory<byte>> Recording()
+        {
+            await Task.CompletedTask;
+            yield return pcmAudio;
+        }
+    }
+
+    public async Task<TranscriptResult> TranscribeStreamingAsync(IAsyncEnumerable<ReadOnlyMemory<byte>> frames,
+        CancellationToken cancellationToken)
+    {
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(_cancel.Token, cancellationToken);
         CancellationToken token = linked.Token;
         token.ThrowIfCancellationRequested();
-        if (pcmAudio.IsEmpty || pcmAudio.Length % sizeof(short) != 0 || pcmAudio.Length > _maximumBytes)
-            throw new ArgumentException("Expected complete PCM16 samples within the configured duration.", nameof(pcmAudio));
         if (Interlocked.Exchange(ref _started, 1) != 0)
             throw new InvalidOperationException("This TinyASR session has already transcribed a recording.");
 
-        return await Task.Run(() => _provider.Recognize(_options, pcmAudio, token), token).ConfigureAwait(false);
+        var blocks = Pcm16Signal.BlocksAsync(frames, 512 * sizeof(short), _maximumBytes, token);
+        return await Task.Run(() => _provider.RecognizeAsync(_options, blocks, token), token).ConfigureAwait(false);
     }
 
     public Task CancelAsync()
@@ -56,22 +70,21 @@ internal sealed class TinyAsrSession : ITranscriptionSession
         return ValueTask.CompletedTask;
     }
 
-    internal static TranscriptResult Decode(TinyAsrNative.SessionHandle session, ReadOnlyMemory<byte> audio,
+    internal static async Task<TranscriptResult> DecodeAsync(TinyAsrNative.SessionHandle session,
+        IAsyncEnumerable<ReadOnlyMemory<byte>> blocks,
         RecognitionHints? hints, CancellationToken token)
     {
         if (hints is { Terms.Count: > 0 })
             TinyAsrNative.SetContext(session, string.Join(", ", hints.Terms), IntPtr.Zero, IntPtr.Zero, 1.5f);
 
-        // Replay 32 ms blocks after Stop. Only commit events are final. Native JSON expires on the next call.
-        const int blockBytes = 512 * sizeof(short);
+        // Only commit events are final. Native JSON expires on the next call.
         var text = new StringBuilder();
         var segments = new List<TranscriptSegment>();
-        while (!audio.IsEmpty)
+        await foreach (var block in blocks.WithCancellation(token).ConfigureAwait(false))
         {
             token.ThrowIfCancellationRequested();
-            float[] samples = Pcm16Signal.DecodeSamples(audio.Span, blockBytes);
+            float[] samples = Pcm16Signal.DecodeSamples(block.Span, block.Length);
             ReadCommits(TinyAsrNative.Push(session, samples), text, segments);
-            audio = audio[(samples.Length * sizeof(short))..];
         }
 
         token.ThrowIfCancellationRequested();

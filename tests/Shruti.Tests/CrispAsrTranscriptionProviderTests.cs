@@ -182,6 +182,35 @@ public sealed class CrispAsrTranscriptionProviderTests
         Assert.Equal("Shruti, CrispASR", runner.LastRequest.RecognitionHints?.InitialPrompt);
     }
 
+    [Theory]
+    [InlineData("qwen3-asr-0.6b-q8", true)]
+    [InlineData("qwen3-asr-1.7b-q4k", true)]
+    [InlineData("cohere-transcribe-2-nano-q8", false)]
+    [InlineData("granite-speech-4.1-2b-q4k", false)]
+    public async Task OnlyQwenStreamsAndPreservesSelectedProcessorAndHints(string id, bool streams)
+    {
+        var runner = new FakeCrispAsrProcessRunner(
+            new CrispAsrHardwareCapabilities(true, true, true, "GPU", "CPU"), TranscriptResult.FromText("Final"));
+        await using var provider = new CrispAsrTranscriptionProvider(runner, _ => true);
+        var model = new TranscriptionModelDescriptor(id, id, provider.Id, id + ".gguf", "en", 1024,
+            new HashSet<ComputeBackend> { ComputeBackend.Gpu, ComputeBackend.Cpu });
+        var options = new TranscriptionSessionOptions(model, ComputeBackend.Cpu, "en", TranscriptionMode.Balanced,
+            RecognitionHints: new RecognitionHints(["Shruti"], "Shruti"));
+        await using var session = await provider.CreateSessionAsync(options, default);
+
+        Assert.Equal(streams, session is IStreamingTranscriptionSession);
+        if (session is IStreamingTranscriptionSession live)
+        {
+            var frames = System.Threading.Channels.Channel.CreateUnbounded<ReadOnlyMemory<byte>>();
+            frames.Writer.TryWrite(new byte[3200]);
+            frames.Writer.Complete();
+            var result = await live.TranscribeStreamingAsync(frames.Reader.ReadAllAsync(), default);
+            Assert.Equal("Final", result.Text);
+            Assert.Equal(options, runner.LiveOptions);
+            await Assert.ThrowsAsync<InvalidOperationException>(() => session.TranscribeAsync(new byte[3200], default));
+        }
+    }
+
     [Fact]
     public async Task Provider_RejectsMissingModelFile()
     {
@@ -220,6 +249,15 @@ public sealed class CrispAsrTranscriptionProviderTests
         public Task<TranscriptResult> TranscribeAsync(CrispAsrTranscriptionRequest request, CancellationToken cancellationToken)
         {
             LastRequest = request;
+            return Task.FromResult(_result);
+        }
+
+        public TranscriptionSessionOptions? LiveOptions { get; private set; }
+
+        public Task<TranscriptResult> TranscribeQwenAsync(TranscriptionSessionOptions options,
+            IAsyncEnumerable<ReadOnlyMemory<byte>> frames, CancellationToken cancellationToken)
+        {
+            LiveOptions = options;
             return Task.FromResult(_result);
         }
 

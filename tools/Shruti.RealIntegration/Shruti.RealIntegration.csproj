@@ -5,11 +5,15 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <Content Include="../../artifacts/speech-detection/ggml-silero-v6.2.0.bin"
+                 Link="SpeechDetection/ggml-silero-v6.2.0.bin" CopyToOutputDirectory="PreserveNewest"
+                 Condition="Exists('../../artifacts/speech-detection/ggml-silero-v6.2.0.bin')" />
         <ProjectReference Include="..\..\src\Shruti.Models\Shruti.Models.csproj" />
         <ProjectReference Include="..\..\src\Shruti.Storage\Shruti.Storage.csproj" />
         <ProjectReference Include="..\..\src\Shruti.Transcription.Abstractions\Shruti.Transcription.Abstractions.csproj" />
         <ProjectReference Include="..\..\src\Shruti.Transcription.WhisperCpp\Shruti.Transcription.WhisperCpp.csproj" />
         <ProjectReference Include="..\..\src\Shruti.Transcription.OpenVino\Shruti.Transcription.OpenVino.csproj" />
         <ProjectReference Include="..\..\src\Shruti.Transcription.TinyAsr\Shruti.Transcription.TinyAsr.csproj" />
+        <ProjectReference Include="..\..\src\Shruti.Transcription.CrispAsr\Shruti.Transcription.CrispAsr.csproj" />
     </ItemGroup>
 </Project>

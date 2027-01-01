@@ -114,6 +114,15 @@ To check TinyASR on CPU, run the English speech and silence tests. For Hindi or 
 .\scripts\run-real-transcription.ps1 -ModelId tinyasr-gu -Audio .\gujarati.wav -Expect 'ઓક્સિજન'
 ```
 
+TinyASR and both Qwen3-ASR models start processing audio while you dictate. Shruti inserts the final text once you stop. With vocabulary hints, Qwen transcribes phrases at pauses to preserve those hints. If a stream fails or Qwen hears 28 seconds without a safe break, Shruti retries with the full recording.
+
+Use `-Stream` to replay a speech sample at speaking speed and measure the recognition time left after the last packet.
+
+```powershell
+.\scripts\run-real-transcription.ps1 -ModelId tinyasr-en -Stream
+.\scripts\run-real-transcription.ps1 -ModelId qwen3-asr-1.7b-q4k -Gpu -Stream
+```
+
 Model files and integration data live under `%USERPROFILE%\.shruti` by default. Set `SHRUTI_DATA_DIR` to isolate a test run.
 
 ## Run The Windows App
@@ -147,7 +156,7 @@ The Models page offers Whisper, OpenVINO, CrispASR and TinyASR. Shruti checks ea
 - `src/Shruti.Transcription.*`: provider abstractions and adapters for `whisper.cpp`, OpenVINO GenAI, CrispASR and TinyASR.
 - `src/Shruti.Models` and `src/Shruti.Storage`: local model lifecycle, settings, and persistence.
 - `tests/Shruti.Tests`: unit and integration-style tests.
-- `tools/Shruti.RealIntegration`: local transcription checks for Whisper, OpenVINO and TinyASR.
+- `tools/Shruti.RealIntegration`: local transcription checks for Whisper, OpenVINO, TinyASR and Qwen3-ASR.
 
 ## Documentation
 

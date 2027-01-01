@@ -96,7 +96,10 @@ public sealed class CrispAsrTranscriptionProvider : ITranscriptionProvider, IAsy
                 "The selected CrispASR model is unavailable or the requested backend is unsupported.");
         }
 
-        return new CrispAsrTranscriptionSession(_runner, options, resolvedBackend);
+        var resolved = options with { Backend = resolvedBackend };
+        return CrispAsrBackendResolver.Resolve(options.Model).BackendName is "qwen3" or "qwen3-1.7b"
+            ? new QwenSession(_runner, resolved)
+            : new CrispAsrTranscriptionSession(_runner, resolved);
     }
 
     public ValueTask DisposeAsync() => _runner.DisposeAsync();
@@ -137,24 +140,32 @@ public sealed class CrispAsrTranscriptionProvider : ITranscriptionProvider, IAsy
         return ComputeBackend.Cpu;
     }
 
-    private sealed class CrispAsrTranscriptionSession : ITranscriptionSession
+    private sealed class QwenSession(ICrispAsrProcessRunner runner, TranscriptionSessionOptions options)
+        : CrispAsrTranscriptionSession(runner, options), IStreamingTranscriptionSession
     {
-        private readonly ICrispAsrProcessRunner _runner;
-        private readonly TranscriptionSessionOptions _options;
-        private readonly ComputeBackend _resolvedBackend;
+        public async Task<TranscriptResult> TranscribeStreamingAsync(IAsyncEnumerable<ReadOnlyMemory<byte>> frames,
+            CancellationToken cancellationToken)
+        {
+            using var linked = BeginStreaming(cancellationToken);
+            return await Runner.TranscribeQwenAsync(Options, frames, linked.Token).ConfigureAwait(false);
+        }
+    }
+
+    private class CrispAsrTranscriptionSession : ITranscriptionSession
+    {
+        protected ICrispAsrProcessRunner Runner { get; }
+        protected TranscriptionSessionOptions Options { get; }
         private readonly int _maximumAudioBytes;
         private readonly object _sync = new();
         private bool _completed;
-        private bool _cancelled;
+        private readonly CancellationTokenSource _stop = new();
 
         public CrispAsrTranscriptionSession(
             ICrispAsrProcessRunner runner,
-            TranscriptionSessionOptions options,
-            ComputeBackend resolvedBackend)
+            TranscriptionSessionOptions options)
         {
-            _runner = runner;
-            _options = options;
-            _resolvedBackend = resolvedBackend;
+            Runner = runner;
+            Options = options;
             _maximumAudioBytes = options.GetMaximumPcm16Bytes(RequiredInputFormat);
         }
 
@@ -179,7 +190,7 @@ public sealed class CrispAsrTranscriptionProvider : ITranscriptionProvider, IAsy
                 if (pcmAudio.Length > _maximumAudioBytes)
                 {
                     throw new InvalidOperationException(
-                        $"Audio buffer exceeds maximum allowed duration ({_options.EffectiveMaximumAudioDuration}).");
+                        $"Audio buffer exceeds maximum allowed duration ({Options.EffectiveMaximumAudioDuration}).");
                 }
 
                 wavAudio = Pcm16WavEncoder.Encode(pcmAudio.Span, RequiredInputFormat);
@@ -189,30 +200,43 @@ public sealed class CrispAsrTranscriptionProvider : ITranscriptionProvider, IAsy
             }
 
             var request = new CrispAsrTranscriptionRequest(
-                _options.Model,
-                _resolvedBackend,
-                _options.Language,
+                Options.Model,
+                Options.Backend,
+                Options.Language,
                 wavAudio,
                 duration,
-                _options.RecognitionHints);
-            return await _runner.TranscribeAsync(request, cancellationToken).ConfigureAwait(false);
+                Options.RecognitionHints);
+            return await Runner.TranscribeAsync(request, cancellationToken).ConfigureAwait(false);
+        }
+
+        protected CancellationTokenSource BeginStreaming(CancellationToken cancellationToken)
+        {
+            lock (_sync)
+            {
+                ThrowIfUnavailable();
+                _completed = true;
+                return CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _stop.Token);
+            }
         }
 
         public Task CancelAsync()
         {
             lock (_sync)
             {
-                _cancelled = true;
+                if (!_stop.IsCancellationRequested) _stop.Cancel();
             }
-
             return Task.CompletedTask;
         }
 
-        public ValueTask DisposeAsync() => new(CancelAsync());
+        public async ValueTask DisposeAsync()
+        {
+            await CancelAsync().ConfigureAwait(false);
+            _stop.Dispose();
+        }
 
         private void ThrowIfUnavailable()
         {
-            if (_cancelled)
+            if (_stop.IsCancellationRequested)
             {
                 throw new OperationCanceledException("The CrispASR transcription session was cancelled.");
             }
