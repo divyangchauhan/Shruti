@@ -54,13 +54,16 @@ byte[] pcmAudio = silence ? new byte[16_000 * sizeof(short) * 3] : ReadPcm16Mono
 using var tinyAsr = new TinyAsrTranscriptionProvider();
 var detector = new WhisperCppSpeechActivityDetector(
     Path.Combine(AppContext.BaseDirectory, "SpeechDetection", "ggml-silero-v6.2.0.bin"));
-await using var crispAsr = new CrispAsrTranscriptionProvider(new CrispAsrProcessRunner(speechDetector: detector));
+await using var crispAsr = new CrispAsrTranscriptionProvider(speechDetector: detector);
+await using var openVino = new OpenVinoTranscriptionProvider(detector);
+await using var whisper = new WhisperCppTranscriptionProvider(
+    new WhisperCppTranscriptionEngine(new WhisperCppNativeApi()), detector);
 ITranscriptionProvider provider = modelEntry.ProviderId switch
 {
     TinyAsrTranscriptionProvider.ProviderId => tinyAsr,
     CrispAsrTranscriptionProvider.ProviderId => crispAsr,
-    _ when useNpu => new OpenVinoTranscriptionProvider(),
-    _ => new WhisperCppTranscriptionProvider(new WhisperCppTranscriptionEngine(new WhisperCppNativeApi()))
+    "openvino-genai" => openVino,
+    _ => whisper
 };
 var options = new TranscriptionSessionOptions(
     install.Model.ToTranscriptionModelDescriptor(),

@@ -152,6 +152,7 @@ jobs:
           - DictationTriggerRouterTests
           - JsonSettingsRepositoryTests
           - PcmAudioNormalizerTests
+          - PhraseTranscriptionTests
           - SqliteSessionRepositoryTests
           - TranscriptExportServiceTests
           - WhisperCppTranscriptionEngineTests

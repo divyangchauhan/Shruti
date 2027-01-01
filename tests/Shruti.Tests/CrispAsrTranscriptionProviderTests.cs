@@ -186,8 +186,9 @@ public sealed class CrispAsrTranscriptionProviderTests
     [InlineData("qwen3-asr-0.6b-q8", true)]
     [InlineData("qwen3-asr-1.7b-q4k", true)]
     [InlineData("cohere-transcribe-2-nano-q8", false)]
+    [InlineData("cohere-transcribe-2-q8", false)]
     [InlineData("granite-speech-4.1-2b-q4k", false)]
-    public async Task OnlyQwenStreamsAndPreservesSelectedProcessorAndHints(string id, bool streams)
+    public async Task LiveSessionPreservesSelectedProcessorAndHints(string id, bool qwen)
     {
         var runner = new FakeCrispAsrProcessRunner(
             new CrispAsrHardwareCapabilities(true, true, true, "GPU", "CPU"), TranscriptResult.FromText("Final"));
@@ -198,17 +199,25 @@ public sealed class CrispAsrTranscriptionProviderTests
             RecognitionHints: new RecognitionHints(["Shruti"], "Shruti"));
         await using var session = await provider.CreateSessionAsync(options, default);
 
-        Assert.Equal(streams, session is IStreamingTranscriptionSession);
-        if (session is IStreamingTranscriptionSession live)
-        {
-            var frames = System.Threading.Channels.Channel.CreateUnbounded<ReadOnlyMemory<byte>>();
-            frames.Writer.TryWrite(new byte[3200]);
-            frames.Writer.Complete();
-            var result = await live.TranscribeStreamingAsync(frames.Reader.ReadAllAsync(), default);
-            Assert.Equal("Final", result.Text);
+        var live = Assert.IsAssignableFrom<IStreamingTranscriptionSession>(session);
+        var frames = System.Threading.Channels.Channel.CreateUnbounded<ReadOnlyMemory<byte>>();
+        var audio = new byte[3200];
+        audio[1] = 64;
+        frames.Writer.TryWrite(audio);
+        frames.Writer.Complete();
+        var result = await live.TranscribeStreamingAsync(frames.Reader.ReadAllAsync(), default);
+
+        Assert.Equal("Final", result.Text);
+        if (qwen)
             Assert.Equal(options, runner.LiveOptions);
-            await Assert.ThrowsAsync<InvalidOperationException>(() => session.TranscribeAsync(new byte[3200], default));
+        else
+        {
+            Assert.Equal(ComputeBackend.Cpu, runner.LastRequest?.Backend);
+            Assert.Equal(options.RecognitionHints, runner.LastRequest?.RecognitionHints);
+            Assert.Equal(options.Language, runner.LastRequest?.Language);
+            Assert.Equal(audio, runner.LastRequest!.WavAudio[44..]);
         }
+        await Assert.ThrowsAsync<InvalidOperationException>(() => session.TranscribeAsync(new byte[3200], default));
     }
 
     [Fact]

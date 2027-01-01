@@ -7,26 +7,24 @@ if ($Npu -and $Gpu) {
 
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
 
-if ($ModelId -like 'tinyasr-*') {
-    if ($Npu -or $Gpu) { throw "TinyASR runs on CPU." }
-    # Shruti.Transcription.TinyAsr builds its native library during dotnet build.
-}
-elseif ($ModelId -like 'qwen3-asr-*') {
-    if ($Npu) { throw "Qwen3-ASR runs on CPU or GPU." }
-    & "$PSScriptRoot\prepare-crispasr-runtime.ps1"
-    & "$PSScriptRoot\prepare-speech-detection-model.ps1"
-    if (-not (Test-Path -LiteralPath "$repositoryRoot\artifacts\whispercpp-native\Release\shruti_whisper.dll")) {
-        & "$PSScriptRoot\build-whispercpp.ps1" -Configuration Release
-    }
-}
-elseif ($Npu) {
-    & "$PSScriptRoot\build-openvino-genai.ps1" -Configuration Release
-}
-else {
+$ErrorActionPreference = 'Stop'
+$isTiny = $ModelId -like 'tinyasr-*'
+$isCrisp = $ModelId -match '^(qwen3-asr|cohere-transcribe|granite-speech)-'
+$isOpenVino = $ModelId -like 'openvino-*' -or ($Npu -and [string]::IsNullOrWhiteSpace($ModelId))
+if ($isTiny -and ($Npu -or $Gpu)) { throw "TinyASR runs on CPU." }
+if ($Npu -and -not $isOpenVino) { throw "Choose an OpenVINO model for NPU." }
+
+if ($isCrisp) { & "$PSScriptRoot\prepare-crispasr-runtime.ps1" }
+if ($isOpenVino) { & "$PSScriptRoot\build-openvino-genai.ps1" -Configuration Release }
+if ($Stream -and -not $isTiny) { & "$PSScriptRoot\prepare-speech-detection-model.ps1" }
+
+# The Windows speech detector also uses shruti_whisper.dll for OpenVINO and CrispASR.
+$needsDetector = $Stream -and -not $isTiny
+$isWhisper = -not ($isTiny -or $isOpenVino -or $isCrisp)
+$hasWhisper = Test-Path -LiteralPath "$repositoryRoot\artifacts\whispercpp-native\Release\shruti_whisper.dll"
+if (($isWhisper -and -not $Stream) -or ($needsDetector -and -not $hasWhisper)) {
     & "$PSScriptRoot\build-whispercpp.ps1" -Configuration Release
-}
-if ($ModelId -notlike 'tinyasr-*' -and $LASTEXITCODE -ne 0) {
-    exit $LASTEXITCODE
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
 $projectPath = "$repositoryRoot\tools\Shruti.RealIntegration\Shruti.RealIntegration.csproj"

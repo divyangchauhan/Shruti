@@ -35,9 +35,8 @@ public sealed class AppComposition
     private readonly HttpClient cloudApiHttpClient = new() { Timeout = TimeSpan.FromMinutes(2) };
     private readonly IModelManager modelManager;
     private readonly ModelCatalogEntry defaultModel;
-    private readonly WhisperCppTranscriptionProvider whisperCppProvider = new(
-        new WhisperCppTranscriptionEngine(new WhisperCppNativeApi()));
-    private readonly OpenVinoTranscriptionProvider openVinoProvider = new();
+    private readonly WhisperCppTranscriptionProvider whisperCppProvider;
+    private readonly OpenVinoTranscriptionProvider openVinoProvider;
     private readonly ISpeechActivityDetector speechDetector = new WhisperCppSpeechActivityDetector(
         Path.Combine(AppContext.BaseDirectory, "SpeechDetection", "ggml-silero-v6.2.0.bin"));
     private readonly CrispAsrTranscriptionProvider crispAsrProvider;
@@ -50,7 +49,10 @@ public sealed class AppComposition
 
     public AppComposition()
     {
-        crispAsrProvider = new CrispAsrTranscriptionProvider(new CrispAsrProcessRunner(speechDetector: speechDetector));
+        whisperCppProvider = new WhisperCppTranscriptionProvider(
+            new WhisperCppTranscriptionEngine(new WhisperCppNativeApi()), speechDetector);
+        openVinoProvider = new OpenVinoTranscriptionProvider(speechDetector);
+        crispAsrProvider = new CrispAsrTranscriptionProvider(speechDetector: speechDetector);
         cloudApiKeyStore = new DpapiCloudApiKeyStore(appDataPaths.CloudApiKeyStorePath);
         ModelCatalog localCatalog = RecommendedModelCatalog.Create();
         modelCatalog = EnableCloudApiProviders

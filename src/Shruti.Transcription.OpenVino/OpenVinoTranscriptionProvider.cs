@@ -2,7 +2,7 @@ using Shruti.Transcription.Abstractions;
 
 namespace Shruti.Transcription.OpenVino;
 
-public sealed class OpenVinoTranscriptionProvider : ITranscriptionProvider, IAsyncDisposable
+public sealed class OpenVinoTranscriptionProvider(ISpeechActivityDetector? speechDetector = null) : ITranscriptionProvider, IAsyncDisposable
 {
     private static readonly string[] RequiredModelFiles =
     [
@@ -87,7 +87,7 @@ public sealed class OpenVinoTranscriptionProvider : ITranscriptionProvider, IAsy
                 backend,
                 cancellationToken)
             .ConfigureAwait(false);
-        return new OpenVinoTranscriptionSession(pipeline, options);
+        return new OpenVinoTranscriptionSession(pipeline, options, speechDetector);
     }
 
     public async ValueTask DisposeAsync()
@@ -101,8 +101,7 @@ public sealed class OpenVinoTranscriptionProvider : ITranscriptionProvider, IAsy
             }
 
             _disposed = true;
-            _cachedPipeline?.Pipeline.Dispose();
-            _cachedPipeline = null;
+            await ReleasePipelineAsync().ConfigureAwait(false);
         }
         finally
         {
@@ -143,7 +142,7 @@ public sealed class OpenVinoTranscriptionProvider : ITranscriptionProvider, IAsy
                 return _cachedPipeline.Pipeline;
             }
 
-            _cachedPipeline?.Pipeline.Dispose();
+            await ReleasePipelineAsync().ConfigureAwait(false);
             var pipeline = await Task.Run(
                     () => new OpenVinoPipeline(modelPath, backend),
                     cancellationToken)
@@ -155,6 +154,13 @@ public sealed class OpenVinoTranscriptionProvider : ITranscriptionProvider, IAsy
         {
             _cacheGate.Release();
         }
+    }
+
+    private async ValueTask ReleasePipelineAsync()
+    {
+        if (_cachedPipeline is not { } cached) return;
+        _cachedPipeline = null;
+        await cached.Pipeline.DisposeAsync().ConfigureAwait(false);
     }
 
     private static bool IsModelAvailable(string modelPath)
@@ -194,7 +200,7 @@ public sealed class OpenVinoTranscriptionProvider : ITranscriptionProvider, IAsy
 
     private sealed record CachedPipeline(string ModelPath, ComputeBackend Backend, OpenVinoPipeline Pipeline);
 
-    private sealed class OpenVinoPipeline : IDisposable
+    private sealed class OpenVinoPipeline : IAsyncDisposable
     {
         private readonly SemaphoreSlim _inferenceGate = new(1, 1);
         private IntPtr _nativePipeline;
@@ -223,11 +229,20 @@ public sealed class OpenVinoTranscriptionProvider : ITranscriptionProvider, IAsy
             }
         }
 
-        public void Dispose()
+        public async ValueTask DisposeAsync()
         {
-            IntPtr pipeline = Interlocked.Exchange(ref _nativePipeline, IntPtr.Zero);
-            OpenVinoNativeApi.FreeWhisperPipeline(pipeline);
-            _inferenceGate.Dispose();
+            // Switching devices can overlap live inference. Wait for the native call
+            // before freeing its pipeline, including when cancellation was requested.
+            await _inferenceGate.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                IntPtr pipeline = Interlocked.Exchange(ref _nativePipeline, IntPtr.Zero);
+                if (pipeline != IntPtr.Zero) OpenVinoNativeApi.FreeWhisperPipeline(pipeline);
+            }
+            finally
+            {
+                _inferenceGate.Release();
+            }
         }
 
         private static string ToDeviceName(ComputeBackend backend) => backend switch
@@ -239,67 +254,18 @@ public sealed class OpenVinoTranscriptionProvider : ITranscriptionProvider, IAsy
         };
     }
 
-    private sealed class OpenVinoTranscriptionSession : ITranscriptionSession
+    private sealed class OpenVinoTranscriptionSession(OpenVinoPipeline pipeline, TranscriptionSessionOptions options,
+        ISpeechActivityDetector? detector) : PcmTranscriptionSession(options, detector)
     {
-        private readonly OpenVinoPipeline _pipeline;
-        private readonly object _sync = new();
-        private readonly int _maximumAudioBytes;
-        private bool _completed;
-        private bool _cancelled;
-
-        public OpenVinoTranscriptionSession(OpenVinoPipeline pipeline, TranscriptionSessionOptions options)
+        protected override async Task<TranscriptResult> DecodeAsync(ReadOnlyMemory<byte> pcmAudio, CancellationToken token)
         {
-            _pipeline = pipeline;
-            _maximumAudioBytes = options.GetMaximumPcm16Bytes(RequiredInputFormat);
-        }
+            if (pcmAudio.IsEmpty)
+                throw new InvalidOperationException("OpenVINO cannot transcribe an empty audio buffer.");
 
-        public AudioFormat RequiredInputFormat => AudioFormat.Speech16KhzMono;
-
-        public async Task<TranscriptResult> TranscribeAsync(ReadOnlyMemory<byte> pcmAudio, CancellationToken cancellationToken)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            float[] audio;
-            lock (_sync)
-            {
-                ThrowIfUnavailable();
-                if (pcmAudio.IsEmpty)
-                {
-                    throw new InvalidOperationException("OpenVINO cannot transcribe an empty audio buffer.");
-                }
-
-                audio = Pcm16Signal.DecodeSamples(pcmAudio.Span, _maximumAudioBytes);
-                _completed = true;
-            }
-
-            string text = await _pipeline.TranscribeAsync(audio, cancellationToken).ConfigureAwait(false);
+            float[] audio = Pcm16Signal.DecodeSamples(pcmAudio.Span, MaximumBytes);
+            string text = await pipeline.TranscribeAsync(audio, token).ConfigureAwait(false);
             TimeSpan duration = TimeSpan.FromSeconds((double)audio.Length / RequiredInputFormat.SampleRateHz);
-            var segment = new TranscriptSegment(0, TimeSpan.Zero, duration, text);
-            return new TranscriptResult(text, [segment]);
-        }
-
-        public Task CancelAsync()
-        {
-            lock (_sync)
-            {
-                _cancelled = true;
-            }
-
-            return Task.CompletedTask;
-        }
-
-        public ValueTask DisposeAsync() => new(CancelAsync());
-
-        private void ThrowIfUnavailable()
-        {
-            if (_cancelled)
-            {
-                throw new OperationCanceledException("The OpenVINO transcription session was cancelled.");
-            }
-
-            if (_completed)
-            {
-                throw new InvalidOperationException("The OpenVINO transcription session is already complete.");
-            }
+            return new TranscriptResult(text, [new TranscriptSegment(0, TimeSpan.Zero, duration, text)]);
         }
     }
 }

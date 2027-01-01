@@ -14,7 +14,7 @@ Dictation and transcription covers the floating dictation pill, the shortcut cap
 - Hold `Ctrl+Win+Space` anywhere in Windows (or press the configured single-press global shortcut) to dictate into the focused app.
 - Hover over the bottom-center floating dictation bar and click `Start dictation` (or `Open settings`).
 - Open `Settings` -> `Dictation` (`DictationTab`) -> `Change` (`ChangeHoldShortcutButton`) to record a new hold-to-dictate shortcut.
-- Run the local transcription integration smoke tool (`tools\Shruti.RealIntegration` via `control-shruti.ps1 transcribe-smoke`) to verify native `whisper.cpp` / OpenVINO decoding without live microphone speech.
+- Run the local transcription integration smoke tool (`tools\Shruti.RealIntegration` via `control-shruti.ps1 transcribe-smoke`) to verify local speech models without using the microphone.
 
 ## Driving it with control-shruti
 
@@ -28,6 +28,7 @@ Preconditions:
 - **Open and cancel the shortcut capture dialog.** Open `Settings` (`DictationTab`), invoke `ChangeHoldShortcutButton`, capture the dialog, then cancel it. Run `& $ctrl invoke -RunId $runId -AutomationId SettingsNavButton`, `& $ctrl invoke -RunId $runId -AutomationId ChangeHoldShortcutButton`, `& $ctrl snapshot -RunId $runId -OutputPath "artifacts\verify-shruti\$runId\02-shortcut-dialog.uia.txt"`, `& $ctrl screenshot -RunId $runId -OutputPath "artifacts\verify-shruti\$runId\02-shortcut-dialog.png"`, and `& $ctrl invoke -RunId $runId -Name "Cancel" -ControlType Button`. The dialog shows `Change hold-to-dictate shortcut`, `Press your shortcut`, `Listening for keys…`, disabled `Save shortcut`, and `Cancel`; invoking `Cancel` dismisses the dialog without altering `Settings\settings.json`.
 - **Run isolated real local transcription (speech fixture).** Run `Shruti.RealIntegration` against the isolated run data dir (downloads `ggml-tiny.en.bin` and `jfk.wav` into `<dataDir>` on first run). Run `& $ctrl transcribe-smoke -RunId $runId -Backend Cpu -OutputPath "artifacts\verify-shruti\$runId\03-transcribe-cpu.txt"`. Exit code is `0` and output contains `ask not`.
 - **Run isolated real local transcription (silence rejection).** Verify silence produces an empty transcript. Run `& $ctrl transcribe-smoke -RunId $runId -Backend Cpu -Silence -OutputPath "artifacts\verify-shruti\$runId\04-transcribe-silence.txt"`. Exit code is `0` and output reads `Silence result: ''`.
+- **Check streaming.** Add `-Stream` to the speech and silence commands. For example, run `& $ctrl transcribe-smoke -RunId $runId -Backend Cpu -ModelId whisper-base-en -Stream`. Check the phrase and the time left after the scheduled release. This measures recognition only. It excludes shortcut handling and text insertion.
 - **Optional GPU/NPU backend check.** Pass `-Backend Gpu` (Vulkan `whisper.cpp`) or `-Backend Npu` (OpenVINO `whisper-base-int8`). Exit code is `0` and `Available devices:` lists the requested backend.
 - **Proof and cleanup.** Confirm all snapshots, PNGs, and CLI transcript logs exist under `artifacts\verify-shruti\$runId\`, then run `& $ctrl cleanup -RunId $runId`.
 

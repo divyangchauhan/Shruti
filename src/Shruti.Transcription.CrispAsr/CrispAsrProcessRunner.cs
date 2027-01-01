@@ -109,6 +109,33 @@ public sealed class CrispAsrProcessRunner : ICrispAsrProcessRunner
         }
     }
 
+    public async Task PrepareAsync(TranscriptionModelDescriptor model, ComputeBackend backend, CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await PrepareServerAsync(model, backend, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    private async Task<CrispAsrBackendSpec> PrepareServerAsync(TranscriptionModelDescriptor model, ComputeBackend backend,
+        CancellationToken cancellationToken)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        string executablePath = CrispAsrRuntimePaths.ResolveExecutablePath(_configuredExecutablePath)
+            ?? throw new InvalidOperationException("The packaged CrispASR speech runtime is missing.");
+
+        _qwen?.Dispose();
+        _qwen = null;
+        CrispAsrBackendSpec spec = CrispAsrBackendResolver.Resolve(model);
+        await EnsureServerReadyAsync(executablePath, model.LocalPath, backend, spec, cancellationToken).ConfigureAwait(false);
+        return spec;
+    }
+
     public async Task<TranscriptResult> TranscribeAsync(
         CrispAsrTranscriptionRequest request,
         CancellationToken cancellationToken)
@@ -118,16 +145,7 @@ public sealed class CrispAsrProcessRunner : ICrispAsrProcessRunner
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            ObjectDisposedException.ThrowIf(_disposed, this);
-            string executablePath = CrispAsrRuntimePaths.ResolveExecutablePath(_configuredExecutablePath)
-                ?? throw new InvalidOperationException("The packaged CrispASR speech runtime is missing.");
-
-            _qwen?.Dispose();
-            _qwen = null;
-            CrispAsrBackendSpec backendSpec = CrispAsrBackendResolver.Resolve(request.Model);
-            await EnsureServerReadyAsync(executablePath, request.Model.LocalPath, request.Backend, backendSpec, cancellationToken)
-                .ConfigureAwait(false);
-
+            var backendSpec = await PrepareServerAsync(request.Model, request.Backend, cancellationToken).ConfigureAwait(false);
             string responseJson = await SendTranscriptionRequestAsync(request, backendSpec, cancellationToken)
                 .ConfigureAwait(false);
             return CrispAsrResponseParser.Parse(responseJson, request.AudioDuration);
