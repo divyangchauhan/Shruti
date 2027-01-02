@@ -103,35 +103,45 @@ internal static class PhraseTranscriber
 
     private static string JoinOverlap(string left, string right)
     {
-        // Match words, ignoring case and punctuation. A repeated phrase can admit
-        // more than one alignment. In that case the coordinator retries the full audio.
-        const string word = @"[\p{L}\p{M}\p{Nd}]+";
-        var suffix = Regex.Matches(left, word).TakeLast(16).ToArray();
-        var prefix = Regex.Matches(right, word).Take(16).ToArray();
-        bool Same(int i, int j) => suffix[i].Value.Equals(prefix[j].Value, StringComparison.OrdinalIgnoreCase);
-        string? joined = null;
-        for (int j = 0; j <= 2 && j < prefix.Length; j++)
+        // Match only the end of the first window against the start of the next.
+        // Never discard an unmatched word on either side. Keep signs and decimals.
+        const int limit = 16;
+        var suffix = Regex.Matches(left, @"\S+").TakeLast(limit).ToArray();
+        var prefix = Regex.Matches(right, @"\S+").Take(limit).ToArray();
+        int? join = null;
+        for (int length = 2; length <= Math.Min(suffix.Length, prefix.Length); length++)
         {
-            for (int i = 0; i < suffix.Length; i++)
-            {
-                if (i > 0 && j > 0 && Same(i - 1, j - 1)) continue;
-                int count = 0;
-                while (i + count < suffix.Length && j + count < prefix.Length && Same(i + count, j + count))
-                    count++;
-
-                // At a cut the first window can guess an ending, or the next can
-                // miss the start of a word. Require a longer match to replace either.
-                int trailing = suffix.Length - i - count;
-                if (count < 2 || trailing > 4) continue;
-                if (trailing + j > 0 && (count < 4 || count <= trailing + j)) continue;
-                if (joined is not null) throw new InvalidDataException("Multiple possible speech overlaps.");
-
-                var lastLeft = suffix[i + count - 1];
-                var lastRight = prefix[j + count - 1];
-                joined = left[..(lastLeft.Index + lastLeft.Length)] + right[(lastRight.Index + lastRight.Length)..];
-            }
+            if (!MatchesBoundary(suffix.AsSpan(^length), prefix.AsSpan(0, length))) continue;
+            if (join is not null) throw new InvalidDataException("Multiple possible speech overlaps.");
+            var last = prefix[length - 1];
+            join = last.Index + TrimSentenceEnd(last.Value).Length;
         }
-        return joined ?? throw new InvalidDataException("No reliable speech overlap.");
+        if (join is null) throw new InvalidDataException("No reliable speech overlap.");
+
+        // The detector found speech beyond the overlap. An echo alone is incomplete.
+        var remaining = right[join.Value..];
+        if (!remaining.Any(char.IsLetterOrDigit))
+            throw new InvalidDataException("No new words after the speech overlap.");
+        return TrimSentenceEnd(left) + remaining;
+    }
+
+    private static string TrimSentenceEnd(string text) => text.TrimEnd('.', ',', '!', '?');
+
+    private static bool MatchesBoundary(ReadOnlySpan<Match> suffix, ReadOnlySpan<Match> prefix)
+    {
+        for (int i = 0; i < suffix.Length; i++)
+        {
+            var left = suffix[i].Value;
+            var right = prefix[i].Value;
+            if (i == suffix.Length - 1)
+            {
+                left = TrimSentenceEnd(left);
+                right = TrimSentenceEnd(right);
+            }
+            if (!left.Equals(right, StringComparison.OrdinalIgnoreCase) || !left.Any(char.IsLetterOrDigit))
+                return false;
+        }
+        return true;
     }
 
     private static double MeanSquare(ReadOnlySpan<byte> block)

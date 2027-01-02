@@ -146,8 +146,11 @@ public sealed class DictationCoordinator
             {
                 transcript = await live.FinishAsync().ConfigureAwait(false);
                 cancellationToken.ThrowIfCancellationRequested();
-                if (transcript is null)
+                // Silence and cancellation have already returned. A completed
+                // stream with no usable words needs the same retry as a failed one.
+                if (TranscriptText.IsEmptyOrNonSpeech(transcript?.Text))
                 {
+                    transcript = null;
                     await transcriptionSession.DisposeAsync().ConfigureAwait(false);
                     transcriptionSession = null;
                     transcriptionSession = await _transcriptionProvider.CreateSessionAsync(options, cancellationToken)
@@ -158,6 +161,9 @@ public sealed class DictationCoordinator
             cancellationToken.ThrowIfCancellationRequested();
 
             bool hasTranscript = !TranscriptText.IsEmptyOrNonSpeech(transcript.Text);
+            if (!hasTranscript && live is not null && _speechActivityDetector is not null)
+                throw new InvalidDataException("Speech was detected, but recognition returned no text. Nothing was inserted.");
+
             if (hasTranscript)
             {
                 request.FinalTranscriptProgress?.Report(transcript.Text);

@@ -25,13 +25,29 @@ public sealed class PhraseTranscriptionTests
     }
 
     [Fact]
-    public async Task AUniqueOverlapUsesTheEndingFromTheWindowThatHeardTheWholeSentence()
+    public async Task MatchingSignedDecimalKeepsItsValueAndTheFollowingPunctuation()
     {
-        await using var session = new Decoder(
-            "Send the next version to everyone who volunteered to help us test the rest of the day.",
-            "Version to everyone who volunteered to help us test the release on Friday afternoon.");
+        await using var session = new Decoder("Set the offset to -1.25.", "To -1.25, then confirm.");
         var result = await session.TranscribeStreamingAsync(Frames(Speech(21)), default);
-        Assert.Equal("Send the next version to everyone who volunteered to help us test the release on Friday afternoon.", result.Text);
+        Assert.Equal("Set the offset to -1.25, then confirm.", result.Text);
+    }
+
+    [Theory]
+    [InlineData("Please confirm the account is not", "confirm the account is active.")]
+    [InlineData("The total required payment is fifteen", "total required payment is fifty dollars.")]
+    [InlineData("Please transfer the funds tomorrow", "Please transfer the funds.")]
+    [InlineData("Please transfer the funds", "Please transfer the funds.")]
+    [InlineData("They confirmed the account is active", "not confirmed the account is active today.")]
+    [InlineData("Use a value of -15", "a value of 15 today.")]
+    [InlineData("Use a value of 1.25", "a value of 125 today.")]
+    [InlineData("Please wait ...", "wait ... until tomorrow.")]
+    [InlineData("Send the next version to everyone who volunteered to help us test the rest of the day.",
+        "Version to everyone who volunteered to help us test the release on Friday afternoon.")]
+    public async Task ConflictingOrIncompleteOverlapRequestsFullRecording(string left, string right)
+    {
+        await using var session = new Decoder(left, right);
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            session.TranscribeStreamingAsync(Frames(Speech(21)), default));
     }
 
     [Fact]

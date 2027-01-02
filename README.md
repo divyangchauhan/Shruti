@@ -118,7 +118,9 @@ All 14 Windows speech models can process audio while you dictate. Shruti inserts
 
 TinyASR and Qwen3-ASR can stream audio directly. With vocabulary hints, Qwen transcribes phrases at pauses and retries the full recording after 28 seconds without a safe break.
 
-Whisper, OpenVINO, Cohere and Granite look for a pause after six seconds. If you speak for 18 seconds without a break, Shruti includes the last three seconds in the next chunk and matches the shared words. If the match is missing or ambiguous, or a stream fails, Shruti transcribes the full recording before inserting any text.
+Whisper, OpenVINO, Cohere and Granite look for a pause after six seconds. If you speak for 18 seconds without a break, Shruti includes the last three seconds in the next chunk. It joins the chunks only when the end of the first matches the start of the second in exactly one way and the second adds new words.
+
+If Shruti detects speech but the stream fails, returns no text or has an uncertain join, it retries the full recording once with the same model. This can take longer after you release the shortcut. If the retry still returns no text, Shruti reports a recognition error and inserts nothing.
 
 Use `-Stream` to replay a speech sample at speaking speed and measure the recognition time left after the last packet.
 

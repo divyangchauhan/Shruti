@@ -81,7 +81,42 @@ public sealed class DictationCoordinatorTests
         Assert.False(stream.Finalized);
     }
 
-    private sealed class StreamingSession(bool fail = false) : FakeTranscriptionSession(null), IStreamingTranscriptionSession
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    [InlineData("[NO_SPEECH]")]
+    [InlineData("[BLANK_AUDIO]")]
+    public async Task EmptyLiveTextForDetectedSpeechRetriesOnceWithAllAudio(string text)
+    {
+        var services = TestServices.Create(speechDetector: new FakeSpeechDetector(true));
+        services.Transcription.Stream = new StreamingSession(text: text);
+        var result = await services.Coordinator.RunOnceAsync(DictationRequest.AutoInsert(CreateTranscriptionOptions()), default);
+
+        Assert.Equal(DictationRunOutcome.Inserted, result.Outcome);
+        Assert.Equal(2, services.Transcription.Created);
+        Assert.NotSame(services.Transcription.Stream, services.Transcription.LastSession);
+        Assert.Equal(1, services.Transcription.LastSession?.TranscriptionCount);
+        Assert.Equal(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }, services.Transcription.LastSession?.Audio);
+        Assert.Equal(1, services.TextInsertion.InsertCount);
+        Assert.Equal("hello from shruti", services.TextInsertion.LastInsertedText);
+    }
+
+    [Fact]
+    public async Task EmptyRetryAfterDetectedSpeechReportsFailureWithoutInserting()
+    {
+        var services = TestServices.Create(speechDetector: new FakeSpeechDetector(true));
+        services.Transcription.Stream = new StreamingSession(text: "");
+        services.Transcription.BatchText = "[NO_SPEECH]";
+        var result = await services.Coordinator.RunOnceAsync(DictationRequest.AutoInsert(CreateTranscriptionOptions()), default);
+
+        Assert.Equal(DictationRunOutcome.Failed, result.Outcome);
+        Assert.Contains("Speech was detected", result.Message);
+        Assert.Equal(2, services.Transcription.Created);
+        Assert.Equal(1, services.Transcription.LastSession?.TranscriptionCount);
+        Assert.Equal(0, services.TextInsertion.InsertCount);
+    }
+
+    private sealed class StreamingSession(bool fail = false, string text = "final words") : FakeTranscriptionSession(null), IStreamingTranscriptionSession
     {
         public TaskCompletionSource Received { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public List<byte> Frames { get; } = [];
@@ -98,7 +133,7 @@ public sealed class DictationCoordinatorTests
             }
             cancellationToken.ThrowIfCancellationRequested();
             Finalized = true;
-            return TranscriptResult.FromText("final words");
+            return TranscriptResult.FromText(text);
         }
     }
 
@@ -676,6 +711,8 @@ public sealed class DictationCoordinatorTests
     private sealed class FakeTranscriptionProvider : ITranscriptionProvider
     {
         public StreamingSession? Stream { get; set; }
+        public string BatchText { get; set; } = "hello from shruti";
+        public int Created { get; private set; }
 
         public Action? OnTranscribe { get; set; }
 
@@ -715,12 +752,13 @@ public sealed class DictationCoordinatorTests
             CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            LastSession = LastSession is null && Stream is not null ? Stream : new FakeTranscriptionSession(OnTranscribe);
+            Created++;
+            LastSession = LastSession is null && Stream is not null ? Stream : new FakeTranscriptionSession(OnTranscribe, BatchText);
             return Task.FromResult<ITranscriptionSession>(LastSession);
         }
     }
 
-    private class FakeTranscriptionSession(Action? onTranscribe) : ITranscriptionSession
+    private class FakeTranscriptionSession(Action? onTranscribe, string text = "hello from shruti") : ITranscriptionSession
     {
         public AudioFormat RequiredInputFormat => AudioFormat.Speech16KhzMono;
 
@@ -734,7 +772,7 @@ public sealed class DictationCoordinatorTests
             TranscriptionCount++;
             Audio = pcmAudio.ToArray();
             onTranscribe?.Invoke();
-            return Task.FromResult(TranscriptResult.FromText("hello from shruti"));
+            return Task.FromResult(TranscriptResult.FromText(text));
         }
 
         public Task CancelAsync()

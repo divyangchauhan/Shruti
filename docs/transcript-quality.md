@@ -8,9 +8,15 @@ Development branch: `feature/transcript-quality`, based on main commit
 Dictation checks captured PCM before asking the recognition provider to finalize.
 Empty audio, digital silence, and fixed DC offsets return `NoSpeech` immediately.
 A bundled Silero VAD v6.2.0 model checks the remaining audio on CPU, regardless of
-the selected recognition backend. If it finds no speech, recognition and cleanup
-are skipped and insertion is never called. Detector failure fails the run without
-inserting text. Speech-bearing audio is kept intact rather than trimmed.
+the selected recognition backend. If it finds no speech, Shruti discards any
+in-progress recognition and skips the retry, cleanup and insertion. Detector
+failure fails the run without inserting text.
+
+After a positive speech check, an empty stream or a stream containing only
+`[BLANK_AUDIO]` or `[NO_SPEECH]` triggers one retry, as does a failed or
+ambiguous overlap. Shruti starts a fresh session with the same model and passes
+it the complete audio held in memory. If the retry also returns no usable text,
+the run fails before cleanup or insertion.
 
 `scripts/prepare-speech-detection-model.ps1` downloads the 885,098-byte model from
 a pinned upstream revision and checks SHA-256. The signed package contains the
