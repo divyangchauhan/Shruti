@@ -44,6 +44,7 @@ param(
     [string]$Backend = 'Cpu',
     [string]$ModelId,
     [switch]$Silence,
+    [switch]$Stream,
     [switch]$KeepDataDir,
     [int]$TimeoutSeconds = 20
 )
@@ -909,14 +910,20 @@ switch ($Command) {
         elseif ($Backend -eq 'Gpu') { $cliArgs += '--gpu' }
         if (-not [string]::IsNullOrWhiteSpace($ModelId)) { $cliArgs += @('--model', $ModelId) }
         if ($Silence) { $cliArgs += '--silence' }
+        if ($Stream) { $cliArgs += '--stream' }
 
         $prevDataDir = $env:SHRUTI_DATA_DIR
+        $previousErrorAction = $ErrorActionPreference
         try {
             $env:SHRUTI_DATA_DIR = $dataDir
+            # Windows PowerShell treats native diagnostic output on stderr as errors.
+            # Capture the engine logs and check the integration tool's exit code below.
+            $ErrorActionPreference = 'Continue'
             $output = & dotnet @cliArgs 2>&1
             $exitCode = $LASTEXITCODE
         }
         finally {
+            $ErrorActionPreference = $previousErrorAction
             if ($null -eq $prevDataDir) {
                 Remove-Item Env:SHRUTI_DATA_DIR -ErrorAction SilentlyContinue
             }

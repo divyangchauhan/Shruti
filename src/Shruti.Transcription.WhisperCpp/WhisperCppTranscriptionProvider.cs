@@ -4,13 +4,15 @@ namespace Shruti.Transcription.WhisperCpp;
 
 public sealed class WhisperCppTranscriptionProvider : ITranscriptionProvider, IAsyncDisposable
 {
+    private readonly ISpeechActivityDetector? _detector;
     private readonly IWhisperCppTranscriptionEngine _engine;
     private readonly SemaphoreSlim _sessionCacheGate = new(1, 1);
     private CachedInferenceSession? _cachedInferenceSession;
     private bool _disposed;
 
-    public WhisperCppTranscriptionProvider(IWhisperCppTranscriptionEngine engine)
+    public WhisperCppTranscriptionProvider(IWhisperCppTranscriptionEngine engine, ISpeechActivityDetector? speechDetector = null)
     {
+        _detector = speechDetector;
         _engine = engine ?? throw new ArgumentNullException(nameof(engine));
     }
 
@@ -87,7 +89,7 @@ public sealed class WhisperCppTranscriptionProvider : ITranscriptionProvider, IA
             return new WhisperCppTranscriptionSession(
                 inferenceSessionLease.Session,
                 options,
-                inferenceSessionLease.ReleaseAsync);
+                inferenceSessionLease.ReleaseAsync, _detector);
         }
         catch
         {
@@ -313,94 +315,24 @@ public sealed class WhisperCppTranscriptionProvider : ITranscriptionProvider, IA
         }
     }
 
-    private sealed class WhisperCppTranscriptionSession : ITranscriptionSession
+    private sealed class WhisperCppTranscriptionSession(IWhisperCppInferenceSession inferenceSession,
+        TranscriptionSessionOptions options, Func<Task> release, ISpeechActivityDetector? detector)
+        : PcmTranscriptionSession(options, detector)
     {
-        private readonly IWhisperCppInferenceSession _inferenceSession;
-        private readonly TranscriptionSessionOptions _options;
-        private readonly Func<Task> _releaseInferenceSessionAsync;
-        private readonly CancellationTokenSource _cancellation = new();
-        private readonly object _sync = new();
-        private readonly int _maximumAudioBytes;
-        private Task<TranscriptResult>? _completionTask;
-        private Task? _disposalTask;
-        private bool _completed;
-        private bool _cancelled;
+        protected override Task ReleaseAsync() => release();
 
-        public WhisperCppTranscriptionSession(IWhisperCppInferenceSession inferenceSession,
-            TranscriptionSessionOptions options, Func<Task> releaseInferenceSessionAsync)
+        protected override async Task<TranscriptResult> DecodeAsync(ReadOnlyMemory<byte> pcmAudio, CancellationToken token)
         {
-            _inferenceSession = inferenceSession;
-            _options = options;
-            _releaseInferenceSessionAsync = releaseInferenceSessionAsync;
-            _maximumAudioBytes = options.GetMaximumPcm16Bytes(RequiredInputFormat);
-        }
-
-        public AudioFormat RequiredInputFormat => AudioFormat.Speech16KhzMono;
-
-        public Task<TranscriptResult> TranscribeAsync(ReadOnlyMemory<byte> pcmAudio, CancellationToken cancellationToken)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            lock (_sync)
-            {
-                ThrowIfUnavailable();
-                float[] audio = Pcm16Signal.DecodeSamples(pcmAudio.Span, _maximumAudioBytes);
-                _completed = true;
-                _completionTask = TranscribeCoreAsync(audio, cancellationToken);
-                return _completionTask;
-            }
-        }
-
-        private async Task<TranscriptResult> TranscribeCoreAsync(float[] audio, CancellationToken cancellationToken)
-        {
-            using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _cancellation.Token);
+            float[] audio = Pcm16Signal.DecodeSamples(pcmAudio.Span, MaximumBytes);
             WhisperCppTranscriptionResult native = audio.Length == 0
                 ? new WhisperCppTranscriptionResult([])
-                : await _inferenceSession.TranscribeAsync(audio, linked.Token, _options.RecognitionHints?.InitialPrompt).ConfigureAwait(false);
-            linked.Token.ThrowIfCancellationRequested();
+                : await inferenceSession.TranscribeAsync(audio, token, Options.RecognitionHints?.InitialPrompt).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
             TranscriptSegment[] segments = native.Segments
                 .Where(segment => !TranscriptText.IsEmptyOrNonSpeech(segment.Text))
                 .Select((segment, index) => new TranscriptSegment(index, segment.Start, segment.End, segment.Text.Trim()))
                 .ToArray();
             return new TranscriptResult(string.Join(" ", segments.Select(segment => segment.Text)), segments);
-        }
-
-        public Task CancelAsync()
-        {
-            lock (_sync)
-            {
-                _cancelled = true;
-                _cancellation.Cancel();
-            }
-            return Task.CompletedTask;
-        }
-
-        public ValueTask DisposeAsync()
-        {
-            lock (_sync)
-            {
-                if (_disposalTask is not null) return new ValueTask(_disposalTask);
-                _cancelled = true;
-                _cancellation.Cancel();
-                _disposalTask = DisposeResourcesAsync();
-                return new ValueTask(_disposalTask);
-            }
-        }
-
-        private async Task DisposeResourcesAsync()
-        {
-            if (_completionTask is not null)
-            {
-                try { await _completionTask.ConfigureAwait(false); }
-                catch { /* Completion already reports its result to the caller. */ }
-            }
-            _cancellation.Dispose();
-            await _releaseInferenceSessionAsync().ConfigureAwait(false);
-        }
-
-        private void ThrowIfUnavailable()
-        {
-            if (_cancelled) throw new OperationCanceledException("The whisper.cpp transcription session was cancelled.");
-            if (_completed) throw new InvalidOperationException("The whisper.cpp transcription session has already completed.");
         }
     }
 }

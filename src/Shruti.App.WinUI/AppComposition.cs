@@ -12,6 +12,7 @@ using Shruti.Transcription.Abstractions;
 using Shruti.Transcription.WhisperCpp;
 using Shruti.Transcription.OpenVino;
 using Shruti.Transcription.CrispAsr;
+using Shruti.Transcription.TinyAsr;
 using Shruti.Transcription.CloudApi;
 using Shruti.TranscriptQuality;
 
@@ -34,10 +35,13 @@ public sealed class AppComposition
     private readonly HttpClient cloudApiHttpClient = new() { Timeout = TimeSpan.FromMinutes(2) };
     private readonly IModelManager modelManager;
     private readonly ModelCatalogEntry defaultModel;
-    private readonly WhisperCppTranscriptionProvider whisperCppProvider = new(
-        new WhisperCppTranscriptionEngine(new WhisperCppNativeApi()));
-    private readonly OpenVinoTranscriptionProvider openVinoProvider = new();
-    private readonly CrispAsrTranscriptionProvider crispAsrProvider = new();
+    private readonly WhisperCppTranscriptionProvider whisperCppProvider;
+    private readonly OpenVinoTranscriptionProvider openVinoProvider;
+    private readonly ISpeechActivityDetector speechDetector = new WhisperCppSpeechActivityDetector(
+        Path.Combine(AppContext.BaseDirectory, "SpeechDetection", "ggml-silero-v6.2.0.bin"));
+    private readonly CrispAsrTranscriptionProvider crispAsrProvider;
+    private readonly TinyAsrTranscriptionProvider tinyAsrProvider = new();
+    private readonly ITranscriptionProviderRegistry transcriptionProviderRegistry;
     private readonly CloudApiTranscriptionProvider cloudApiProvider;
     private readonly TranscriptionOptionsProvider transcriptionOptionsProvider;
     private readonly WindowsTargetFocusService targetFocusService;
@@ -45,6 +49,10 @@ public sealed class AppComposition
 
     public AppComposition()
     {
+        whisperCppProvider = new WhisperCppTranscriptionProvider(
+            new WhisperCppTranscriptionEngine(new WhisperCppNativeApi()), speechDetector);
+        openVinoProvider = new OpenVinoTranscriptionProvider(speechDetector);
+        crispAsrProvider = new CrispAsrTranscriptionProvider(speechDetector: speechDetector);
         cloudApiKeyStore = new DpapiCloudApiKeyStore(appDataPaths.CloudApiKeyStorePath);
         ModelCatalog localCatalog = RecommendedModelCatalog.Create();
         modelCatalog = EnableCloudApiProviders
@@ -66,10 +74,9 @@ public sealed class AppComposition
             providerId => transcriptionOptionsProvider?.GetCloudProviderEndpointConfig(providerId),
             cloudApiHttpClient);
         ITranscriptionProvider[] activeProviders = EnableCloudApiProviders
-            ? [whisperCppProvider, openVinoProvider, crispAsrProvider, cloudApiProvider]
-            : [whisperCppProvider, openVinoProvider, crispAsrProvider];
-        ITranscriptionProviderRegistry transcriptionProviderRegistry = new TranscriptionProviderRegistry(
-            activeProviders);
+            ? [whisperCppProvider, openVinoProvider, crispAsrProvider, tinyAsrProvider, cloudApiProvider]
+            : [whisperCppProvider, openVinoProvider, crispAsrProvider, tinyAsrProvider];
+        transcriptionProviderRegistry = new TranscriptionProviderRegistry(activeProviders);
         transcriptionOptionsProvider = new TranscriptionOptionsProvider(
             modelCatalog,
             defaultModel,
@@ -82,17 +89,13 @@ public sealed class AppComposition
     {
         appDataPaths.EnsureCreated();
         var qualityPipeline = new TranscriptQualityPipeline(new SqliteVocabularyRepository(appDataPaths), new WindowsTextContextReader(), new SqliteSnippetRepository(appDataPaths));
-        ITranscriptionProvider[] coordinatorProviders = EnableCloudApiProviders
-            ? [whisperCppProvider, openVinoProvider, crispAsrProvider, cloudApiProvider]
-            : [whisperCppProvider, openVinoProvider, crispAsrProvider];
         var coordinator = new DictationCoordinator(
             targetFocusService,
             audioCaptureService,
             textInsertionService,
-            new RoutingTranscriptionProvider(
-                new TranscriptionProviderRegistry(coordinatorProviders)),
+            new RoutingTranscriptionProvider(transcriptionProviderRegistry),
             qualityPipeline,
-            new WhisperCppSpeechActivityDetector(Path.Combine(AppContext.BaseDirectory, "SpeechDetection", "ggml-silero-v6.2.0.bin")));
+            speechDetector);
         var assembly = typeof(AppComposition).Assembly;
 #if DEBUG
         const bool allowRuntimeAnalyticsEnvironment = true;
@@ -145,6 +148,7 @@ public sealed class AppComposition
             analyticsClient.Dispose();
             cloudApiHttpClient.Dispose();
             qualityPipeline.Dispose();
+            tinyAsrProvider.Dispose();
             crispAsrProvider.DisposeAsync().AsTask().GetAwaiter().GetResult();
         };
         return window;

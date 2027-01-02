@@ -77,7 +77,7 @@ public sealed partial class MainWindow : Window
     private bool _onboardingShowAllModels;
     private ComputeBackend? _resolvedBackend;
     private string _currentPage = "History";
-    private string _sidebarModelName = "Whisper tiny.en";
+    private string _sidebarModelName;
     private IReadOnlyList<InstalledModel> _installedModels = [];
     private IReadOnlyDictionary<string, IReadOnlySet<ComputeBackend>> _availableBackendsByModel =
         new Dictionary<string, IReadOnlySet<ComputeBackend>>(StringComparer.Ordinal);
@@ -135,6 +135,7 @@ public sealed partial class MainWindow : Window
         _audioCaptureService = audioCaptureService ?? throw new ArgumentNullException(nameof(audioCaptureService));
         _settingsRepository = settingsRepository ?? throw new ArgumentNullException(nameof(settingsRepository));
         _transcriptionOptionsProvider = transcriptionOptionsProvider ?? throw new ArgumentNullException(nameof(transcriptionOptionsProvider));
+        _sidebarModelName = _transcriptionOptionsProvider.DefaultModel.DisplayName;
         _modelCatalog = modelCatalog ?? throw new ArgumentNullException(nameof(modelCatalog));
         _modelManager = modelManager ?? throw new ArgumentNullException(nameof(modelManager));
         _triggerRouter = triggerRouter ?? throw new ArgumentNullException(nameof(triggerRouter));
@@ -1717,7 +1718,10 @@ public sealed partial class MainWindow : Window
 
     private static string GetModelSummary(ModelCatalogEntry model) => model.Id switch
     {
-        "whisper-tiny-en" => "Quick notes and the smallest download",
+        "whisper-tiny-en" => "Lightweight Whisper model for quick notes",
+        "tinyasr-en" => "Fast offline English dictation on your CPU",
+        "tinyasr-hi" => "Hindi dictation with support for English words",
+        "tinyasr-gu" => "Offline dictation in Gujarati script",
         "openvino-whisper-base-int8" => "Battery-friendly · OpenVINO 8-bit bundle for NPU, GPU, or CPU",
         "whisper-base-en" => "Fast & light · Good everyday accuracy for clear English",
         "whisper-small-en" => "Balanced · Strong mix of speed and accuracy for daily dictation",
@@ -1736,13 +1740,15 @@ public sealed partial class MainWindow : Window
 
     private static string GetModelLanguageLabel(ModelCatalogEntry model)
     {
+        if (model.LanguageHint == "hi") return "Hindi";
+        if (model.LanguageHint == "gu") return "Gujarati";
         if (model.LanguageHint != "en") return model.LanguageHint.ToUpperInvariant();
         return IsEnglishOnlyModel(model) ? "English" : "Multilingual";
     }
 
     private static string GetModelDetailsLanguageLabel(ModelCatalogEntry model)
     {
-        if (model.LanguageHint != "en") return model.LanguageHint.ToUpperInvariant();
+        if (model.LanguageHint != "en") return GetModelLanguageLabel(model);
         return IsEnglishOnlyModel(model) ? "English" : "Multilingual (configured for English)";
     }
 
@@ -2286,6 +2292,7 @@ public sealed partial class MainWindow : Window
     {
         string format = model.Id switch
         {
+            _ when model.FileFormat == ModelFileFormat.TinyAsr => "Telegram TinyASR · 4-bit speech model and Silero voice detector",
             "openvino-whisper-base-int8" => "8-bit OpenVINO bundle (Import unavailable)",
             "whisper-large-v3-turbo-q5" => "5-bit GGML Whisper Turbo via whisper.cpp",
             "whisper-large-v3-turbo-q8" => "8-bit GGML Whisper Turbo via whisper.cpp",
@@ -2980,7 +2987,8 @@ public sealed partial class MainWindow : Window
                 nativeRegion,
                 hasGpu,
                 hasNpu,
-                nonNativeRegion);
+                nonNativeRegion,
+                preferTinyAsr: _settings.SelectedModelId == ShrutiSettings.DefaultModelId);
 
             ListViewItem? topPickItem = null;
             ListViewItem? installedActiveItem = null;
@@ -3182,7 +3190,7 @@ public sealed partial class MainWindow : Window
 
         if (_onboardingShowAllModels)
         {
-            OnboardingRecommendationsHeading.Text = "All local speech models";
+            OnboardingRecommendationsHeading.Visibility = Visibility.Visible;
             OnboardingToggleAllModelsButton.Content = "Show recommended";
             foreach (ModelCatalogEntry model in _modelCatalog.Models.Where(model => !model.IsRemoteApi).OrderBy(model => model.SizeBytes))
             {
@@ -3193,7 +3201,7 @@ public sealed partial class MainWindow : Window
         }
         else
         {
-            OnboardingRecommendationsHeading.Text = "Recommended for you";
+            OnboardingRecommendationsHeading.Visibility = Visibility.Collapsed;
             OnboardingToggleAllModelsButton.Content = "Show all models";
             IReadOnlySet<ComputeBackend> available = GetCatalogAvailableBackends();
             IReadOnlyList<OnboardingModelOption> options = OnboardingModelRecommender.Recommend(
@@ -3202,7 +3210,8 @@ public sealed partial class MainWindow : Window
                 _onboardingNativeRegion,
                 hasGpu: available.Contains(ComputeBackend.Gpu),
                 hasNpu: available.Contains(ComputeBackend.Npu),
-                nonNativeRegion: _onboardingNonNativeRegion);
+                nonNativeRegion: _onboardingNonNativeRegion,
+                preferTinyAsr: _settings.SelectedModelId == ShrutiSettings.DefaultModelId);
 
             ListViewItem? topPickItem = null;
             ListViewItem? installedActiveItem = null;
@@ -3439,7 +3448,7 @@ public sealed partial class MainWindow : Window
             else if (item.Tag is ModelCatalogEntry model)
             {
                 bool installed = FindInstalledModel(model.Id) is not null;
-                string language = model.LanguageHint == "en" ? "English" : model.LanguageHint.ToUpperInvariant();
+                string language = model.LanguageHint == "en" ? "English" : GetModelLanguageLabel(model);
                 item.Content = SetupOption(model.DisplayName, $"{FormatBytes(model.SizeBytes)} · {language}{(installed ? " · Installed" : "")}");
             }
         }

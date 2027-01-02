@@ -7,7 +7,7 @@ namespace Shruti.Storage;
 
 public sealed record ShrutiSettings
 {
-    public const string DefaultModelId = "whisper-tiny-en";
+    public const string DefaultModelId = "tinyasr-en";
     public const int DefaultCorrectionWindowSeconds = 5;
     public const int MaxCorrectionWindowSeconds = 120;
 

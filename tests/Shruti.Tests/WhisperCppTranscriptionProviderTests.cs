@@ -206,6 +206,33 @@ public sealed class WhisperCppTranscriptionProviderTests : IDisposable
     }
 
     [Fact]
+    public async Task LiveWhisperStartsBeforeReleaseAndDoesNotRepeatTheCompletedPhrase()
+    {
+        var engine = new BlockingEngine(new WhisperCppTranscriptionResult(
+            [new WhisperCppSegment(TimeSpan.Zero, TimeSpan.FromSeconds(2), "first phrase")]));
+        await using var provider = new WhisperCppTranscriptionProvider(engine);
+        await using var session = await provider.CreateSessionAsync(CreateOptions(await CreateModelFileAsync()), default);
+        var live = Assert.IsAssignableFrom<IStreamingTranscriptionSession>(session);
+        var input = System.Threading.Channels.Channel.CreateUnbounded<ReadOnlyMemory<byte>>();
+        var result = live.TranscribeStreamingAsync(input.Reader.ReadAllAsync(), default);
+
+        input.Writer.TryWrite(Speech(7));
+        input.Writer.TryWrite(new byte[32_000]);
+        await engine.Started.Task.WaitAsync(TimeSpan.FromSeconds(3));
+        engine.Complete();
+        Assert.False(result.IsCompleted);
+        input.Writer.Complete();
+        Assert.Equal("first phrase", (await result).Text);
+    }
+
+    private static byte[] Speech(int seconds)
+    {
+        var audio = new byte[seconds * 32_000];
+        for (int i = 1; i < audio.Length; i += 4) audio[i] = 64;
+        return audio;
+    }
+
+    [Fact]
     public async Task DisposeAsync_WaitsForFinalInferenceBeforeReleasingItsModel()
     {
         string modelPath = await CreateModelFileAsync();

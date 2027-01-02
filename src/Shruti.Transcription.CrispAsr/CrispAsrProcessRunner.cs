@@ -19,6 +19,7 @@ public sealed class CrispAsrProcessRunner : ICrispAsrProcessRunner
         @"name=CPU\s+desc=(?<name>[^\r\n]+?)(?:\s+mem=|\r|\n|$)",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+    private readonly ISpeechActivityDetector? _speechDetector;
     private readonly string? _configuredExecutablePath;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly HttpClient _http = new(new HttpClientHandler
@@ -30,22 +31,29 @@ public sealed class CrispAsrProcessRunner : ICrispAsrProcessRunner
         Timeout = TimeSpan.FromMinutes(3)
     };
 
-    private CrispAsrHardwareCapabilities? _cachedCapabilities;
+    private volatile CrispAsrHardwareCapabilities? _cachedCapabilities;
     private Process? _process;
     private string? _activeModelPath;
     private ComputeBackend? _activeBackend;
     private string? _activeBackendName;
     private string? _activeApiKey;
     private Uri? _activeEndpoint;
-    private bool _disposed;
+    private readonly CancellationTokenSource _shutdown = new();
+    private QwenDecoder? _qwen;
+    private volatile bool _disposed;
 
-    public CrispAsrProcessRunner(string? configuredExecutablePath = null)
+    public CrispAsrProcessRunner(string? configuredExecutablePath = null, ISpeechActivityDetector? speechDetector = null)
     {
+        _speechDetector = speechDetector;
         _configuredExecutablePath = configuredExecutablePath;
     }
 
     public async Task<CrispAsrHardwareCapabilities> ProbeAsync(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        // Readiness checks must not wait for the user to release the dictation key.
+        if (_cachedCapabilities is { } cached) return cached;
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
@@ -71,6 +79,63 @@ public sealed class CrispAsrProcessRunner : ICrispAsrProcessRunner
         }
     }
 
+    public async Task<TranscriptResult> TranscribeQwenAsync(TranscriptionSessionOptions options,
+        IAsyncEnumerable<ReadOnlyMemory<byte>> frames, CancellationToken cancellationToken)
+    {
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _shutdown.Token);
+        await _gate.WaitAsync(linked.Token).ConfigureAwait(false);
+        try
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            // The CLI and C API each own a copy of the model. Keep only one resident.
+            StopProcess();
+            if (_qwen is not null && !_qwen.Matches(options))
+            {
+                _qwen.Dispose();
+                _qwen = null;
+            }
+            _qwen ??= new QwenDecoder(options);
+            return await _qwen.DecodeAsync(options, frames, _speechDetector, linked.Token).ConfigureAwait(false);
+        }
+        catch (Exception) when (!linked.IsCancellationRequested)
+        {
+            _qwen?.Dispose();
+            _qwen = null;
+            throw;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    public async Task PrepareAsync(TranscriptionModelDescriptor model, ComputeBackend backend, CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await PrepareServerAsync(model, backend, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    private async Task<CrispAsrBackendSpec> PrepareServerAsync(TranscriptionModelDescriptor model, ComputeBackend backend,
+        CancellationToken cancellationToken)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        string executablePath = CrispAsrRuntimePaths.ResolveExecutablePath(_configuredExecutablePath)
+            ?? throw new InvalidOperationException("The packaged CrispASR speech runtime is missing.");
+
+        _qwen?.Dispose();
+        _qwen = null;
+        CrispAsrBackendSpec spec = CrispAsrBackendResolver.Resolve(model);
+        await EnsureServerReadyAsync(executablePath, model.LocalPath, backend, spec, cancellationToken).ConfigureAwait(false);
+        return spec;
+    }
+
     public async Task<TranscriptResult> TranscribeAsync(
         CrispAsrTranscriptionRequest request,
         CancellationToken cancellationToken)
@@ -80,14 +145,7 @@ public sealed class CrispAsrProcessRunner : ICrispAsrProcessRunner
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            ObjectDisposedException.ThrowIf(_disposed, this);
-            string executablePath = CrispAsrRuntimePaths.ResolveExecutablePath(_configuredExecutablePath)
-                ?? throw new InvalidOperationException("The packaged CrispASR speech runtime is missing.");
-
-            CrispAsrBackendSpec backendSpec = CrispAsrBackendResolver.Resolve(request.Model);
-            await EnsureServerReadyAsync(executablePath, request.Model.LocalPath, request.Backend, backendSpec, cancellationToken)
-                .ConfigureAwait(false);
-
+            var backendSpec = await PrepareServerAsync(request.Model, request.Backend, cancellationToken).ConfigureAwait(false);
             string responseJson = await SendTranscriptionRequestAsync(request, backendSpec, cancellationToken)
                 .ConfigureAwait(false);
             return CrispAsrResponseParser.Parse(responseJson, request.AudioDuration);
@@ -100,6 +158,7 @@ public sealed class CrispAsrProcessRunner : ICrispAsrProcessRunner
 
     public async ValueTask DisposeAsync()
     {
+        _shutdown.Cancel();
         await _gate.WaitAsync().ConfigureAwait(false);
         try
         {
@@ -109,6 +168,8 @@ public sealed class CrispAsrProcessRunner : ICrispAsrProcessRunner
             }
 
             _disposed = true;
+            _qwen?.Dispose();
+            _shutdown.Dispose();
             StopProcess();
             _http.Dispose();
         }
@@ -435,7 +496,7 @@ public sealed class CrispAsrProcessRunner : ICrispAsrProcessRunner
         return body;
     }
 
-    private static string? FormatRecognitionHints(RecognitionHints? hints)
+    internal static string? FormatRecognitionHints(RecognitionHints? hints)
     {
         if (hints is null)
         {

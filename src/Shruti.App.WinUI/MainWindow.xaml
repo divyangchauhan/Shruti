@@ -392,7 +392,7 @@
                         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                         <TextBlock x:Name="ModelCardLabel" TextWrapping="Wrap" FontSize="11.5" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="Selected speech model" />
                         <FontIcon Grid.Column="1" Grid.RowSpan="4" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="11" Glyph="&#xE76C;" Foreground="{ThemeResource ShrutiTextTertiaryBrush}" AutomationProperties.AccessibilityView="Raw" />
-                        <TextBlock Grid.Row="1" x:Name="ModelSummaryText" FontSize="14.5" FontWeight="SemiBold" Text="Whisper tiny.en" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Row="1" x:Name="ModelSummaryText" FontSize="14.5" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
                         <TextBlock Grid.Row="2" x:Name="BackendSummaryText" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextPrimaryBrush}" Text="Not installed" TextWrapping="Wrap" />
                         <Border x:Name="ActiveComputeBadgeBorder" Grid.Row="3" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Left">
                             <TextBlock x:Name="ActiveComputeBadgeText" FontSize="11.5" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="Processor: Auto" />
@@ -1191,9 +1191,8 @@
                             </StackPanel>
                             <TextBlock x:Name="OnboardingMicStatusText" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" Style="{StaticResource MutedTextStyle}" />
                         </StackPanel>
-                        <StackPanel x:Name="OnboardingModelStep" Spacing="14" Visibility="Collapsed">
+                        <StackPanel x:Name="OnboardingModelStep" Spacing="10" Visibility="Collapsed">
                             <TextBlock Style="{StaticResource SetupHeading}" Text="Choose a speech model" />
-                            <TextBlock Style="{StaticResource SetupBody}" Text="Tell us how you speak English to get tailored model recommendations for your PC." />
                             <StackPanel Spacing="6">
                                 <TextBlock FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="Which English profile fits you best?" />
                                 <Border HorizontalAlignment="Left" Background="{ThemeResource ShrutiSunkenBrush}" BorderBrush="{ThemeResource ShrutiBorderSubtleBrush}" BorderThickness="1" Padding="3" CornerRadius="9">
@@ -1229,13 +1228,17 @@
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
-                            <StackPanel Spacing="6">
-                                <TextBlock x:Name="OnboardingRecommendationsHeading" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="Recommended for you" />
-                                <ListView x:Name="SetupSpeechModels" MaxHeight="268" SelectionMode="Single"
+                            <Grid MaxHeight="240">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <TextBlock x:Name="OnboardingRecommendationsHeading" Margin="0,0,0,6" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource ShrutiTextSecondaryBrush}" Text="All local speech models" Visibility="Collapsed" />
+                                <ListView x:Name="SetupSpeechModels" Grid.Row="1" SelectionMode="Single"
                                           ScrollViewer.VerticalScrollBarVisibility="Auto"
                                           AutomationProperties.Name="Speech models"
                                           SelectionChanged="SetupSpeechModels_SelectionChanged" />
-                            </StackPanel>
+                            </Grid>
                             <ProgressBar x:Name="OnboardingModelProgressBar" Maximum="100" Minimum="0" Visibility="Collapsed" />
                             <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                                 <Button x:Name="OnboardingModelActionButton" Style="{StaticResource SetupAction}" Click="OnboardingModelActionButton_Click">Download and use</Button>

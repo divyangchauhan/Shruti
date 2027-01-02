@@ -67,7 +67,7 @@ public sealed class DictationCoordinator
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            // Both Windows providers consume the same PCM format. The capture session queues
+            // Windows dictation providers consume the same PCM format. The capture session queues
             // frames while focus lookup, model readiness and provider initialization run.
             AudioFormat inputFormat = AudioFormat.Speech16KhzMono;
             Transition(DictationSessionState.RequestingMicrophone, "Starting microphone capture");
@@ -95,19 +95,27 @@ public sealed class DictationCoordinator
                 }
             }
 
-            transcriptionSession = await _transcriptionProvider
-                .CreateSessionAsync(request.TranscriptionOptions with
-                { RecognitionHints = qualitySession?.RecognitionHints ?? request.TranscriptionOptions.RecognitionHints }, cancellationToken)
+            var options = request.TranscriptionOptions with
+            {
+                RecognitionHints = qualitySession?.RecognitionHints ?? request.TranscriptionOptions.RecognitionHints
+            };
+            transcriptionSession = await _transcriptionProvider.CreateSessionAsync(options, cancellationToken)
                 .ConfigureAwait(false);
 
             if (transcriptionSession.RequiredInputFormat != inputFormat)
                 throw new NotSupportedException("The transcription provider requires a different audio format.");
 
-            int maximumAudioBytes = request.TranscriptionOptions.GetMaximumPcm16Bytes(inputFormat);
+            await using var live = transcriptionSession is IStreamingTranscriptionSession streaming
+                ? new StreamingRecognition(streaming, cancellationToken)
+                : null;
+            int maximumAudioBytes = options.GetMaximumPcm16Bytes(inputFormat);
             await foreach (var frame in audioCaptureSession.Frames.WithCancellation(cancellationToken).ConfigureAwait(false))
             {
                 int accepted = Math.Min(frame.PcmAudio.Length, maximumAudioBytes - (int)speechAudio.Length);
+                int offset = (int)speechAudio.Length;
                 speechAudio.Write(frame.PcmAudio.Span[..accepted]);
+                // Append-only. A resize leaves the old byte array valid for the decoder.
+                if (accepted > 0) live?.Append(speechAudio.GetBuffer().AsMemory(offset, accepted));
 
                 if (speechAudio.Length == maximumAudioBytes)
                 {
@@ -133,11 +141,29 @@ public sealed class DictationCoordinator
                 maximumAudioDurationReached
                     ? "Recording limit reached; finalizing captured audio"
                     : "Transcribing final audio");
-            TranscriptResult transcript = await transcriptionSession.TranscribeAsync(capturedAudio, cancellationToken)
-                .ConfigureAwait(false);
+            TranscriptResult? transcript = null;
+            if (live is not null)
+            {
+                transcript = await live.FinishAsync().ConfigureAwait(false);
+                cancellationToken.ThrowIfCancellationRequested();
+                // Silence and cancellation have already returned. A completed
+                // stream with no usable words needs the same retry as a failed one.
+                if (TranscriptText.IsEmptyOrNonSpeech(transcript?.Text))
+                {
+                    transcript = null;
+                    await transcriptionSession.DisposeAsync().ConfigureAwait(false);
+                    transcriptionSession = null;
+                    transcriptionSession = await _transcriptionProvider.CreateSessionAsync(options, cancellationToken)
+                        .ConfigureAwait(false);
+                }
+            }
+            transcript ??= await transcriptionSession.TranscribeAsync(capturedAudio, cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
 
             bool hasTranscript = !TranscriptText.IsEmptyOrNonSpeech(transcript.Text);
+            if (!hasTranscript && live is not null && _speechActivityDetector is not null)
+                throw new InvalidDataException("Speech was detected, but recognition returned no text. Nothing was inserted.");
+
             if (hasTranscript)
             {
                 request.FinalTranscriptProgress?.Report(transcript.Text);

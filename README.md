@@ -6,14 +6,14 @@
 
 Shruti is a Windows-native, local-first dictation app. Trigger dictation, speak, and have the finalized transcript inserted into the app that was focused before recording began.
 
-Shruti uses WinUI 3, WASAPI microphone capture, and `whisper.cpp` for local speech recognition. No account or hosted transcription service is required for the core workflow.
+Shruti uses WinUI 3 and WASAPI microphone capture. Telegram TinyASR English is the default speech model for new Windows users. Local dictation needs no account or hosted transcription service.
 
 ## Status
 
 Shruti is available on the Microsoft Store and remains under active development. It supports:
 
 - Microphone capture with an audio level meter.
-- Local `whisper.cpp` transcription after recording finishes.
+- Local transcription with TinyASR, Whisper, OpenVINO or CrispASR.
 - Auto-insert, preview-before-insert, and copy-only dictation modes.
 - Direct text insertion with clipboard fallback when direct insertion is unavailable.
 - A default `Ctrl+Win+Space` hold-to-dictate shortcut, tray control, and a floating dictation bar. Settings can show the bar on one selected monitor or all monitors. Closing the main window keeps Shruti running in the Windows notification area. Launching Shruti again restores the running instance. By default, clicking the tray icon opens Settings. Choose **Settings > Appearance > Tray icon left-click** to start or stop dictation with a click instead. Right-click for the tray menu or **Exit Shruti**.
@@ -28,10 +28,12 @@ Text is shown or inserted only after transcription finishes. Empty results and n
 ## Install
 
 1. [Get Shruti from the Microsoft Store](https://apps.microsoft.com/detail/9N39R62TTCPS).
-2. Open Shruti, choose a microphone, and download a speech model.
+2. Open Shruti and check your microphone. Setup preselects **TinyASR English**. Choose **Download and use** for the 35.3 MB download, or select another speech model.
 3. Focus an editable field in another app and use the dictation shortcut or floating microphone control to start dictating.
 
-Internet access is needed to download models. After download, transcription runs locally. The current model catalog focuses on English dictation.
+Internet access is needed to download models. After download, transcription runs locally.
+
+TinyASR runs on your CPU. For Hindi or Gujarati, choose **Show all models** during setup or open **Models** later. Each pack includes the voice detector. Select the language you want before you record. Shruti keeps your saved model when you update.
 
 ## How It Works
 
@@ -59,6 +61,7 @@ To build from source, also install:
 - Visual Studio 2022 Build Tools with the Desktop development with C++ workload and a Windows SDK.
 - CMake 3.21 or later.
 - Git.
+- Stable Rust with Cargo and the `x86_64-pc-windows-msvc` target. The first Windows build fetches the pinned [TinyASR source](https://github.com/dkaraush/tinyasr/tree/c2e03f26442ab2e4b9e14c3919a85eede2f86d84) and builds its C API. The packaged app runs without Rust.
 
 The Windows build targets `x64`.
 
@@ -102,7 +105,35 @@ To exercise the installed NPU with the OpenVINO INT8 model:
 .\scripts\run-real-transcription.ps1 -Npu
 ```
 
-Model files and integration data are stored under `%LOCALAPPDATA%\Shruti` and are intentionally excluded from Git.
+To check TinyASR on CPU, run the English speech and silence tests. For Hindi or Gujarati, supply a mono 16 kHz PCM16 WAV and a phrase it contains.
+
+```powershell
+.\scripts\run-real-transcription.ps1 -ModelId tinyasr-en
+.\scripts\run-real-transcription.ps1 -ModelId tinyasr-en -Silence
+.\scripts\run-real-transcription.ps1 -ModelId tinyasr-hi -Audio .\hindi.wav -Expect 'कुछ'
+.\scripts\run-real-transcription.ps1 -ModelId tinyasr-gu -Audio .\gujarati.wav -Expect 'ઓક્સિજન'
+```
+
+All 14 Windows speech models can process audio while you dictate. Shruti inserts the text once, when you stop. Short dictations and slow models can still leave work after you release the shortcut.
+
+TinyASR and Qwen3-ASR can stream audio directly. With vocabulary hints, Qwen transcribes phrases at pauses and retries the full recording after 28 seconds without a safe break.
+
+Whisper, OpenVINO, Cohere and Granite look for a pause after six seconds. If you speak for 18 seconds without a break, Shruti includes the last three seconds in the next chunk. It joins the chunks only when the end of the first matches the start of the second in exactly one way and the second adds new words.
+
+If Shruti detects speech but the stream fails, returns no text or has an uncertain join, it retries the full recording once with the same model. This can take longer after you release the shortcut. If the retry still returns no text, Shruti reports a recognition error and inserts nothing.
+
+Use `-Stream` to replay a speech sample at speaking speed and measure the recognition time left after the last packet.
+
+```powershell
+.\scripts\run-real-transcription.ps1 -ModelId tinyasr-en -Stream
+.\scripts\run-real-transcription.ps1 -ModelId qwen3-asr-1.7b-q4k -Gpu -Stream
+.\scripts\run-real-transcription.ps1 -ModelId whisper-base-en -Stream
+.\scripts\run-real-transcription.ps1 -ModelId openvino-whisper-base-int8 -Npu -Stream
+.\scripts\run-real-transcription.ps1 -ModelId cohere-transcribe-2-nano-q8 -Gpu -Stream
+.\scripts\run-real-transcription.ps1 -ModelId granite-speech-4.1-2b-q4k -Gpu -Stream
+```
+
+Model files and integration data live under `%USERPROFILE%\.shruti` by default. Set `SHRUTI_DATA_DIR` to isolate a test run.
 
 ## Run The Windows App
 
@@ -122,19 +153,20 @@ For an explicit native-only rebuild:
 ```powershell
 .\scripts\build-whispercpp.ps1 -Configuration Debug
 .\scripts\build-openvino-genai.ps1 -Configuration Debug
+.\scripts\build-tinyasr.ps1
 ```
 
-The model screen offers the GGML English models for CPU/GPU and the official OpenVINO Whisper Base INT8 model for CPU/GPU/NPU. Downloads are SHA-verified and stored under `%LOCALAPPDATA%\Shruti\Models`.
+The Models page offers Whisper, OpenVINO, CrispASR and TinyASR. Shruti checks each file against the catalog hash before installing it under `%USERPROFILE%\.shruti\Models`.
 
 ## Repository Layout
 
 - `src/Shruti.App.WinUI`: WinUI 3 application shell, tray integration, settings, and floating microphone control.
 - `src/Shruti.Core`: dictation workflow, state machine, and platform-independent service contracts.
 - `src/Shruti.Audio.Windows` and `src/Shruti.Platform.Windows`: WASAPI capture, triggers, focus restoration, insertion, and Windows integration.
-- `src/Shruti.Transcription.*`: provider abstractions plus `whisper.cpp` and OpenVINO GenAI adapters.
+- `src/Shruti.Transcription.*`: provider abstractions and adapters for `whisper.cpp`, OpenVINO GenAI, CrispASR and TinyASR.
 - `src/Shruti.Models` and `src/Shruti.Storage`: local model lifecycle, settings, and persistence.
 - `tests/Shruti.Tests`: unit and integration-style tests.
-- `tools/Shruti.RealIntegration`: real local `whisper.cpp` smoke test.
+- `tools/Shruti.RealIntegration`: speech, silence and streaming checks for all Windows speech models.
 
 ## Documentation
 

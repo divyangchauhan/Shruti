@@ -17,7 +17,7 @@ public sealed class ModelCatalogTests : IDisposable
         ModelCatalog catalog = RecommendedModelCatalog.Create();
 
         Assert.Equal(1, catalog.SchemaVersion);
-        Assert.Equal(11, catalog.Models.Count);
+        Assert.Equal(14, catalog.Models.Count);
         Assert.All(catalog.Models.Where(model => model.ProviderId == "whisper.cpp"), model =>
         {
             Assert.True(model.IsRecommended);
@@ -73,6 +73,54 @@ public sealed class ModelCatalogTests : IDisposable
         Assert.Contains(ComputeBackend.Npu, openVino.SupportedBackends);
         Assert.Contains(ComputeBackend.Gpu, openVino.SupportedBackends);
         Assert.Contains(ComputeBackend.Cpu, openVino.SupportedBackends);
+    }
+
+    [Fact]
+    public void TinyAsrOffersIndependentVerifiedCpuDownloads()
+    {
+        ModelCatalog catalog = RecommendedModelCatalog.Create();
+        Assert.True(catalog.GetRequiredModel("tinyasr-en").IsRecommended);
+        foreach (string language in new[] { "en", "hi", "gu" })
+        {
+            ModelCatalogEntry model = catalog.GetRequiredModel($"tinyasr-{language}");
+            Assert.Equal("tinyasr", model.ProviderId);
+            Assert.Equal(language, model.LanguageHint);
+            Assert.Equal(new[] { ComputeBackend.Cpu }, model.SupportedBackends);
+            Assert.True(model.IsBundle);
+            Assert.Equal(model.SizeBytes, model.Artifacts!.Sum(file => file.SizeBytes));
+            Assert.Collection(model.Artifacts!,
+                pack => Assert.EndsWith(".tzf.gz", pack.RelativePath),
+                detector => Assert.Equal("silero_vad.onnx.gz", detector.RelativePath));
+            Assert.All(model.Artifacts!, file =>
+            {
+                Assert.Equal("huggingface.co", file.DownloadUri.Host);
+                Assert.Equal(ModelHashAlgorithm.Sha256, file.Integrity.Algorithm);
+                Assert.Equal(64, file.Integrity.ExpectedHash.Length);
+            });
+        }
+    }
+
+    [Fact]
+    public async Task TinyAsrCanBeDownloadedAgainIfTheDetectorGoesMissing()
+    {
+        byte[] payload = "test pack"u8.ToArray();
+        var manager = CreateManager(new FakeModelDownloadClient(payload));
+        ModelCatalogEntry entry = RecommendedModelCatalog.Create().GetRequiredModel("tinyasr-hi");
+        var integrity = new ModelIntegrity(ModelHashAlgorithm.Sha256, Convert.ToHexString(SHA256.HashData(payload)));
+        entry = entry with
+        {
+            SizeBytes = payload.Length * 2,
+            Artifacts = entry.Artifacts!.Select(file => file with { Integrity = integrity, SizeBytes = payload.Length }).ToArray()
+        };
+        ModelInstallResult install = await manager.DownloadAsync(entry, null, default);
+        Assert.True(install.Succeeded);
+        string detector = Path.Combine(install.Model!.LocalPath, "silero_vad.onnx.gz");
+        File.Delete(detector);
+
+        Assert.Empty(await manager.ListInstalledAsync(default));
+        Assert.True((await manager.DownloadAsync(entry, null, default)).Succeeded);
+        Assert.True(File.Exists(detector));
+        Assert.Single(await manager.ListInstalledAsync(default));
     }
 
     [Fact]

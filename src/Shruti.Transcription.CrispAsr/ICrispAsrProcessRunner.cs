@@ -21,6 +21,14 @@ public interface ICrispAsrProcessRunner : IAsyncDisposable
 {
     Task<CrispAsrHardwareCapabilities> ProbeAsync(CancellationToken cancellationToken);
 
+    Task PrepareAsync(TranscriptionModelDescriptor model, ComputeBackend backend, CancellationToken cancellationToken)
+        => Task.CompletedTask;
+
+    Task<TranscriptResult> TranscribeQwenAsync(
+        TranscriptionSessionOptions options,
+        IAsyncEnumerable<ReadOnlyMemory<byte>> frames,
+        CancellationToken cancellationToken);
+
     Task<TranscriptResult> TranscribeAsync(
         CrispAsrTranscriptionRequest request,
         CancellationToken cancellationToken);

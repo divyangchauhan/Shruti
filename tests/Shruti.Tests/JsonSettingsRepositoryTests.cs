@@ -144,6 +144,7 @@ public sealed class JsonSettingsRepositoryTests : IDisposable
         ShrutiSettings settings = await repository.LoadAsync(CancellationToken.None);
 
         Assert.Equal(ShrutiSettings.Default, settings);
+        Assert.Equal("tinyasr-en", settings.SelectedModelId);
         Assert.True(Directory.Exists(paths.SettingsDirectory));
         Assert.True(Directory.Exists(paths.RecordingsDirectory));
         Assert.True(Directory.Exists(paths.TranscriptsDirectory));
